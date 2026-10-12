@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; margin: 40px auto; max-width: 800px; padding: 20px; color: #333; }
+h1, h2, h3 { color: #111; }
+h1 { border-bottom: 2px solid #eaecef; padding-bottom: 10px; }
+h2 { border-bottom: 1px solid #eaecef; padding-bottom: 5px; margin-top: 30px; }
+li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<h1>B.Tech Project Progress Report</h1>
+<p><strong>Project Title:</strong> Layer-Aware Fusion of Self-Supervised and Spectral Features for Generalizable Replay Attack Detection<br>
+<strong>Primary Dataset:</strong> ASVspoof 2019 Physical Access (PA)</p>
+
+<h2>1. Project Objective</h2>
+<p>The objective of this project is to build a Replay Attack Detection system capable of distinguishing between genuine human speech and spoofed (replayed) audio. My proposed methodology uses a <strong>Layer-Aware Fusion</strong> mechanism. The working hypothesis is that standard Self-Supervised Learning (SSL) models lose low-level channel cues (such as loudspeaker non-linearities and room reverberation) in their deeper layers. By combining intermediate SSL representations with low-level spectral features (log-CQT), I aim to achieve improved cross-dataset generalization compared to standalone baselines.</p>
+
+<h2>2. Dataset Analysis: ASVspoof 2019 PA</h2>
+<p>The primary dataset being utilized is the ASVspoof 2019 Physical Access (PA) dataset, which consists of simulated acoustic environments to evaluate replay attack detection.</p>
+<ul>
+    <li><strong>Data Splits:</strong> The dataset contains 54,000 files in the Training set and 29,700 files in the Development (Dev) set.</li>
+    <li><strong>Protocol Metadata:</strong> The protocol files follow a 5-column structure: <code>SPEAKER_ID</code>, <code>FILE_ID</code>, <code>ENVIRONMENT_ID</code>, <code>ATTACK_ID</code>, and <code>KEY</code> (bonafide/spoof).</li>
+    <li><strong>Environmental Factors:</strong> The <code>ENVIRONMENT_ID</code> encodes variations in room size, reverberation levels, and microphone distances.</li>
+    <li><strong>Attack Configurations:</strong> The <code>ATTACK_ID</code> categorizes replay attacks based on the attacker-to-talker distance and loudspeaker quality.</li>
+</ul>
+
+<h2>3. Progress and Methodology</h2>
+<h3>3.1. Baseline Implementations</h3>
+<p>To establish benchmark performance, classical and deep learning baselines have been implemented:</p>
+<ul>
+    <li><strong>Classical Baseline (CQCC + GMM):</strong> The Constant Q Cepstral Coefficients (CQCC) feature extractor and Gaussian Mixture Model (GMM) backend were implemented and verified on the ASVspoof 2017 V2 dataset (Dev EER: 7.61%, Eval EER: 11.77%).</li>
+    <li><strong>Deep Baseline (LCNN-CQT):</strong> I have implemented a Light CNN (LCNN-9) architecture utilizing Max-Feature-Map (MFM) activations. Log-power CQT spectrograms (432 frequency bins, 250 time frames) have been extracted for the 2019 PA dataset. The LCNN model is currently training on this data to establish the deep learning baseline.</li>
+</ul>
+
+<h3>3.2. SSL Architecture and Probing</h3>
+<p>To evaluate the contribution of different SSL layers for replay detection:</p>
+<ul>
+    <li><strong>WavLM Backbone:</strong> The <code>microsoft/wavlm-base-plus</code> model has been integrated into the pipeline. The backbone is kept frozen to prevent overfitting on the training set.</li>
+    <li><strong>Layer-wise Feature Extraction:</strong> I am currently extracting and caching the mean and standard deviation pooled representations for all 13 layers (embedding + 12 transformer blocks) of the WavLM model across the 2019 PA dataset.</li>
+    <li><strong>Layer Probing:</strong> A linear probing script has been developed to train independent classifiers on each of the 13 layers. This will generate a "Layer-vs-EER" plot to empirically determine which intermediate layers retain the most replay-attack channel information.</li>
+    <li><strong>Weighted Fusion Head:</strong> A classification module has been implemented that applies a learnable softmax distribution over the 13 layers, allowing the network to automatically learn the optimal layer combination.</li>
+</ul>
+
+<h2>4. Next Steps</h2>
+<ul>
+    <li>Complete the training of the LCNN-CQT baseline and record the benchmark EER on the 2019 PA Dev set.</li>
+    <li>Complete the layer-wise probing of the WavLM model and analyze the resulting Layer-vs-EER distribution.</li>
+    <li>Implement and evaluate the fusion modules (Gated Fusion, Cross-Attention) combining the log-CQT branch with the weighted WavLM branch.</li>
+</ul>
+</body>
+</html>

@@ -1,39 +1,53 @@
-# Virtual environment
+# Virtual environments
 venv/
 .venv/
+btp7thSem/
+venv_btp/
 
-# Python
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-*.egg-info/
+
+# Distribution / packaging
 dist/
 build/
-.eggs/
+*.egg-info/
 
-# Jupyter
-.ipynb_checkpoints/
-*.ipynb_metadata/
-
-# Data (too large to commit)
-data/ASVspoof2019PA/
-data/*.flac
-data/*.wav
-
-# Results (selectively commit)
-results/models/
-results/checkpoints/
-
-# OS
+# Operating system
 .DS_Store
 Thumbs.db
 
-# IDE
+# IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# Weights & Biases
-wandb/
+# Datasets (large audio files)
+ASVspoof*/
+*.flac
+*.wav
+*.zip
+*.tar
+*.gz
+
+# Heavy model weights and cache arrays
+*.npy
+*.pt
+*.ckpt
+*.joblib
+
+# Cache directories inside codebases
+outputs/cqt_cache/
+outputs/wavlm_cache/
+outputs/checkpoints/
+codebase*/outputs/cqt_cache/
+codebase*/outputs/wavlm_cache/
+codebase*/outputs/checkpoints/
+
+# But KEEP log files and json results
+!outputs/logs/
+!outputs/*.json
+!outputs/*.txt

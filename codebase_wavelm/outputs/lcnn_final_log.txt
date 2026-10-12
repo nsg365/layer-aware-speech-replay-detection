@@ -1,0 +1,4 @@
+Using device: mps
+
+Epoch 1/20
+Training:   0%|          | 0/422 [00:00<?, ?it/s]Training:   0%|          | 0/422 [21:26<?, ?it/s, loss=0.792, acc=0.406]Training:   0%|          | 1/422 [21:26<150:30:00, 1286.94s/it, loss=0.792, acc=0.406]
