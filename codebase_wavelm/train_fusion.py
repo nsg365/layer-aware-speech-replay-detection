@@ -1,0 +1,238 @@
+"""
+Training script for Layer-Aware Fusion Architectures (Week 4 Milestone).
+Trains EarlyFusionConcat, GatedFusion, or CrossAttentionFusion using pre-cached
+CQT features and pre-cached 13-layer WavLM pooled features.
+"""
+import os
+import json
+import argparse
+import numpy as np
+import torch
+import torch.nn as nn
+from torch.utils.data import Dataset, DataLoader
+from tqdm import tqdm
+
+from data.dataset import parse_protocol
+from models.fusion import (
+    CachedEarlyFusionConcat,
+    CachedGatedFusion,
+    CachedCrossAttentionFusion
+)
+from eval import evaluate_eer
+
+
+def get_device():
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+class DualModalCachedDataset(Dataset):
+    """
+    Dataset returning both CQT spectrogram and 13-layer pooled WavLM features for each trial.
+    """
+    def __init__(self, cqt_dir: str, wavlm_dir: str, protocol_path: str, max_frames: int = 250):
+        self.cqt_dir = cqt_dir
+        self.wavlm_dir = wavlm_dir
+        self.entries = parse_protocol(protocol_path)
+        self.max_frames = max_frames
+
+    def __len__(self) -> int:
+        return len(self.entries)
+
+    def __getitem__(self, idx: int):
+        entry = self.entries[idx]
+        file_id = entry.file_id
+
+        # 1. Load CQT Spectrogram
+        cqt_path = os.path.join(self.cqt_dir, f"{file_id}.npy")
+        try:
+            cqt = np.load(cqt_path)
+        except Exception:
+            cqt = np.zeros((432, self.max_frames), dtype=np.float32)
+
+        # Pad or truncate time frames to max_frames
+        t_frames = cqt.shape[1]
+        if t_frames < self.max_frames:
+            cqt = np.pad(cqt, ((0, 0), (0, self.max_frames - t_frames)), mode='constant')
+        elif t_frames > self.max_frames:
+            cqt = cqt[:, :self.max_frames]
+
+        cqt_tensor = torch.from_numpy(cqt).unsqueeze(0).float() # (1, 432, 250)
+
+        # 2. Load 13-layer pooled WavLM features
+        wavlm_path = os.path.join(self.wavlm_dir, f"{file_id}.npy")
+        try:
+            wavlm_feats = np.load(wavlm_path) # (13, 1536)
+        except Exception:
+            wavlm_feats = np.zeros((13, 1536), dtype=np.float32)
+
+        wavlm_tensor = torch.from_numpy(wavlm_feats).float() # (13, 1536)
+        label_tensor = torch.tensor(entry.label, dtype=torch.long)
+
+        return cqt_tensor, wavlm_tensor, label_tensor, file_id
+
+
+def train_epoch(model, loader, criterion, optimizer, device):
+    model.train()
+    running_loss, correct, total = 0.0, 0, 0
+
+    pbar = tqdm(loader, desc="Training", leave=False)
+    for cqt_x, wavlm_x, labels, _ in pbar:
+        cqt_x = cqt_x.to(device)
+        wavlm_x = wavlm_x.to(device)
+        labels = labels.to(device)
+
+        optimizer.zero_grad()
+        outputs = model(cqt_x, wavlm_x)
+        loss = criterion(outputs, labels)
+        loss.backward()
+        optimizer.step()
+
+        running_loss += loss.item() * labels.size(0)
+        _, predicted = outputs.max(1)
+        total += labels.size(0)
+        correct += predicted.eq(labels).sum().item()
+
+        pbar.set_postfix({"loss": f"{loss.item():.4f}", "acc": f"{correct/total:.4f}"})
+
+    return running_loss / total, correct / total
+
+
+def eval_epoch(model, loader, criterion, device):
+    model.eval()
+    running_loss, correct, total = 0.0, 0, 0
+    all_scores, all_labels = [], []
+
+    with torch.no_grad():
+        pbar = tqdm(loader, desc="Evaluating", leave=False)
+        for cqt_x, wavlm_x, labels, _ in pbar:
+            cqt_x = cqt_x.to(device)
+            wavlm_x = wavlm_x.to(device)
+            labels = labels.to(device)
+
+            outputs = model(cqt_x, wavlm_x)
+            loss = criterion(outputs, labels)
+
+            running_loss += loss.item() * labels.size(0)
+            _, predicted = outputs.max(1)
+            total += labels.size(0)
+            correct += predicted.eq(labels).sum().item()
+
+            probs = torch.softmax(outputs, dim=1)
+            all_scores.extend(probs[:, 1].cpu().numpy())
+            all_labels.extend(labels.cpu().numpy())
+
+    return running_loss / total, correct / total, all_scores, all_labels
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Train Feature Fusion Models")
+    parser.add_argument("--fusion_type", type=str, default="gated",
+                        choices=["concat", "gated", "cross_attention"],
+                        help="Fusion strategy to train")
+    parser.add_argument("--cqt_train", type=str, default="outputs/cqt_cache/train")
+    parser.add_argument("--cqt_dev", type=str, default="outputs/cqt_cache/dev")
+    parser.add_argument("--wavlm_train", type=str, default="outputs/wavlm_cache/train")
+    parser.add_argument("--wavlm_dev", type=str, default="outputs/wavlm_cache/dev")
+    parser.add_argument("--train_proto", type=str, required=True)
+    parser.add_argument("--dev_proto", type=str, required=True)
+    parser.add_argument("--epochs", type=int, default=15)
+    parser.add_argument("--batch_size", type=int, default=128)
+    parser.add_argument("--lr", type=float, default=0.0001)
+    parser.add_argument("--save_dir", type=str, default="outputs/checkpoints")
+    parser.add_argument("--out_json", type=str, default="outputs/fusion_results.json")
+    args = parser.parse_args()
+
+    os.makedirs(args.save_dir, exist_ok=True)
+    os.makedirs(os.path.dirname(args.out_json), exist_ok=True)
+
+    device = get_device()
+    nw = 0 if device.type == "mps" else min(os.cpu_count() or 1, 8)
+    print(f"Device: {device} | num_workers: {nw} | Model: {args.fusion_type.upper()}")
+
+    # 1. Datasets and Loaders
+    train_set = DualModalCachedDataset(args.cqt_train, args.wavlm_train, args.train_proto)
+    dev_set = DualModalCachedDataset(args.cqt_dev, args.wavlm_dev, args.dev_proto)
+
+    train_loader = DataLoader(train_set, batch_size=args.batch_size, shuffle=True,
+                              num_workers=nw, pin_memory=(device.type == "cuda"))
+    dev_loader = DataLoader(dev_set, batch_size=args.batch_size, shuffle=False,
+                            num_workers=nw, pin_memory=(device.type == "cuda"))
+
+    # 2. Select Fusion Model
+    if args.fusion_type == "concat":
+        model = CachedEarlyFusionConcat(num_classes=2).to(device)
+    elif args.fusion_type == "gated":
+        model = CachedGatedFusion(num_classes=2).to(device)
+    elif args.fusion_type == "cross_attention":
+        model = CachedCrossAttentionFusion(num_classes=2).to(device)
+
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=1e-5)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=2)
+
+    best_eer = float("inf")
+    best_th = 0.0
+
+    print(f"\nTraining {args.fusion_type} Fusion for {args.epochs} epochs...\n")
+
+    for epoch in range(args.epochs):
+        train_loss, train_acc = train_epoch(model, train_loader, criterion, optimizer, device)
+        val_loss, val_acc, scores, labels = eval_epoch(model, dev_loader, criterion, device)
+        scheduler.step(val_loss)
+
+        eer, th = evaluate_eer(scores, labels)
+        eer_pct = eer * 100.0
+
+        print(f"Epoch {epoch+1:2d}/{args.epochs:2d} | Train Loss: {train_loss:.4f} Acc: {train_acc:.4f} | "
+              f"Val Loss: {val_loss:.4f} Acc: {val_acc:.4f} | Val EER: {eer_pct:.2f}% (Th: {th:.4f})")
+
+        if eer_pct < best_eer:
+            best_eer = eer_pct
+            best_th = th
+            ckpt_path = os.path.join(args.save_dir, f"fusion_{args.fusion_type}_best.pt")
+            torch.save({
+                "epoch": epoch + 1,
+                "fusion_type": args.fusion_type,
+                "model_state_dict": model.state_dict(),
+                "best_eer": best_eer,
+                "threshold": best_th,
+                "learned_layer_weights": model.layer_weights.detach().cpu().numpy().tolist()
+                if hasattr(model, "layer_weights") else None
+            }, ckpt_path)
+            print(f"  >>> New Best EER: {best_eer:.2f}% (Saved to {ckpt_path})")
+
+    print(f"\n============================================================")
+    print(f" {args.fusion_type.upper()} FUSION FINISHED! Best Dev EER: {best_eer:.2f}%")
+    print(f" Baseline LCNN EER : 5.45%")
+    if best_eer < 5.45:
+        print(f" DECISION GATE PASSED! Improvement: -{5.45 - best_eer:.2f}% EER")
+    else:
+        print(f" Decision Gate: Fusion ({best_eer:.2f}%) did not beat standalone LCNN (5.45%).")
+    print(f"============================================================\n")
+
+    # Update results json file
+    results = {}
+    if os.path.exists(args.out_json):
+        try:
+            with open(args.out_json, "r") as f:
+                results = json.load(f)
+        except Exception:
+            pass
+
+    results[args.fusion_type] = {
+        "best_eer": round(best_eer, 2),
+        "threshold": round(best_th, 4),
+        "baseline_lcnn_eer": 5.45,
+        "improved_over_baseline": bool(best_eer < 5.45)
+    }
+
+    with open(args.out_json, "w") as f:
+        json.dump(results, f, indent=2)
+
+
+if __name__ == "__main__":
+    main()
