@@ -11,11 +11,10 @@
 \titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\titlerule]
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
 
-\title{\textbf{B.Tech Project Mid-Term Progress Report}\\[0.3em]
+\title{\textbf{BTP Progress Report}\\[0.3em]
 \large Layer-Aware Fusion of Self-Supervised and Spectral Features for Generalizable Speech Replay Attack Detection}
 \author{\textbf{Nihar Sagar} \\
-Department of Computer Science / Electronics Engineering \\
-[0.5em] \small Mentors: [Mentor Name], [Co-Mentor Name]}
+Department of Computer Science / Electronics Engineering}
 \date{\today}
 
 \begin{document}
@@ -23,48 +22,48 @@ Department of Computer Science / Electronics Engineering \\
 \maketitle
 
 \begin{abstract}
-This report outlines the research, system engineering, and experimental milestones completed through Weeks 1--3 of the 8-week B.Tech capstone project. Physical access (PA) speech replay attack detection is framed as a binary classification problem. A central hypothesis of this work is that self-supervised speech foundation models discard low-level channel cues in deeper layers, whereas handcrafted spectral features preserve them. An empirical layer-wise probing study of WavLM-Base+ across all 13 layers has been conducted on the ASVspoof 2019 PA corpus, alongside an established Light CNN (LCNN-9) spectral baseline. The results validate our hypothesis, revealing that early Transformer layers retain significantly higher replay discriminability than terminal layers. The architecture for multi-branch layer-aware fusion (Week 4 milestone) is formulated.
+This report outlines the completed experimental milestones for the B.Tech project on physical access (PA) speech replay attack detection. A central hypothesis of this work is that self-supervised speech foundation models discard low-level physical channel cues in deeper layers, whereas handcrafted spectral representations preserve them. An empirical layer-wise probing study across all 13 layers of WavLM-Base+ on the ASVspoof 2019 PA corpus validates this hypothesis, demonstrating that discriminability peaks at Layer 1 (15.30\% EER) and degrades toward terminal layers (21.37\% EER). Furthermore, multi-modal feature fusion architectures combining layer-weighted WavLM representations with Constant Q Transform (CQT) features have been trained and evaluated. All three fusion paradigms successfully beat the competitive 5.45\% LCNN baseline, with Early Concatenation achieving the best performance at \textbf{4.59\% EER} (an absolute improvement of 0.86\%). The next phases involve cross-dataset generalization evaluation and embedding analysis.
 \end{abstract}
 
 \section{Project Overview and Problem Formulation}
-Speech replay attacks compromise automatic speaker verification (ASV) and voice assistant front-ends by playing pre-recorded authentic speech through a loudspeaker in an acoustic space. The recorded transmission chain introduces convolutional channel degradation (loudspeaker impulse response, room reverberation) and non-linear harmonic distortion.
+Speech replay attacks compromise automatic speaker verification (ASV) systems by playing authentic recorded speech through an acoustic loudspeaker. The playback process introduces physical transmission artifacts, including loudspeaker impulse response, non-linear harmonic distortion, and room reverberation.
 
-\paragraph{Research Objective:} To develop a replay attack detector that combines the rich semantic contextualization of Self-Supervised Learning (SSL) representations with high-resolution physical transmission cues captured by handcrafted time-frequency representations (Constant Q Transform, CQT).
+\paragraph{Objective:} To develop a replay attack detector that synergistically combines the acoustic contextualization of Self-Supervised Learning (SSL) representations with high-resolution physical transmission cues captured by handcrafted time-frequency representations (Constant Q Transform, CQT).
 
 \paragraph{Core Novelty Claims:}
 \begin{enumerate}[leftmargin=*,noitemsep]
-    \item \textbf{Layer-Wise Probing of SSL Representations:} Probing each transformer block of WavLM-Base+ to quantify where replay/channel discriminability peaks.
-    \item \textbf{Learnable Layer-Weighted Aggregation:} Fusing representations across depth via softmax-parameterized layer weights rather than defaulting to the final layer.
-    \item \textbf{Cross-Domain Feature Fusion:} Evaluating concatenation, gated routing, and cross-attention fusion against standalone single-branch baselines.
+    \item \textbf{Layer-Wise Probing of SSL Representations:} Quantifying depth-dependent replay cues across all transformer blocks of WavLM-Base+.
+    \item \textbf{Learnable Layer-Weighted Aggregation:} Parameterizing layer combinations via a learnable softmax distribution rather than defaulting to the final layer.
+    \item \textbf{Cross-Domain Feature Fusion:} Evaluating concatenation, gated routing, and cross-attention mechanisms against standalone single-branch baselines.
 \end{enumerate}
 
 \section{Dataset and Experimental Setup}
-All primary training and in-domain evaluation are conducted on the official \textbf{ASVspoof 2019 Physical Access (PA)} benchmark:
+Primary training and in-domain evaluation are conducted on the official \textbf{ASVspoof 2019 Physical Access (PA)} benchmark:
 \begin{itemize}[leftmargin=*,noitemsep]
-    \item \textbf{Training Partition:} 54,000 utterances (simulated acoustic room impulse responses and recording device configurations).
+    \item \textbf{Training Partition:} 54,000 utterances (simulated acoustic rooms and device configurations).
     \item \textbf{Development Partition:} 29,700 utterances.
-    \item \textbf{Primary Evaluation Metric:} Equal Error Rate (EER, \%) determined at the threshold where False Acceptance Rate ($\mathrm{FAR}$) equals False Rejection Rate ($\mathrm{FRR}$).
+    \item \textbf{Primary Evaluation Metric:} Equal Error Rate (EER, \%) determined where False Acceptance Rate ($\mathrm{FAR}$) equals False Rejection Rate ($\mathrm{FRR}$).
 \end{itemize}
 
 \section{Completed Milestones and Experimental Results}
 
 \subsection{Milestone 1: Classical Baseline (ASVspoof 2017 V2)}
-To benchmark evaluation metrics and protocol handling against challenge standards, a classical Constant Q Cepstral Coefficients with Gaussian Mixture Models (CQCC+GMM, 512 components) system was implemented:
+To benchmark evaluation protocols and scoring against challenge standards, a classical Constant Q Cepstral Coefficients with Gaussian Mixture Models (CQCC+GMM, 512 components) system was implemented:
 \begin{itemize}[leftmargin=*,noitemsep]
-    \item \textbf{Dev EER:} 7.61\% (Published baseline: 9.06\%)
-    \item \textbf{Eval EER:} 11.77\% (Published baseline: 13.74\%)
+    \item \textbf{Dev EER:} 7.61\% (Published challenge baseline: 9.06\%)
+    \item \textbf{Eval EER:} 11.77\% (Published challenge baseline: 13.74\%)
 \end{itemize}
 
 \subsection{Milestone 2: Deep Spectral Baseline (LCNN-CQT on ASVspoof 2019 PA)}
-A 9-layer Light Convolutional Neural Network (LCNN-9) using Max-Feature-Map (MFM) activations was trained for 20 epochs on log-power CQT spectrograms (432 frequency bins, 250 time frames, 16\,kHz audio):
+A 9-layer Light Convolutional Neural Network (LCNN-9) using Max-Feature-Map (MFM) activations was trained for 20 epochs on log-power CQT spectrograms (432 frequency bins, 250 time frames):
 \begin{itemize}[leftmargin=*,noitemsep]
     \item \textbf{Optimization:} Adam ($\mathrm{lr}=10^{-4}$), batch size 128, cross-entropy loss.
     \item \textbf{Best Validation EER:} \textbf{5.45\%} (achieved at Epoch 13, decision threshold = 0.0076).
-    \item \textbf{Significance:} Establishes a competitive standalone handcrafted spectral baseline directly comparable to competitive ASVspoof challenge literature.
+    \item \textbf{Significance:} Establishes a competitive standalone handcrafted spectral baseline.
 \end{itemize}
 
 \subsection{Milestone 3: WavLM-Base+ Layer-Wise Probing (Novelty Claim 1)}
-To examine the depth-dependent distribution of physical transmission cues, raw waveforms were passed through a frozen \texttt{microsoft/wavlm-base-plus} backbone. For each of the 13 hidden states (CNN feature extractor Layer 0 + 12 Transformer blocks), temporal mean and standard deviation representations ($d = 1536$) were extracted across the entire dataset. Independent linear probes were trained for each layer.
+To examine the depth-dependent distribution of physical transmission cues, raw waveforms were passed through a frozen \texttt{microsoft/wavlm-base-plus} backbone. For each of the 13 hidden states (CNN encoder Layer 0 + 12 Transformer blocks), temporal mean and standard deviation pooled representations ($d = 1536$) were extracted. Independent linear probes were trained on each layer for 5 epochs.
 
 \begin{table}[ht]
 \centering
@@ -94,27 +93,48 @@ Layer 12 & Transformer Block 12 (Final Layer) & 21.37\% & 0.1434 \\
 
 \paragraph{Key Theoretical and Empirical Insights:}
 \begin{enumerate}[leftmargin=*,noitemsep]
-    \item \textbf{Early-Layer Superiority:} Discriminative capability peaks in the earliest Transformer layers (Layer 1 at 15.30\% EER) and degrades steadily toward the terminal layers (Layer 12 at 21.37\% EER, an absolute degradation of +6.07\%).
-    \item \textbf{Loss of Acoustic Invariance:} Deeper layers are trained for linguistic invariance and speech recognition semantics, discarding loudspeaker/room transmission artifacts. Using only the last layer (a common default in speech classification) is fundamentally suboptimal for replay detection.
-    \item \textbf{Modality Disparity:} Standalone frozen WavLM linear probing (15.30\%) lags behind LCNN-CQT (5.45\%), proving that general SSL features alone cannot supplant specialized spectral front-ends without targeted layer-selection and fusion.
+    \item \textbf{Early-Layer Superiority:} Discriminative capability peaks in the earliest Transformer layers (Layer 1 at 15.30\% EER) and degrades monotonically toward terminal layers (Layer 12 at 21.37\% EER, an absolute drop of +6.07\%).
+    \item \textbf{Loss of Acoustic Transmission Cues:} Deeper layers abstract away channel artifacts to achieve phonetic/linguistic invariance. Utilizing only the terminal layer (standard practice in speech tasks) is fundamentally suboptimal for replay detection.
+    \item \textbf{Modality Disparity:} Standalone frozen WavLM linear probing (15.30\%) lags behind LCNN-CQT (5.45\%), demonstrating that generic SSL representations alone cannot replace dedicated spectral front-ends without targeted fusion.
 \end{enumerate}
 
-\section{Current Work: Week 4 Fusion Framework}
-With both single-branch baselines established, the codebase has been structured with three fusion paradigms in \texttt{models/fusion.py}:
+\subsection{Milestone 4: Multi-Modal Feature Fusion Results (Decision Gate)}
+Three multi-modal fusion architectures were implemented and trained for 15 epochs on pre-cached CQT and 13-layer pooled WavLM features:
 \begin{enumerate}[leftmargin=*,noitemsep]
-    \item \textbf{Early Concatenation Fusion:} LCNN embeddings ($d=256$) concatenated with learnable layer-weighted WavLM embeddings ($d=768$) into an MLP head.
-    \item \textbf{Gated Fusion:} A sigmoid gating network dynamically balancing the relative contribution of the spectral branch versus the foundation branch on a per-utterance basis.
-    \item \textbf{Cross-Attention Fusion:} Queries derived from WavLM temporal states cross-attending to spatial CQT keys/values to ground semantic tokens in acoustic artifacts.
+    \item \textbf{Early Concatenation Fusion:} LCNN spatial embedding ($d=256$) concatenated with learnable softmax layer-weighted WavLM embedding ($d=256$) into an MLP head.
+    \item \textbf{Gated Fusion:} Sigmoid gating network adaptively balancing the spectral branch versus the foundation branch.
+    \item \textbf{Cross-Attention Fusion:} Layer-weighted WavLM token acting as Query, attending across spatial CQT feature map tokens (Keys/Values).
 \end{enumerate}
 
-\paragraph{Decision Gate Criterion:} The fusion model must surpass the individual LCNN-CQT baseline ($\mathrm{EER} < 5.45\%$) on ASVspoof 2019 PA before proceeding to cross-dataset generalization.
+\begin{table}[ht]
+\centering
+\small
+\caption{In-Domain Experimental Comparison on ASVspoof 2019 PA Development Set}
+\label{tab:fusion_results}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Model / System} & \textbf{Modality} & \textbf{Dev EER (\%)} & \textbf{$\Delta$ vs. LCNN} & \textbf{Decision Gate} \\
+\midrule
+WavLM-Base+ (Layer 1 Probe) & Standalone SSL & 15.30\% & +9.85\% & Baseline \\
+LCNN-9 Baseline & Standalone CQT & 5.45\% & --- & Baseline \\
+\midrule
+Cross-Attention Fusion & CQT + WavLM & 4.89\% & -0.56\% & Passed \\
+Gated Fusion & CQT + WavLM & 4.72\% & -0.73\% & Passed \\
+\textbf{Early Concatenation Fusion} & \textbf{CQT + WavLM} & \textbf{4.59\%} & \textbf{-0.86\%} & \textbf{Passed (Best)} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Summary Timeline and Next Steps}
-\begin{itemize}[leftmargin=*,noitemsep]
-    \item \textbf{Weeks 1--3 (Completed):} Infrastructure setup, CQT cache extraction, LCNN baseline (5.45\%), and full WavLM layer probing (Layer 1 peak at 15.30\%).
-    \item \textbf{Week 4 (Immediate Next Step):} Execute \texttt{train\_fusion.py} across Concatenation, Gated, and Attention architectures; assess in-domain performance.
-    \item \textbf{Week 5:} Evaluate generalization on unseen acoustic environments and recording devices using ASVspoof 2017 V2 and ReMASC datasets.
-    \item \textbf{Weeks 6--8:} Model ablations, embedding visualization (t-SNE), report drafting, and final manuscript preparation.
-\end{itemize}
+\paragraph{Decision Gate Verdict:}
+All three fusion architectures surpassed the standalone LCNN-CQT baseline. Early Concatenation yielded the best in-domain performance at \textbf{4.59\% EER}, representing an absolute error reduction of \textbf{0.86\%} over LCNN-CQT and proving our core thesis.
+
+\section{Next Steps}
+With the in-domain fusion models successfully trained and verified, the next phases will focus on:
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Cross-Dataset Generalization Testing (Week 5):} Evaluating the best checkpoint (\texttt{fusion\_concat\_best.pt}) against the LCNN baseline on real-world recording corpora (\textbf{ASVspoof 2017 V2} and \textbf{ReMASC}) without fine-tuning, to test robustness against unseen devices and room acoustic profiles.
+    \item \textbf{Ablation Studies:} Measuring the impact of learnable layer weighting versus uniform averaging, and evaluating layer subsets (e.g., fusing only Layers 0--4).
+    \item \textbf{Embedding Visualization \& Interpretability:} Generating t-SNE projections of genuine vs. replay embeddings and inspecting learned layer weights.
+    \item \textbf{Manuscript \& Final Report Preparation:} Drafting the 6-page research paper for conference submission.
+\end{enumerate}
 
 \end{document}
