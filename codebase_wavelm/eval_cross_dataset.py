@@ -18,6 +18,7 @@ from models.fusion import (
     CachedCrossAttentionFusion
 )
 from eval import evaluate_eer
+from data.dataset import fit_frames
 
 
 def parse_2017_protocol(protocol_path: str):
@@ -42,11 +43,12 @@ class CrossDatasetCachedDataset(Dataset):
     """
     Loads pre-cached CQT and WavLM features for ASVspoof 2017 V2 evaluation.
     """
-    def __init__(self, cqt_dir, wavlm_dir, protocol_path, max_frames=250):
+    def __init__(self, cqt_dir, wavlm_dir, protocol_path, max_frames=250, pad_mode="constant"):
         self.cqt_dir = cqt_dir
         self.wavlm_dir = wavlm_dir
         self.entries = parse_2017_protocol(protocol_path)
         self.max_frames = max_frames
+        self.pad_mode = pad_mode
 
     def __len__(self):
         return len(self.entries)
@@ -57,12 +59,7 @@ class CrossDatasetCachedDataset(Dataset):
         # CQT
         cqt_path = os.path.join(self.cqt_dir, f"{file_id}.npy")
         try:
-            cqt = np.load(cqt_path)
-            t = cqt.shape[1]
-            if t < self.max_frames:
-                cqt = np.pad(cqt, ((0, 0), (0, self.max_frames - t)), mode='constant')
-            elif t > self.max_frames:
-                cqt = cqt[:, :self.max_frames]
+            cqt = fit_frames(np.load(cqt_path), self.max_frames, self.pad_mode)
         except Exception:
             cqt = np.zeros((432, self.max_frames), dtype=np.float32)
 
@@ -81,10 +78,11 @@ class CrossDatasetCachedDataset(Dataset):
 
 class CQTOnlyDataset(Dataset):
     """Wrapper that returns only CQT for standalone LCNN evaluation."""
-    def __init__(self, cqt_dir, protocol_path, max_frames=250):
+    def __init__(self, cqt_dir, protocol_path, max_frames=250, pad_mode="constant"):
         self.cqt_dir = cqt_dir
         self.entries = parse_2017_protocol(protocol_path)
         self.max_frames = max_frames
+        self.pad_mode = pad_mode
 
     def __len__(self):
         return len(self.entries)
@@ -93,12 +91,7 @@ class CQTOnlyDataset(Dataset):
         file_id, label = self.entries[idx]
         cqt_path = os.path.join(self.cqt_dir, f"{file_id}.npy")
         try:
-            cqt = np.load(cqt_path)
-            t = cqt.shape[1]
-            if t < self.max_frames:
-                cqt = np.pad(cqt, ((0, 0), (0, self.max_frames - t)), mode='constant')
-            elif t > self.max_frames:
-                cqt = cqt[:, :self.max_frames]
+            cqt = fit_frames(np.load(cqt_path), self.max_frames, self.pad_mode)
         except Exception:
             cqt = np.zeros((432, self.max_frames), dtype=np.float32)
 
@@ -143,34 +136,42 @@ def main():
     parser.add_argument("--checkpoint_dir", default="outputs/checkpoints")
     parser.add_argument("--batch_size", type=int, default=128)
     parser.add_argument("--out_json", default="outputs/cross_dataset_results.json")
+    parser.add_argument("--pad_mode", default="constant", choices=["constant", "wrap"],
+                        help="CQT padding for short utterances (constant = legacy 0 dB padding)")
+    parser.add_argument("--tag", default="",
+                        help="Checkpoint suffix: loads lcnn{tag}_best.pt, fusion_concat{tag}_best.pt, ...")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     nw = 0 if device.type == "mps" else min(os.cpu_count() or 1, 8)
-    print(f"Cross-Dataset Evaluation | Device: {device} | Workers: {nw}")
+    print(f"Cross-Dataset Evaluation | Device: {device} | Workers: {nw} | "
+          f"pad_mode: {args.pad_mode} | tag: '{args.tag}'")
 
     results = {}
 
     # ── 1. LCNN Baseline ──────────────────────────────────────
-    lcnn_ckpt = os.path.join(args.checkpoint_dir, "lcnn_best.pt")
+    lcnn_ckpt = os.path.join(args.checkpoint_dir, f"lcnn{args.tag}_best.pt")
     if os.path.exists(lcnn_ckpt):
         print("\n[1] Evaluating LCNN-CQT Baseline on 2017-V2 Eval...")
-        cqt_set = CQTOnlyDataset(args.cqt_dir, args.protocol)
+        cqt_set = CQTOnlyDataset(args.cqt_dir, args.protocol, pad_mode=args.pad_mode)
         cqt_loader = DataLoader(cqt_set, batch_size=args.batch_size, shuffle=False, num_workers=nw)
 
         lcnn = LCNN(num_classes=2).to(device)
         ckpt = torch.load(lcnn_ckpt, map_location=device, weights_only=False)
         lcnn.load_state_dict(ckpt["model_state_dict"])
 
+        eer_2019 = round(ckpt["eer"] * 100.0, 2) if "eer" in ckpt else 5.45
         eer, th = evaluate_lcnn(lcnn, cqt_loader, device)
         print(f"    LCNN-CQT  →  2017-Eval EER: {eer:.2f}%  (Threshold: {th:.4f})")
-        results["lcnn_baseline"] = {"eer_2017_eval": round(eer, 2), "eer_2019_dev": 5.45,
-                                     "generalization_drop": round(eer - 5.45, 2)}
+        results[f"lcnn_baseline{args.tag}"] = {"eer_2017_eval": round(eer, 2), "eer_2019_dev": eer_2019,
+                                               "generalization_drop": round(eer - eer_2019, 2),
+                                               "pad_mode": args.pad_mode}
     else:
         print(f"WARNING: {lcnn_ckpt} not found, skipping LCNN eval.")
 
     # ── 2. Fusion Models ──────────────────────────────────────
-    fusion_set = CrossDatasetCachedDataset(args.cqt_dir, args.wavlm_dir, args.protocol)
+    fusion_set = CrossDatasetCachedDataset(args.cqt_dir, args.wavlm_dir, args.protocol,
+                                           pad_mode=args.pad_mode)
     fusion_loader = DataLoader(fusion_set, batch_size=args.batch_size, shuffle=False, num_workers=nw)
 
     fusion_configs = [
@@ -179,7 +180,7 @@ def main():
     ]
 
     for ckpt_name, label, ModelClass, eer_2019 in fusion_configs:
-        ckpt_path = os.path.join(args.checkpoint_dir, f"{ckpt_name}_best.pt")
+        ckpt_path = os.path.join(args.checkpoint_dir, f"{ckpt_name}{args.tag}_best.pt")
         if not os.path.exists(ckpt_path):
             print(f"WARNING: {ckpt_path} not found, skipping {label}.")
             continue
@@ -188,11 +189,13 @@ def main():
         model = ModelClass(num_classes=2).to(device)
         ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
         model.load_state_dict(ckpt["model_state_dict"])
+        eer_2019 = round(ckpt.get("best_eer", eer_2019), 2)
 
         eer, th = evaluate_fusion(model, fusion_loader, device)
         print(f"    {label}  →  2017-Eval EER: {eer:.2f}%  (Threshold: {th:.4f})")
-        results[ckpt_name] = {"eer_2017_eval": round(eer, 2), "eer_2019_dev": eer_2019,
-                               "generalization_drop": round(eer - eer_2019, 2)}
+        results[f"{ckpt_name}{args.tag}"] = {"eer_2017_eval": round(eer, 2), "eer_2019_dev": eer_2019,
+                                             "generalization_drop": round(eer - eer_2019, 2),
+                                             "pad_mode": args.pad_mode}
 
     # ── Summary ───────────────────────────────────────────────
     print("\n" + "=" * 65)

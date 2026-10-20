@@ -12,7 +12,7 @@ import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from tqdm import tqdm
 
-from data.dataset import parse_protocol
+from data.dataset import parse_protocol, fit_frames
 from models.fusion import (
     CachedEarlyFusionConcat,
     CachedGatedFusion,
@@ -33,11 +33,14 @@ class DualModalCachedDataset(Dataset):
     """
     Dataset returning both CQT spectrogram and 13-layer pooled WavLM features for each trial.
     """
-    def __init__(self, cqt_dir: str, wavlm_dir: str, protocol_path: str, max_frames: int = 250):
+    def __init__(self, cqt_dir: str, wavlm_dir: str, protocol_path: str, max_frames: int = 250,
+                 pad_mode: str = "constant", random_crop: bool = False):
         self.cqt_dir = cqt_dir
         self.wavlm_dir = wavlm_dir
         self.entries = parse_protocol(protocol_path)
         self.max_frames = max_frames
+        self.pad_mode = pad_mode
+        self.random_crop = random_crop
 
     def __len__(self) -> int:
         return len(self.entries)
@@ -54,11 +57,7 @@ class DualModalCachedDataset(Dataset):
             cqt = np.zeros((432, self.max_frames), dtype=np.float32)
 
         # Pad or truncate time frames to max_frames
-        t_frames = cqt.shape[1]
-        if t_frames < self.max_frames:
-            cqt = np.pad(cqt, ((0, 0), (0, self.max_frames - t_frames)), mode='constant')
-        elif t_frames > self.max_frames:
-            cqt = cqt[:, :self.max_frames]
+        cqt = fit_frames(cqt, self.max_frames, self.pad_mode, self.random_crop)
 
         cqt_tensor = torch.from_numpy(cqt).unsqueeze(0).float() # (1, 432, 250)
 
@@ -144,18 +143,28 @@ def main():
     parser.add_argument("--lr", type=float, default=0.0001)
     parser.add_argument("--save_dir", type=str, default="outputs/checkpoints")
     parser.add_argument("--out_json", type=str, default="outputs/fusion_results.json")
+    parser.add_argument("--pad_mode", type=str, default="constant", choices=["constant", "wrap"],
+                        help="CQT padding for short utterances (constant = legacy 0 dB padding)")
+    parser.add_argument("--random_crop", action="store_true",
+                        help="Random 250-frame crop of long training utterances")
+    parser.add_argument("--tag", type=str, default="",
+                        help="Suffix for checkpoint name and results key, e.g. '_wrap'")
     args = parser.parse_args()
+    run_name = f"{args.fusion_type}{args.tag}"
 
     os.makedirs(args.save_dir, exist_ok=True)
     os.makedirs(os.path.dirname(args.out_json), exist_ok=True)
 
     device = get_device()
     nw = 0 if device.type == "mps" else min(os.cpu_count() or 1, 8)
-    print(f"Device: {device} | num_workers: {nw} | Model: {args.fusion_type.upper()}")
+    print(f"Device: {device} | num_workers: {nw} | Model: {args.fusion_type.upper()} | "
+          f"pad_mode: {args.pad_mode} | random_crop: {args.random_crop}")
 
     # 1. Datasets and Loaders
-    train_set = DualModalCachedDataset(args.cqt_train, args.wavlm_train, args.train_proto)
-    dev_set = DualModalCachedDataset(args.cqt_dev, args.wavlm_dev, args.dev_proto)
+    train_set = DualModalCachedDataset(args.cqt_train, args.wavlm_train, args.train_proto,
+                                       pad_mode=args.pad_mode, random_crop=args.random_crop)
+    dev_set = DualModalCachedDataset(args.cqt_dev, args.wavlm_dev, args.dev_proto,
+                                     pad_mode=args.pad_mode)
 
     train_loader = DataLoader(train_set, batch_size=args.batch_size, shuffle=True,
                               num_workers=nw, pin_memory=(device.type == "cuda"))
@@ -193,10 +202,11 @@ def main():
         if eer_pct < best_eer:
             best_eer = eer_pct
             best_th = th
-            ckpt_path = os.path.join(args.save_dir, f"fusion_{args.fusion_type}_best.pt")
+            ckpt_path = os.path.join(args.save_dir, f"fusion_{run_name}_best.pt")
             torch.save({
                 "epoch": epoch + 1,
                 "fusion_type": args.fusion_type,
+                "pad_mode": args.pad_mode,
                 "model_state_dict": model.state_dict(),
                 "best_eer": best_eer,
                 "threshold": best_th,
@@ -223,9 +233,11 @@ def main():
         except Exception:
             pass
 
-    results[args.fusion_type] = {
+    results[run_name] = {
         "best_eer": round(best_eer, 2),
         "threshold": round(best_th, 4),
+        "pad_mode": args.pad_mode,
+        "random_crop": args.random_crop,
         "baseline_lcnn_eer": 5.45,
         "improved_over_baseline": bool(best_eer < 5.45)
     }

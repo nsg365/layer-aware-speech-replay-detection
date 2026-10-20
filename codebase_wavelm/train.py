@@ -92,6 +92,11 @@ def main():
     parser.add_argument("--batch_size", type=int, default=128)
     parser.add_argument("--lr", type=float, default=0.0001)
     parser.add_argument("--save_dir", type=str, default="outputs/checkpoints")
+    parser.add_argument("--pad_mode", type=str, default="constant", choices=["constant", "wrap"],
+                        help="CQT padding for short utterances (constant = legacy 0 dB padding)")
+    parser.add_argument("--random_crop", action="store_true",
+                        help="Random 250-frame crop of long training utterances")
+    parser.add_argument("--ckpt_name", type=str, default="lcnn_best.pt")
     args = parser.parse_args()
 
     os.makedirs(args.save_dir, exist_ok=True)
@@ -99,8 +104,11 @@ def main():
     nw = get_num_workers(device)
     print(f"Using device: {device} | num_workers: {nw}")
 
-    train_set = CachedCQTDataset(args.train_dir, args.train_proto)
-    dev_set = CachedCQTDataset(args.dev_dir, args.dev_proto)
+    print(f"pad_mode: {args.pad_mode} | random_crop: {args.random_crop}")
+
+    train_set = CachedCQTDataset(args.train_dir, args.train_proto,
+                                 pad_mode=args.pad_mode, random_crop=args.random_crop)
+    dev_set = CachedCQTDataset(args.dev_dir, args.dev_proto, pad_mode=args.pad_mode)
     
     train_loader = DataLoader(train_set, batch_size=args.batch_size, shuffle=True,
                               num_workers=nw, pin_memory=(device.type == "cuda"))
@@ -130,13 +138,14 @@ def main():
         # Save best model
         if eer < best_eer:
             best_eer = eer
-            ckpt_path = os.path.join(args.save_dir, "lcnn_best.pt")
+            ckpt_path = os.path.join(args.save_dir, args.ckpt_name)
             torch.save({
                 "epoch": epoch + 1,
                 "model_state_dict": model.state_dict(),
                 "optimizer_state_dict": optimizer.state_dict(),
                 "eer": eer,
                 "threshold": th,
+                "pad_mode": args.pad_mode,
             }, ckpt_path)
             print(f"*** New best EER: {eer*100:.2f}% — saved to {ckpt_path}")
     

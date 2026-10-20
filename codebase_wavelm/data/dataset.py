@@ -87,14 +87,37 @@ class ASVspoofDataset:
 import torch
 from torch.utils.data import Dataset
 
+
+def fit_frames(cqt: np.ndarray, max_frames: int, pad_mode: str = "constant",
+               random_crop: bool = False) -> np.ndarray:
+    """
+    Pad or crop a (freq_bins, time_frames) log-CQT to exactly max_frames.
+
+    pad_mode="constant" fills with 0, which is 0 dB (the per-utterance maximum)
+    under amplitude_to_db(ref=np.max) -- a loud block whose width encodes duration.
+    pad_mode="wrap" repeats the utterance instead (standard ASVspoof practice).
+    random_crop picks a random max_frames window from longer utterances (training only).
+    """
+    t = cqt.shape[1]
+    if t < max_frames:
+        cqt = np.pad(cqt, ((0, 0), (0, max_frames - t)), mode=pad_mode)
+    elif t > max_frames:
+        start = np.random.randint(0, t - max_frames + 1) if random_crop else 0
+        cqt = cqt[:, start:start + max_frames]
+    return cqt
+
+
 class CachedCQTDataset(Dataset):
     """
     PyTorch Dataset for pre-computed CQT features.
     """
-    def __init__(self, cqt_dir: str, protocol_path: str, max_frames: int = 250):
+    def __init__(self, cqt_dir: str, protocol_path: str, max_frames: int = 250,
+                 pad_mode: str = "constant", random_crop: bool = False):
         self.cqt_dir = cqt_dir
         self.entries = parse_protocol(protocol_path)
         self.max_frames = max_frames
+        self.pad_mode = pad_mode
+        self.random_crop = random_crop
 
     def __len__(self) -> int:
         return len(self.entries)
@@ -111,12 +134,7 @@ class CachedCQTDataset(Dataset):
             cqt = np.zeros((432, self.max_frames), dtype=np.float32)
 
         # Pad or truncate along time axis
-        time_frames = cqt.shape[1]
-        if time_frames < self.max_frames:
-            pad_width = self.max_frames - time_frames
-            cqt = np.pad(cqt, ((0, 0), (0, pad_width)), mode='constant')
-        elif time_frames > self.max_frames:
-            cqt = cqt[:, :self.max_frames]
+        cqt = fit_frames(cqt, self.max_frames, self.pad_mode, self.random_crop)
 
         # LCNN expects (Channels, Freq, Time)
         cqt_tensor = torch.from_numpy(cqt).unsqueeze(0).float() # (1, 432, max_frames)
