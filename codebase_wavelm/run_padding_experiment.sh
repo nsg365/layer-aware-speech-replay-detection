@@ -29,10 +29,25 @@ if [ "${CONDA_DEFAULT_ENV:-}" != "nihar_sagar" ]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "${SCRIPT_DIR}"
+
+# Work in whichever directory holds outputs/cqt_cache (next to the code, or the
+# repo root one level up). Override with WORK_DIR=/path if needed.
+if [ -z "${WORK_DIR:-}" ]; then
+    if [ -d "${SCRIPT_DIR}/outputs/cqt_cache" ]; then
+        WORK_DIR="${SCRIPT_DIR}"
+    elif [ -d "${SCRIPT_DIR}/../outputs/cqt_cache" ]; then
+        WORK_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+    else
+        echo "ERROR: Could not find outputs/cqt_cache next to or above ${SCRIPT_DIR}. Set WORK_DIR."
+        exit 1
+    fi
+fi
+cd "${WORK_DIR}"
+echo "Working directory (outputs/ root): ${WORK_DIR}"
 
 # ── Locate protocols ─────────────────────────────────────────
 for candidate in \
+    "${WORK_DIR}/../ASVspoof2019_PA/PA" \
     "${SCRIPT_DIR}/../ASVspoof2019_PA/PA" \
     "${HOME}/nihar_sagar/ASVspoof2019_PA/PA" \
     "${SCRIPT_DIR}/../ASVspoof2019_PA" \
@@ -48,6 +63,7 @@ if [ -z "${DATA_ROOT:-}" ]; then
 fi
 
 for candidate in \
+    "${WORK_DIR}/../protocol_V2/ASVspoof2017_V2_eval.trl.txt" \
     "${SCRIPT_DIR}/../protocol_V2/ASVspoof2017_V2_eval.trl.txt" \
     "${HOME}/nihar_sagar/protocol_V2/ASVspoof2017_V2_eval.trl.txt"; do
     if [ -f "$candidate" ]; then
@@ -91,7 +107,7 @@ echo ""
 echo "============================================================"
 echo " Step 1: Legacy checkpoints, 2017 eval with wrap padding"
 echo "============================================================"
-python eval_cross_dataset.py \
+python "${SCRIPT_DIR}/eval_cross_dataset.py" \
     --protocol "${PROTO_2017}" \
     --cqt_dir "${CQT_2017}" \
     --wavlm_dir "${WAVLM_2017}" \
@@ -105,7 +121,7 @@ echo ""
 echo "============================================================"
 echo " Step 2: Cross-domain layer probing (2019 train -> 2017 eval)"
 echo "============================================================"
-python probe_layers_cross.py \
+python "${SCRIPT_DIR}/probe_layers_cross.py" \
     --train_dir "${WAVLM_TRAIN}" \
     --train_proto "${TRAIN_PROTO}" \
     --target_dir "${WAVLM_2017}" \
@@ -126,7 +142,7 @@ echo ""
 echo "============================================================"
 echo " Step 3a: Training LCNN-CQT (wrap padding, random crop)"
 echo "============================================================"
-python train.py \
+python "${SCRIPT_DIR}/train.py" \
     --train_dir "${CQT_TRAIN}" \
     --train_proto "${TRAIN_PROTO}" \
     --dev_dir "${CQT_DEV}" \
@@ -145,7 +161,7 @@ for FUSION in concat gated; do
     echo "============================================================"
     echo " Step 3: Training ${FUSION} Fusion (wrap padding, random crop)"
     echo "============================================================"
-    python train_fusion.py \
+    python "${SCRIPT_DIR}/train_fusion.py" \
         --fusion_type "${FUSION}" \
         --cqt_train "${CQT_TRAIN}" \
         --cqt_dev "${CQT_DEV}" \
@@ -168,7 +184,7 @@ echo ""
 echo "============================================================"
 echo " Step 4: Retrained models, 2017 eval with wrap padding"
 echo "============================================================"
-python eval_cross_dataset.py \
+python "${SCRIPT_DIR}/eval_cross_dataset.py" \
     --protocol "${PROTO_2017}" \
     --cqt_dir "${CQT_2017}" \
     --wavlm_dir "${WAVLM_2017}" \
