@@ -138,11 +138,14 @@ def main():
     parser.add_argument("--out_json", default="outputs/cross_dataset_results.json")
     parser.add_argument("--pad_mode", default="constant", choices=["constant", "wrap"],
                         help="CQT padding for short utterances (constant = legacy 0 dB padding)")
+    parser.add_argument("--models", default="lcnn,concat,gated,cross_attention",
+                        help="Comma-separated subset of: lcnn, concat, gated, cross_attention")
     parser.add_argument("--append_json", action="store_true",
                         help="Merge results into an existing --out_json instead of overwriting it")
     parser.add_argument("--tag", default="",
                         help="Checkpoint suffix: loads lcnn{tag}_best.pt, fusion_concat{tag}_best.pt, ...")
     args = parser.parse_args()
+    models = set(args.models.split(","))
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     nw = 0 if device.type == "mps" else min(os.cpu_count() or 1, 8)
@@ -153,7 +156,9 @@ def main():
 
     # ── 1. LCNN Baseline ──────────────────────────────────────
     lcnn_ckpt = os.path.join(args.checkpoint_dir, f"lcnn{args.tag}_best.pt")
-    if os.path.exists(lcnn_ckpt):
+    if "lcnn" not in models:
+        print("Skipping LCNN (not in --models).")
+    elif os.path.exists(lcnn_ckpt):
         print("\n[1] Evaluating LCNN-CQT Baseline on 2017-V2 Eval...")
         cqt_set = CQTOnlyDataset(args.cqt_dir, args.protocol, pad_mode=args.pad_mode)
         cqt_loader = DataLoader(cqt_set, batch_size=args.batch_size, shuffle=False, num_workers=nw)
@@ -179,7 +184,9 @@ def main():
     fusion_configs = [
         ("fusion_concat", "Early Concat Fusion", CachedEarlyFusionConcat, 4.59),
         ("fusion_gated",  "Gated Fusion",        CachedGatedFusion,        4.72),
+        ("fusion_cross_attention", "Cross-Attention Fusion", CachedCrossAttentionFusion, 4.89),
     ]
+    fusion_configs = [c for c in fusion_configs if c[0].replace("fusion_", "", 1) in models]
 
     for ckpt_name, label, ModelClass, eer_2019 in fusion_configs:
         ckpt_path = os.path.join(args.checkpoint_dir, f"{ckpt_name}{args.tag}_best.pt")
@@ -200,12 +207,12 @@ def main():
                                              "pad_mode": args.pad_mode}
 
     # ── Summary ───────────────────────────────────────────────
-    print("\n" + "=" * 65)
-    print(f"{'Model':<25} {'2019-PA Dev':>12} {'2017-V2 Eval':>14} {'Drop':>8}")
-    print("-" * 65)
+    print("\n" + "=" * 72)
+    print(f"{'Model':<32} {'2019-PA Dev':>12} {'2017-V2 Eval':>14} {'Drop':>8}")
+    print("-" * 72)
     for name, r in results.items():
-        print(f"{name:<25} {r['eer_2019_dev']:>11.2f}% {r['eer_2017_eval']:>13.2f}% {r['generalization_drop']:>+7.2f}%")
-    print("=" * 65)
+        print(f"{name:<32} {r['eer_2019_dev']:>11.2f}% {r['eer_2017_eval']:>13.2f}% {r['generalization_drop']:>+7.2f}%")
+    print("=" * 72)
 
     if args.append_json and os.path.exists(args.out_json):
         with open(args.out_json) as f:
