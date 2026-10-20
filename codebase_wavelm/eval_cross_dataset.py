@@ -138,6 +138,8 @@ def main():
     parser.add_argument("--out_json", default="outputs/cross_dataset_results.json")
     parser.add_argument("--pad_mode", default="constant", choices=["constant", "wrap"],
                         help="CQT padding for short utterances (constant = legacy 0 dB padding)")
+    parser.add_argument("--append_json", action="store_true",
+                        help="Merge results into an existing --out_json instead of overwriting it")
     parser.add_argument("--tag", default="",
                         help="Checkpoint suffix: loads lcnn{tag}_best.pt, fusion_concat{tag}_best.pt, ...")
     args = parser.parse_args()
@@ -186,8 +188,8 @@ def main():
             continue
 
         print(f"\n[{fusion_configs.index((ckpt_name, label, ModelClass, eer_2019)) + 2}] Evaluating {label} on 2017-V2 Eval...")
-        model = ModelClass(num_classes=2).to(device)
         ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+        model = ModelClass(num_classes=2, **ckpt.get("model_kwargs", {})).to(device)
         model.load_state_dict(ckpt["model_state_dict"])
         eer_2019 = round(ckpt.get("best_eer", eer_2019), 2)
 
@@ -205,6 +207,9 @@ def main():
         print(f"{name:<25} {r['eer_2019_dev']:>11.2f}% {r['eer_2017_eval']:>13.2f}% {r['generalization_drop']:>+7.2f}%")
     print("=" * 65)
 
+    if args.append_json and os.path.exists(args.out_json):
+        with open(args.out_json) as f:
+            results = {**json.load(f), **results}
     with open(args.out_json, "w") as f:
         json.dump(results, f, indent=2)
     print(f"\nResults saved to {args.out_json}")

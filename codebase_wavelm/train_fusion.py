@@ -74,7 +74,23 @@ class DualModalCachedDataset(Dataset):
         return cqt_tensor, wavlm_tensor, label_tensor, file_id
 
 
-def train_epoch(model, loader, criterion, optimizer, device):
+def compute_wavlm_stats(wavlm_dir, entries):
+    """Per-layer mean/std of cached (13, 1536) WavLM vectors over the training set."""
+    total, sq, n = None, None, 0
+    for entry in tqdm(entries, desc="WavLM train stats", leave=False):
+        path = os.path.join(wavlm_dir, f"{entry.file_id}.npy")
+        if not os.path.exists(path):
+            continue
+        x = np.load(path).astype(np.float64)
+        total = x if total is None else total + x
+        sq = x * x if sq is None else sq + x * x
+        n += 1
+    mean = total / n
+    std = np.sqrt(np.maximum(sq / n - mean * mean, 0.0)) + 1e-5
+    return torch.from_numpy(mean).float(), torch.from_numpy(std).float()
+
+
+def train_epoch(model, loader, criterion, optimizer, device, aux_weight=0.0):
     model.train()
     running_loss, correct, total = 0.0, 0, 0
 
@@ -85,8 +101,14 @@ def train_epoch(model, loader, criterion, optimizer, device):
         labels = labels.to(device)
 
         optimizer.zero_grad()
-        outputs = model(cqt_x, wavlm_x)
-        loss = criterion(outputs, labels)
+        if aux_weight > 0:
+            # Per-branch auxiliary losses keep both branches discriminative on their own
+            outputs, cqt_logits, wavlm_logits = model(cqt_x, wavlm_x, return_aux=True)
+            loss = criterion(outputs, labels) + aux_weight * (
+                criterion(cqt_logits, labels) + criterion(wavlm_logits, labels))
+        else:
+            outputs = model(cqt_x, wavlm_x)
+            loss = criterion(outputs, labels)
         loss.backward()
         optimizer.step()
 
@@ -149,6 +171,13 @@ def main():
                         help="Random 250-frame crop of long training utterances")
     parser.add_argument("--tag", type=str, default="",
                         help="Suffix for checkpoint name and results key, e.g. '_wrap'")
+    # Branch balancing (concat / gated only); all off by default
+    parser.add_argument("--aux_weight", type=float, default=0.0,
+                        help="Weight of per-branch auxiliary losses (0 = off, e.g. 0.5)")
+    parser.add_argument("--modality_dropout", type=float, default=0.0,
+                        help="Fraction of training samples with one branch zeroed (0 = off, e.g. 0.3)")
+    parser.add_argument("--standardize_wavlm", action="store_true",
+                        help="Z-score WavLM input with 2019 train per-layer statistics")
     args = parser.parse_args()
     run_name = f"{args.fusion_type}{args.tag}"
 
@@ -172,12 +201,26 @@ def main():
                             num_workers=nw, pin_memory=(device.type == "cuda"))
 
     # 2. Select Fusion Model
+    model_kwargs = {}
+    if args.aux_weight > 0 or args.modality_dropout > 0 or args.standardize_wavlm:
+        if args.fusion_type == "cross_attention":
+            parser.error("--aux_weight/--modality_dropout/--standardize_wavlm support concat and gated only")
+        model_kwargs = {"standardize_wavlm": args.standardize_wavlm,
+                        "aux_heads": args.aux_weight > 0,
+                        "modality_dropout": args.modality_dropout}
+    print(f"Branch balancing: aux_weight={args.aux_weight} | modality_dropout={args.modality_dropout} | "
+          f"standardize_wavlm={args.standardize_wavlm}")
+
     if args.fusion_type == "concat":
-        model = CachedEarlyFusionConcat(num_classes=2).to(device)
+        model = CachedEarlyFusionConcat(num_classes=2, **model_kwargs).to(device)
     elif args.fusion_type == "gated":
-        model = CachedGatedFusion(num_classes=2).to(device)
+        model = CachedGatedFusion(num_classes=2, **model_kwargs).to(device)
     elif args.fusion_type == "cross_attention":
         model = CachedCrossAttentionFusion(num_classes=2).to(device)
+
+    if args.standardize_wavlm:
+        mean, std = compute_wavlm_stats(args.wavlm_train, train_set.entries)
+        model.set_wavlm_stats(mean.to(device), std.to(device))
 
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=1e-5)
@@ -189,7 +232,8 @@ def main():
     print(f"\nTraining {args.fusion_type} Fusion for {args.epochs} epochs...\n")
 
     for epoch in range(args.epochs):
-        train_loss, train_acc = train_epoch(model, train_loader, criterion, optimizer, device)
+        train_loss, train_acc = train_epoch(model, train_loader, criterion, optimizer, device,
+                                            aux_weight=args.aux_weight)
         val_loss, val_acc, scores, labels = eval_epoch(model, dev_loader, criterion, device)
         scheduler.step(val_loss)
 
@@ -207,6 +251,7 @@ def main():
                 "epoch": epoch + 1,
                 "fusion_type": args.fusion_type,
                 "pad_mode": args.pad_mode,
+                "model_kwargs": model_kwargs,
                 "model_state_dict": model.state_dict(),
                 "best_eer": best_eer,
                 "threshold": best_th,
@@ -238,6 +283,9 @@ def main():
         "threshold": round(best_th, 4),
         "pad_mode": args.pad_mode,
         "random_crop": args.random_crop,
+        "aux_weight": args.aux_weight,
+        "modality_dropout": args.modality_dropout,
+        "standardize_wavlm": args.standardize_wavlm,
         "baseline_lcnn_eer": 5.45,
         "improved_over_baseline": bool(best_eer < 5.45)
     }
