@@ -1,0 +1,211 @@
+"""
+Cross-Dataset Evaluation Script (Week 5).
+Evaluates models trained on ASVspoof 2019 PA against ASVspoof 2017 V2 Eval
+(zero-shot, no retraining).
+"""
+import os
+import argparse
+import json
+import numpy as np
+import torch
+from torch.utils.data import Dataset, DataLoader
+from tqdm import tqdm
+
+from models.classifiers import LCNN
+from models.fusion import (
+    CachedEarlyFusionConcat,
+    CachedGatedFusion,
+    CachedCrossAttentionFusion
+)
+from eval import evaluate_eer
+
+
+def parse_2017_protocol(protocol_path: str):
+    """
+    Parses ASVspoof 2017 V2 protocol file.
+    Format: <filename.wav> <genuine|spoof> <speaker> <session> <env> <playback> <recorder>
+    Returns list of (file_id_without_extension, label_int).
+    """
+    entries = []
+    with open(protocol_path, "r") as f:
+        for line in f:
+            parts = line.strip().split()
+            if len(parts) < 2:
+                continue
+            file_id = os.path.splitext(parts[0])[0]  # strip .wav
+            label = 1 if parts[1].lower() == "genuine" else 0
+            entries.append((file_id, label))
+    return entries
+
+
+class CrossDatasetCachedDataset(Dataset):
+    """
+    Loads pre-cached CQT and WavLM features for ASVspoof 2017 V2 evaluation.
+    """
+    def __init__(self, cqt_dir, wavlm_dir, protocol_path, max_frames=250):
+        self.cqt_dir = cqt_dir
+        self.wavlm_dir = wavlm_dir
+        self.entries = parse_2017_protocol(protocol_path)
+        self.max_frames = max_frames
+
+    def __len__(self):
+        return len(self.entries)
+
+    def __getitem__(self, idx):
+        file_id, label = self.entries[idx]
+
+        # CQT
+        cqt_path = os.path.join(self.cqt_dir, f"{file_id}.npy")
+        try:
+            cqt = np.load(cqt_path)
+            t = cqt.shape[1]
+            if t < self.max_frames:
+                cqt = np.pad(cqt, ((0, 0), (0, self.max_frames - t)), mode='constant')
+            elif t > self.max_frames:
+                cqt = cqt[:, :self.max_frames]
+        except Exception:
+            cqt = np.zeros((432, self.max_frames), dtype=np.float32)
+
+        cqt_tensor = torch.from_numpy(cqt).unsqueeze(0).float()
+
+        # WavLM pooled (13, 1536)
+        wavlm_path = os.path.join(self.wavlm_dir, f"{file_id}.npy")
+        try:
+            wavlm = np.load(wavlm_path)
+        except Exception:
+            wavlm = np.zeros((13, 1536), dtype=np.float32)
+
+        wavlm_tensor = torch.from_numpy(wavlm).float()
+        return cqt_tensor, wavlm_tensor, label, file_id
+
+
+class CQTOnlyDataset(Dataset):
+    """Wrapper that returns only CQT for standalone LCNN evaluation."""
+    def __init__(self, cqt_dir, protocol_path, max_frames=250):
+        self.cqt_dir = cqt_dir
+        self.entries = parse_2017_protocol(protocol_path)
+        self.max_frames = max_frames
+
+    def __len__(self):
+        return len(self.entries)
+
+    def __getitem__(self, idx):
+        file_id, label = self.entries[idx]
+        cqt_path = os.path.join(self.cqt_dir, f"{file_id}.npy")
+        try:
+            cqt = np.load(cqt_path)
+            t = cqt.shape[1]
+            if t < self.max_frames:
+                cqt = np.pad(cqt, ((0, 0), (0, self.max_frames - t)), mode='constant')
+            elif t > self.max_frames:
+                cqt = cqt[:, :self.max_frames]
+        except Exception:
+            cqt = np.zeros((432, self.max_frames), dtype=np.float32)
+
+        cqt_tensor = torch.from_numpy(cqt).unsqueeze(0).float()
+        return cqt_tensor, label, file_id
+
+
+def evaluate_lcnn(model, loader, device):
+    model.eval()
+    scores, labels = [], []
+    with torch.no_grad():
+        for cqt_x, y, _ in tqdm(loader, desc="  LCNN Eval", leave=False):
+            cqt_x = cqt_x.to(device)
+            out = model(cqt_x)
+            probs = torch.softmax(out, dim=1)
+            scores.extend(probs[:, 1].cpu().numpy())
+            labels.extend(y if isinstance(y, list) else y.numpy())
+    eer, th = evaluate_eer(scores, labels)
+    return eer * 100.0, th
+
+
+def evaluate_fusion(model, loader, device):
+    model.eval()
+    scores, labels = [], []
+    with torch.no_grad():
+        for cqt_x, wavlm_x, y, _ in tqdm(loader, desc="  Fusion Eval", leave=False):
+            cqt_x = cqt_x.to(device)
+            wavlm_x = wavlm_x.to(device)
+            out = model(cqt_x, wavlm_x)
+            probs = torch.softmax(out, dim=1)
+            scores.extend(probs[:, 1].cpu().numpy())
+            labels.extend(y if isinstance(y, list) else y.numpy())
+    eer, th = evaluate_eer(scores, labels)
+    return eer * 100.0, th
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Cross-Dataset Evaluation on ASVspoof 2017 V2")
+    parser.add_argument("--protocol", required=True, help="2017 V2 eval protocol file")
+    parser.add_argument("--cqt_dir", required=True, help="2017 eval CQT cache dir")
+    parser.add_argument("--wavlm_dir", required=True, help="2017 eval WavLM cache dir")
+    parser.add_argument("--checkpoint_dir", default="outputs/checkpoints")
+    parser.add_argument("--batch_size", type=int, default=128)
+    parser.add_argument("--out_json", default="outputs/cross_dataset_results.json")
+    args = parser.parse_args()
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    nw = 0 if device.type == "mps" else min(os.cpu_count() or 1, 8)
+    print(f"Cross-Dataset Evaluation | Device: {device} | Workers: {nw}")
+
+    results = {}
+
+    # ── 1. LCNN Baseline ──────────────────────────────────────
+    lcnn_ckpt = os.path.join(args.checkpoint_dir, "lcnn_best.pt")
+    if os.path.exists(lcnn_ckpt):
+        print("\n[1] Evaluating LCNN-CQT Baseline on 2017-V2 Eval...")
+        cqt_set = CQTOnlyDataset(args.cqt_dir, args.protocol)
+        cqt_loader = DataLoader(cqt_set, batch_size=args.batch_size, shuffle=False, num_workers=nw)
+
+        lcnn = LCNN(num_classes=2).to(device)
+        ckpt = torch.load(lcnn_ckpt, map_location=device, weights_only=False)
+        lcnn.load_state_dict(ckpt["model_state_dict"])
+
+        eer, th = evaluate_lcnn(lcnn, cqt_loader, device)
+        print(f"    LCNN-CQT  →  2017-Eval EER: {eer:.2f}%  (Threshold: {th:.4f})")
+        results["lcnn_baseline"] = {"eer_2017_eval": round(eer, 2), "eer_2019_dev": 5.45,
+                                     "generalization_drop": round(eer - 5.45, 2)}
+    else:
+        print(f"WARNING: {lcnn_ckpt} not found, skipping LCNN eval.")
+
+    # ── 2. Fusion Models ──────────────────────────────────────
+    fusion_set = CrossDatasetCachedDataset(args.cqt_dir, args.wavlm_dir, args.protocol)
+    fusion_loader = DataLoader(fusion_set, batch_size=args.batch_size, shuffle=False, num_workers=nw)
+
+    fusion_configs = [
+        ("fusion_concat", "Early Concat Fusion", CachedEarlyFusionConcat, 4.59),
+        ("fusion_gated",  "Gated Fusion",        CachedGatedFusion,        4.72),
+    ]
+
+    for ckpt_name, label, ModelClass, eer_2019 in fusion_configs:
+        ckpt_path = os.path.join(args.checkpoint_dir, f"{ckpt_name}_best.pt")
+        if not os.path.exists(ckpt_path):
+            print(f"WARNING: {ckpt_path} not found, skipping {label}.")
+            continue
+
+        print(f"\n[{fusion_configs.index((ckpt_name, label, ModelClass, eer_2019)) + 2}] Evaluating {label} on 2017-V2 Eval...")
+        model = ModelClass(num_classes=2).to(device)
+        ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+        model.load_state_dict(ckpt["model_state_dict"])
+
+        eer, th = evaluate_fusion(model, fusion_loader, device)
+        print(f"    {label}  →  2017-Eval EER: {eer:.2f}%  (Threshold: {th:.4f})")
+        results[ckpt_name] = {"eer_2017_eval": round(eer, 2), "eer_2019_dev": eer_2019,
+                               "generalization_drop": round(eer - eer_2019, 2)}
+
+    # ── Summary ───────────────────────────────────────────────
+    print("\n" + "=" * 65)
+    print(f"{'Model':<25} {'2019-PA Dev':>12} {'2017-V2 Eval':>14} {'Drop':>8}")
+    print("-" * 65)
+    for name, r in results.items():
+        print(f"{name:<25} {r['eer_2019_dev']:>11.2f}% {r['eer_2017_eval']:>13.2f}% {r['generalization_drop']:>+7.2f}%")
+    print("=" * 65)
+
+    with open(args.out_json, "w") as f:
+        json.dump(results, f, indent=2)
+    print(f"\nResults saved to {args.out_json}")
+
+
+if __name__ == "__main__":
+    main()
