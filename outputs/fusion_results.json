@@ -16,5 +16,21 @@
     "threshold": 0.0298,
     "baseline_lcnn_eer": 5.45,
     "improved_over_baseline": true
+  },
+  "concat_wrap": {
+    "best_eer": 5.02,
+    "threshold": 0.0828,
+    "pad_mode": "wrap",
+    "random_crop": true,
+    "baseline_lcnn_eer": 5.45,
+    "improved_over_baseline": true
+  },
+  "gated_wrap": {
+    "best_eer": 4.26,
+    "threshold": 0.4733,
+    "pad_mode": "wrap",
+    "random_crop": true,
+    "baseline_lcnn_eer": 5.45,
+    "improved_over_baseline": true
   }
 }

@@ -1,0 +1,153 @@
+{
+  "layer_0": {
+    "layers": [
+      0
+    ],
+    "eer_2019_train": 8.65,
+    "eer_2017_source_norm": 36.83,
+    "eer_2017_target_norm": 37.06
+  },
+  "layer_1": {
+    "layers": [
+      1
+    ],
+    "eer_2019_train": 6.5,
+    "eer_2017_source_norm": 40.51,
+    "eer_2017_target_norm": 40.83
+  },
+  "layer_2": {
+    "layers": [
+      2
+    ],
+    "eer_2019_train": 6.2,
+    "eer_2017_source_norm": 34.67,
+    "eer_2017_target_norm": 34.36
+  },
+  "layer_3": {
+    "layers": [
+      3
+    ],
+    "eer_2019_train": 6.65,
+    "eer_2017_source_norm": 35.6,
+    "eer_2017_target_norm": 36.29
+  },
+  "layer_4": {
+    "layers": [
+      4
+    ],
+    "eer_2019_train": 7.31,
+    "eer_2017_source_norm": 41.52,
+    "eer_2017_target_norm": 43.84
+  },
+  "layer_5": {
+    "layers": [
+      5
+    ],
+    "eer_2019_train": 8.59,
+    "eer_2017_source_norm": 36.43,
+    "eer_2017_target_norm": 36.44
+  },
+  "layer_6": {
+    "layers": [
+      6
+    ],
+    "eer_2019_train": 9.28,
+    "eer_2017_source_norm": 34.75,
+    "eer_2017_target_norm": 35.83
+  },
+  "layer_7": {
+    "layers": [
+      7
+    ],
+    "eer_2019_train": 9.82,
+    "eer_2017_source_norm": 39.06,
+    "eer_2017_target_norm": 39.67
+  },
+  "layer_8": {
+    "layers": [
+      8
+    ],
+    "eer_2019_train": 10.11,
+    "eer_2017_source_norm": 37.52,
+    "eer_2017_target_norm": 38.21
+  },
+  "layer_9": {
+    "layers": [
+      9
+    ],
+    "eer_2019_train": 10.81,
+    "eer_2017_source_norm": 39.83,
+    "eer_2017_target_norm": 40.45
+  },
+  "layer_10": {
+    "layers": [
+      10
+    ],
+    "eer_2019_train": 10.28,
+    "eer_2017_source_norm": 40.21,
+    "eer_2017_target_norm": 39.91
+  },
+  "layer_11": {
+    "layers": [
+      11
+    ],
+    "eer_2019_train": 10.3,
+    "eer_2017_source_norm": 39.22,
+    "eer_2017_target_norm": 39.6
+  },
+  "layer_12": {
+    "layers": [
+      12
+    ],
+    "eer_2019_train": 10.68,
+    "eer_2017_source_norm": 38.98,
+    "eer_2017_target_norm": 39.2
+  },
+  "layers_0-4": {
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2019_train": 5.78,
+    "eer_2017_source_norm": 38.67,
+    "eer_2017_target_norm": 38.74
+  },
+  "layers_5-12": {
+    "layers": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "eer_2019_train": 9.54,
+    "eer_2017_source_norm": 35.98,
+    "eer_2017_target_norm": 36.21
+  },
+  "layers_0-12": {
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "eer_2019_train": 7.17,
+    "eer_2017_source_norm": 34.11,
+    "eer_2017_target_norm": 35.99
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "layer_0": {
+    "eer": 16.7,
+    "threshold": 0.1422
+  },
+  "layer_1": {
+    "eer": 15.3,
+    "threshold": 0.1314
+  },
+  "layer_2": {
+    "eer": 16.5,
+    "threshold": 0.1029
+  },
+  "layer_3": {
+    "eer": 16.85,
+    "threshold": 0.1478
+  },
+  "layer_4": {
+    "eer": 16.89,
+    "threshold": 0.1585
+  },
+  "layer_5": {
+    "eer": 19.02,
+    "threshold": 0.1391
+  },
+  "layer_6": {
+    "eer": 20.28,
+    "threshold": 0.1383
+  },
+  "layer_7": {
+    "eer": 21.08,
+    "threshold": 0.1174
+  },
+  "layer_8": {
+    "eer": 21.76,
+    "threshold": 0.1319
+  },
+  "layer_9": {
+    "eer": 21.22,
+    "threshold": 0.1253
+  },
+  "layer_10": {
+    "eer": 19.83,
+    "threshold": 0.1709
+  },
+  "layer_11": {
+    "eer": 18.07,
+    "threshold": 0.1315
+  },
+  "layer_12": {
+    "eer": 21.37,
+    "threshold": 0.1434
+  }
+}

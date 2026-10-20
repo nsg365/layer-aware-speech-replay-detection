@@ -1,0 +1,20 @@
+{
+  "lcnn_baseline_wrap": {
+    "eer_2017_eval": 49.08,
+    "eer_2019_dev": 6.61,
+    "generalization_drop": 42.47,
+    "pad_mode": "wrap"
+  },
+  "fusion_concat_wrap": {
+    "eer_2017_eval": 41.37,
+    "eer_2019_dev": 5.02,
+    "generalization_drop": 36.35,
+    "pad_mode": "wrap"
+  },
+  "fusion_gated_wrap": {
+    "eer_2017_eval": 42.45,
+    "eer_2019_dev": 4.26,
+    "generalization_drop": 38.19,
+    "pad_mode": "wrap"
+  }
+}
