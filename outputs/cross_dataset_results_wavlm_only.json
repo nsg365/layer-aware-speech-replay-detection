@@ -1,0 +1,14 @@
+{
+  "wavlm_only": {
+    "eer_2017_eval": 32.88,
+    "eer_2019_dev": 9.33,
+    "generalization_drop": 23.55,
+    "pad_mode": "constant"
+  },
+  "wavlm_only_std": {
+    "eer_2017_eval": 32.74,
+    "eer_2019_dev": 9.44,
+    "generalization_drop": 23.3,
+    "pad_mode": "constant"
+  }
+}

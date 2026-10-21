@@ -65,5 +65,27 @@
     "standardize_wavlm": true,
     "baseline_lcnn_eer": 5.45,
     "improved_over_baseline": true
+  },
+  "wavlm_only": {
+    "best_eer": 9.33,
+    "threshold": 0.014,
+    "pad_mode": "constant",
+    "random_crop": false,
+    "aux_weight": 0.0,
+    "modality_dropout": 0.0,
+    "standardize_wavlm": false,
+    "baseline_lcnn_eer": 5.45,
+    "improved_over_baseline": false
+  },
+  "wavlm_only_std": {
+    "best_eer": 9.44,
+    "threshold": 0.1192,
+    "pad_mode": "constant",
+    "random_crop": false,
+    "aux_weight": 0.0,
+    "modality_dropout": 0.0,
+    "standardize_wavlm": true,
+    "baseline_lcnn_eer": 5.45,
+    "improved_over_baseline": false
   }
 }

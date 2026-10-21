@@ -4,6 +4,7 @@
       0
     ],
     "eer_2019_train": 8.65,
+    "eer_2019_dev": 11.56,
     "eer_2017_source_norm": 36.83,
     "eer_2017_target_norm": 37.06
   },
@@ -12,6 +13,7 @@
       1
     ],
     "eer_2019_train": 6.5,
+    "eer_2019_dev": 11.3,
     "eer_2017_source_norm": 40.51,
     "eer_2017_target_norm": 40.83
   },
@@ -20,6 +22,7 @@
       2
     ],
     "eer_2019_train": 6.2,
+    "eer_2019_dev": 10.83,
     "eer_2017_source_norm": 34.67,
     "eer_2017_target_norm": 34.36
   },
@@ -28,6 +31,7 @@
       3
     ],
     "eer_2019_train": 6.65,
+    "eer_2019_dev": 11.57,
     "eer_2017_source_norm": 35.6,
     "eer_2017_target_norm": 36.29
   },
@@ -36,6 +40,7 @@
       4
     ],
     "eer_2019_train": 7.31,
+    "eer_2019_dev": 12.29,
     "eer_2017_source_norm": 41.52,
     "eer_2017_target_norm": 43.84
   },
@@ -44,6 +49,7 @@
       5
     ],
     "eer_2019_train": 8.59,
+    "eer_2019_dev": 14.09,
     "eer_2017_source_norm": 36.43,
     "eer_2017_target_norm": 36.44
   },
@@ -52,6 +58,7 @@
       6
     ],
     "eer_2019_train": 9.28,
+    "eer_2019_dev": 15.63,
     "eer_2017_source_norm": 34.75,
     "eer_2017_target_norm": 35.83
   },
@@ -60,6 +67,7 @@
       7
     ],
     "eer_2019_train": 9.82,
+    "eer_2019_dev": 18.11,
     "eer_2017_source_norm": 39.06,
     "eer_2017_target_norm": 39.67
   },
@@ -68,6 +76,7 @@
       8
     ],
     "eer_2019_train": 10.11,
+    "eer_2019_dev": 17.7,
     "eer_2017_source_norm": 37.52,
     "eer_2017_target_norm": 38.21
   },
@@ -76,6 +85,7 @@
       9
     ],
     "eer_2019_train": 10.81,
+    "eer_2019_dev": 18.15,
     "eer_2017_source_norm": 39.83,
     "eer_2017_target_norm": 40.45
   },
@@ -84,6 +94,7 @@
       10
     ],
     "eer_2019_train": 10.28,
+    "eer_2019_dev": 18.0,
     "eer_2017_source_norm": 40.21,
     "eer_2017_target_norm": 39.91
   },
@@ -92,6 +103,7 @@
       11
     ],
     "eer_2019_train": 10.3,
+    "eer_2019_dev": 17.11,
     "eer_2017_source_norm": 39.22,
     "eer_2017_target_norm": 39.6
   },
@@ -100,6 +112,7 @@
       12
     ],
     "eer_2019_train": 10.68,
+    "eer_2019_dev": 16.76,
     "eer_2017_source_norm": 38.98,
     "eer_2017_target_norm": 39.2
   },
@@ -112,6 +125,7 @@
       4
     ],
     "eer_2019_train": 5.78,
+    "eer_2019_dev": 9.44,
     "eer_2017_source_norm": 38.67,
     "eer_2017_target_norm": 38.74
   },
@@ -127,6 +141,7 @@
       12
     ],
     "eer_2019_train": 9.54,
+    "eer_2019_dev": 15.78,
     "eer_2017_source_norm": 35.98,
     "eer_2017_target_norm": 36.21
   },
@@ -147,6 +162,7 @@
       12
     ],
     "eer_2019_train": 7.17,
+    "eer_2019_dev": 11.63,
     "eer_2017_source_norm": 34.11,
     "eer_2017_target_norm": 35.99
   }
