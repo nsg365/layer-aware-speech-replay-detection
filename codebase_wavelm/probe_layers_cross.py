@@ -3,7 +3,7 @@ Cross-domain layer-wise linear probing for WavLM: train on ASVspoof 2019 PA, tes
 Uses the cached (13, 1536) mean+std pooled vectors, so it needs no audio and runs in minutes.
 
 For each layer (and a few layer subsets) a linear probe is trained on z-scored 2019 train features
-and scored on 2017 eval twice:
+and scored on 2019 dev (in-domain, if --dev_dir is given) and on 2017 eval twice:
   - source_norm: 2017 features standardized with 2019 train statistics (strict zero-shot)
   - target_norm: 2017 features standardized with their own statistics (unsupervised test-time
                  adaptation; uses no labels, but must be reported as adaptation, not zero-shot)
@@ -103,6 +103,8 @@ def main():
     parser = argparse.ArgumentParser(description="Cross-domain WavLM layer probing (2019 PA -> 2017 V2)")
     parser.add_argument("--train_dir", default="outputs/wavlm_cache/train")
     parser.add_argument("--train_proto", required=True)
+    parser.add_argument("--dev_dir", default=None, help="2019 dev WavLM cache (optional, in-domain EER)")
+    parser.add_argument("--dev_proto", default=None)
     parser.add_argument("--target_dir", default="outputs/wavlm_cache/2017_eval")
     parser.add_argument("--target_proto", required=True)
     parser.add_argument("--subsets", default="0-4,5-12,0-12",
@@ -125,6 +127,11 @@ def main():
     x_src, y_src = load_cache(args.train_dir, train_items, "Loading 2019 train")
     x_tgt, y_tgt = load_cache(args.target_dir, target_items, "Loading 2017 eval")
     print(f"2019 train: {x_src.shape} | 2017 eval: {x_tgt.shape}")
+    x_dev = None
+    if args.dev_dir and args.dev_proto:
+        dev_items = [(e.file_id, e.label) for e in parse_protocol(args.dev_proto)]
+        x_dev, y_dev = load_cache(args.dev_dir, dev_items, "Loading 2019 dev")
+        print(f"2019 dev: {x_dev.shape}")
 
     src_stats = layer_stats(x_src)
     tgt_stats = layer_stats(x_tgt)
@@ -132,8 +139,8 @@ def main():
     probes = [(f"layer_{l}", [l]) for l in range(x_src.shape[1])]
     probes += [(f"layers_{s}", parse_subset(s)) for s in args.subsets.split(",") if s]
 
-    print(f"\n{'Probe':<14} {'2019 train fit':>15} {'2017 src-norm':>14} {'2017 tgt-norm':>14}")
-    print("-" * 60)
+    print(f"\n{'Probe':<14} {'2019 train fit':>15} {'2019 dev':>9} {'2017 src-norm':>14} {'2017 tgt-norm':>14}")
+    print("-" * 70)
     results = {}
     for name, layers in probes:
         model = train_probe(layer_view(x_src, layers, src_stats), y_src,
@@ -141,11 +148,14 @@ def main():
         r = {
             "layers": layers,
             "eer_2019_train": score(model, layer_view(x_src, layers, src_stats), y_src, device),
+            "eer_2019_dev": (score(model, layer_view(x_dev, layers, src_stats), y_dev, device)
+                             if x_dev is not None else None),
             "eer_2017_source_norm": score(model, layer_view(x_tgt, layers, src_stats), y_tgt, device),
             "eer_2017_target_norm": score(model, layer_view(x_tgt, layers, tgt_stats), y_tgt, device),
         }
         results[name] = r
-        print(f"{name:<14} {r['eer_2019_train']:>14.2f}% {r['eer_2017_source_norm']:>13.2f}% "
+        dev = f"{r['eer_2019_dev']:>8.2f}%" if r["eer_2019_dev"] is not None else f"{'-':>9}"
+        print(f"{name:<14} {r['eer_2019_train']:>14.2f}% {dev} {r['eer_2017_source_norm']:>13.2f}% "
               f"{r['eer_2017_target_norm']:>13.2f}%")
 
     for key in ["eer_2017_source_norm", "eer_2017_target_norm"]:

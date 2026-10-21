@@ -170,6 +170,35 @@ class CachedGatedFusion(BranchBalanceMixin, nn.Module):
         return out
 
 
+class CachedWavLMOnly(BranchBalanceMixin, nn.Module):
+    """
+    WavLM-only baseline: the same layer-weighted WavLM branch and head as CachedGatedFusion,
+    with no CQT input. Takes (cqt_x, wavlm_layers_x) like the fusion models and ignores cqt_x,
+    so the same training and evaluation code applies.
+    """
+    def __init__(self, wavlm_feat_dim=1536, emb_dim=256, num_layers=13, num_classes=2,
+                 standardize_wavlm=False):
+        super().__init__()
+        self._init_balance((), num_layers, wavlm_feat_dim, num_classes,
+                           standardize_wavlm, aux_heads=False, modality_dropout=0.0)
+        self.layer_weights = nn.Parameter(torch.ones(num_layers))
+        self.wavlm_proj = nn.Sequential(
+            nn.Linear(wavlm_feat_dim, emb_dim),
+            nn.BatchNorm1d(emb_dim),
+            nn.ReLU()
+        )
+        self.classifier = nn.Sequential(
+            nn.Dropout(0.5),
+            nn.Linear(emb_dim, num_classes)
+        )
+
+    def forward(self, cqt_x, wavlm_layers_x):
+        wavlm_layers_x = self._prep_wavlm(wavlm_layers_x)
+        weights = torch.softmax(self.layer_weights, dim=0)
+        wavlm_weighted = torch.sum(wavlm_layers_x * weights.view(1, -1, 1), dim=1)
+        return self.classifier(self.wavlm_proj(wavlm_weighted))
+
+
 class CachedCrossAttentionFusion(nn.Module):
     """
     Cross-Attention Fusion: Uses Layer-weighted WavLM embedding as Query,

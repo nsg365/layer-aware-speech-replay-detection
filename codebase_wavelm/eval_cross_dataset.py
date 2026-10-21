@@ -15,7 +15,8 @@ from models.classifiers import LCNN
 from models.fusion import (
     CachedEarlyFusionConcat,
     CachedGatedFusion,
-    CachedCrossAttentionFusion
+    CachedCrossAttentionFusion,
+    CachedWavLMOnly
 )
 from eval import evaluate_eer
 from data.dataset import fit_frames
@@ -43,9 +44,11 @@ class CrossDatasetCachedDataset(Dataset):
     """
     Loads pre-cached CQT and WavLM features for ASVspoof 2017 V2 evaluation.
     """
-    def __init__(self, cqt_dir, wavlm_dir, protocol_path, max_frames=250, pad_mode="constant"):
+    def __init__(self, cqt_dir, wavlm_dir, protocol_path, max_frames=250, pad_mode="constant",
+                 load_cqt=True):
         self.cqt_dir = cqt_dir
         self.wavlm_dir = wavlm_dir
+        self.load_cqt = load_cqt
         self.entries = parse_2017_protocol(protocol_path)
         self.max_frames = max_frames
         self.pad_mode = pad_mode
@@ -56,14 +59,17 @@ class CrossDatasetCachedDataset(Dataset):
     def __getitem__(self, idx):
         file_id, label = self.entries[idx]
 
-        # CQT
-        cqt_path = os.path.join(self.cqt_dir, f"{file_id}.npy")
-        try:
-            cqt = fit_frames(np.load(cqt_path), self.max_frames, self.pad_mode)
-        except Exception:
-            cqt = np.zeros((432, self.max_frames), dtype=np.float32)
+        # CQT (skipped for the WavLM-only baseline)
+        if self.load_cqt:
+            cqt_path = os.path.join(self.cqt_dir, f"{file_id}.npy")
+            try:
+                cqt = fit_frames(np.load(cqt_path), self.max_frames, self.pad_mode)
+            except Exception:
+                cqt = np.zeros((432, self.max_frames), dtype=np.float32)
 
-        cqt_tensor = torch.from_numpy(cqt).unsqueeze(0).float()
+            cqt_tensor = torch.from_numpy(cqt).unsqueeze(0).float()
+        else:
+            cqt_tensor = torch.zeros(1)
 
         # WavLM pooled (13, 1536)
         wavlm_path = os.path.join(self.wavlm_dir, f"{file_id}.npy")
@@ -138,8 +144,8 @@ def main():
     parser.add_argument("--out_json", default="outputs/cross_dataset_results.json")
     parser.add_argument("--pad_mode", default="constant", choices=["constant", "wrap"],
                         help="CQT padding for short utterances (constant = legacy 0 dB padding)")
-    parser.add_argument("--models", default="lcnn,concat,gated,cross_attention",
-                        help="Comma-separated subset of: lcnn, concat, gated, cross_attention")
+    parser.add_argument("--models", default="lcnn,concat,gated,cross_attention,wavlm_only",
+                        help="Comma-separated subset of: lcnn, concat, gated, cross_attention, wavlm_only")
     parser.add_argument("--append_json", action="store_true",
                         help="Merge results into an existing --out_json instead of overwriting it")
     parser.add_argument("--tag", default="",
@@ -180,11 +186,14 @@ def main():
     fusion_set = CrossDatasetCachedDataset(args.cqt_dir, args.wavlm_dir, args.protocol,
                                            pad_mode=args.pad_mode)
     fusion_loader = DataLoader(fusion_set, batch_size=args.batch_size, shuffle=False, num_workers=nw)
+    wavlm_set = CrossDatasetCachedDataset(args.cqt_dir, args.wavlm_dir, args.protocol, load_cqt=False)
+    wavlm_loader = DataLoader(wavlm_set, batch_size=args.batch_size, shuffle=False, num_workers=nw)
 
     fusion_configs = [
         ("fusion_concat", "Early Concat Fusion", CachedEarlyFusionConcat, 4.59),
         ("fusion_gated",  "Gated Fusion",        CachedGatedFusion,        4.72),
         ("fusion_cross_attention", "Cross-Attention Fusion", CachedCrossAttentionFusion, 4.89),
+        ("wavlm_only", "WavLM-only Baseline", CachedWavLMOnly, None),
     ]
     fusion_configs = [c for c in fusion_configs if c[0].replace("fusion_", "", 1) in models]
 
@@ -200,7 +209,8 @@ def main():
         model.load_state_dict(ckpt["model_state_dict"])
         eer_2019 = round(ckpt.get("best_eer", eer_2019), 2)
 
-        eer, th = evaluate_fusion(model, fusion_loader, device)
+        loader = wavlm_loader if ckpt_name == "wavlm_only" else fusion_loader
+        eer, th = evaluate_fusion(model, loader, device)
         print(f"    {label}  →  2017-Eval EER: {eer:.2f}%  (Threshold: {th:.4f})")
         results[f"{ckpt_name}{args.tag}"] = {"eer_2017_eval": round(eer, 2), "eer_2019_dev": eer_2019,
                                              "generalization_drop": round(eer - eer_2019, 2),

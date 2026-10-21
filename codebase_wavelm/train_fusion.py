@@ -16,7 +16,8 @@ from data.dataset import parse_protocol, fit_frames
 from models.fusion import (
     CachedEarlyFusionConcat,
     CachedGatedFusion,
-    CachedCrossAttentionFusion
+    CachedCrossAttentionFusion,
+    CachedWavLMOnly
 )
 from eval import evaluate_eer
 
@@ -34,8 +35,9 @@ class DualModalCachedDataset(Dataset):
     Dataset returning both CQT spectrogram and 13-layer pooled WavLM features for each trial.
     """
     def __init__(self, cqt_dir: str, wavlm_dir: str, protocol_path: str, max_frames: int = 250,
-                 pad_mode: str = "constant", random_crop: bool = False):
+                 pad_mode: str = "constant", random_crop: bool = False, load_cqt: bool = True):
         self.cqt_dir = cqt_dir
+        self.load_cqt = load_cqt
         self.wavlm_dir = wavlm_dir
         self.entries = parse_protocol(protocol_path)
         self.max_frames = max_frames
@@ -49,17 +51,20 @@ class DualModalCachedDataset(Dataset):
         entry = self.entries[idx]
         file_id = entry.file_id
 
-        # 1. Load CQT Spectrogram
-        cqt_path = os.path.join(self.cqt_dir, f"{file_id}.npy")
-        try:
-            cqt = np.load(cqt_path)
-        except Exception:
-            cqt = np.zeros((432, self.max_frames), dtype=np.float32)
+        # 1. Load CQT Spectrogram (skipped for the WavLM-only baseline)
+        if self.load_cqt:
+            cqt_path = os.path.join(self.cqt_dir, f"{file_id}.npy")
+            try:
+                cqt = np.load(cqt_path)
+            except Exception:
+                cqt = np.zeros((432, self.max_frames), dtype=np.float32)
 
-        # Pad or truncate time frames to max_frames
-        cqt = fit_frames(cqt, self.max_frames, self.pad_mode, self.random_crop)
+            # Pad or truncate time frames to max_frames
+            cqt = fit_frames(cqt, self.max_frames, self.pad_mode, self.random_crop)
 
-        cqt_tensor = torch.from_numpy(cqt).unsqueeze(0).float() # (1, 432, 250)
+            cqt_tensor = torch.from_numpy(cqt).unsqueeze(0).float() # (1, 432, 250)
+        else:
+            cqt_tensor = torch.zeros(1)
 
         # 2. Load 13-layer pooled WavLM features
         wavlm_path = os.path.join(self.wavlm_dir, f"{file_id}.npy")
@@ -152,7 +157,7 @@ def eval_epoch(model, loader, criterion, device):
 def main():
     parser = argparse.ArgumentParser(description="Train Feature Fusion Models")
     parser.add_argument("--fusion_type", type=str, default="gated",
-                        choices=["concat", "gated", "cross_attention"],
+                        choices=["concat", "gated", "cross_attention", "wavlm_only"],
                         help="Fusion strategy to train")
     parser.add_argument("--cqt_train", type=str, default="outputs/cqt_cache/train")
     parser.add_argument("--cqt_dev", type=str, default="outputs/cqt_cache/dev")
@@ -190,10 +195,12 @@ def main():
           f"pad_mode: {args.pad_mode} | random_crop: {args.random_crop}")
 
     # 1. Datasets and Loaders
+    load_cqt = args.fusion_type != "wavlm_only"
     train_set = DualModalCachedDataset(args.cqt_train, args.wavlm_train, args.train_proto,
-                                       pad_mode=args.pad_mode, random_crop=args.random_crop)
+                                       pad_mode=args.pad_mode, random_crop=args.random_crop,
+                                       load_cqt=load_cqt)
     dev_set = DualModalCachedDataset(args.cqt_dev, args.wavlm_dev, args.dev_proto,
-                                     pad_mode=args.pad_mode)
+                                     pad_mode=args.pad_mode, load_cqt=load_cqt)
 
     train_loader = DataLoader(train_set, batch_size=args.batch_size, shuffle=True,
                               num_workers=nw, pin_memory=(device.type == "cuda"))
@@ -202,7 +209,11 @@ def main():
 
     # 2. Select Fusion Model
     model_kwargs = {}
-    if args.aux_weight > 0 or args.modality_dropout > 0 or args.standardize_wavlm:
+    if args.fusion_type == "wavlm_only":
+        if args.aux_weight > 0 or args.modality_dropout > 0:
+            parser.error("--aux_weight/--modality_dropout need two branches; not valid for wavlm_only")
+        model_kwargs = {"standardize_wavlm": args.standardize_wavlm}
+    elif args.aux_weight > 0 or args.modality_dropout > 0 or args.standardize_wavlm:
         if args.fusion_type == "cross_attention":
             parser.error("--aux_weight/--modality_dropout/--standardize_wavlm support concat and gated only")
         model_kwargs = {"standardize_wavlm": args.standardize_wavlm,
@@ -217,6 +228,8 @@ def main():
         model = CachedGatedFusion(num_classes=2, **model_kwargs).to(device)
     elif args.fusion_type == "cross_attention":
         model = CachedCrossAttentionFusion(num_classes=2).to(device)
+    elif args.fusion_type == "wavlm_only":
+        model = CachedWavLMOnly(num_classes=2, **model_kwargs).to(device)
 
     if args.standardize_wavlm:
         mean, std = compute_wavlm_stats(args.wavlm_train, train_set.entries)
@@ -246,7 +259,8 @@ def main():
         if eer_pct < best_eer:
             best_eer = eer_pct
             best_th = th
-            ckpt_path = os.path.join(args.save_dir, f"fusion_{run_name}_best.pt")
+            ckpt_prefix = "" if args.fusion_type == "wavlm_only" else "fusion_"
+            ckpt_path = os.path.join(args.save_dir, f"{ckpt_prefix}{run_name}_best.pt")
             torch.save({
                 "epoch": epoch + 1,
                 "fusion_type": args.fusion_type,
