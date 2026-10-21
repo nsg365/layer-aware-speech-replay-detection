@@ -32,5 +32,38 @@
     "random_crop": true,
     "baseline_lcnn_eer": 5.45,
     "improved_over_baseline": true
+  },
+  "cross_attention_wrap": {
+    "best_eer": 5.2,
+    "threshold": 0.0406,
+    "pad_mode": "wrap",
+    "random_crop": true,
+    "aux_weight": 0.0,
+    "modality_dropout": 0.0,
+    "standardize_wavlm": false,
+    "baseline_lcnn_eer": 5.45,
+    "improved_over_baseline": true
+  },
+  "gated_wrap_balanced": {
+    "best_eer": 4.37,
+    "threshold": 0.4421,
+    "pad_mode": "wrap",
+    "random_crop": true,
+    "aux_weight": 0.5,
+    "modality_dropout": 0.3,
+    "standardize_wavlm": true,
+    "baseline_lcnn_eer": 5.45,
+    "improved_over_baseline": true
+  },
+  "concat_wrap_balanced": {
+    "best_eer": 3.93,
+    "threshold": 0.0801,
+    "pad_mode": "wrap",
+    "random_crop": true,
+    "aux_weight": 0.5,
+    "modality_dropout": 0.3,
+    "standardize_wavlm": true,
+    "baseline_lcnn_eer": 5.45,
+    "improved_over_baseline": true
   }
 }

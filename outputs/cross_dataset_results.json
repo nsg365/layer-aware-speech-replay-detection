@@ -13,5 +13,11 @@
     "eer_2017_eval": 43.6,
     "eer_2019_dev": 4.72,
     "generalization_drop": 38.88
+  },
+  "fusion_cross_attention": {
+    "eer_2017_eval": 45.84,
+    "eer_2019_dev": 4.89,
+    "generalization_drop": 40.95,
+    "pad_mode": "constant"
   }
 }

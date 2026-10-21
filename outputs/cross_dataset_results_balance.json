@@ -1,0 +1,14 @@
+{
+  "fusion_gated_wrap_balanced": {
+    "eer_2017_eval": 39.67,
+    "eer_2019_dev": 4.37,
+    "generalization_drop": 35.3,
+    "pad_mode": "wrap"
+  },
+  "fusion_concat_wrap_balanced": {
+    "eer_2017_eval": 40.13,
+    "eer_2019_dev": 3.93,
+    "generalization_drop": 36.2,
+    "pad_mode": "wrap"
+  }
+}
