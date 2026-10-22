@@ -1,0 +1,56 @@
+{
+  "biresolution_none": {
+    "wss_mode": "none",
+    "wss_weight": 0.3,
+    "skip": 1,
+    "pad_mode": "wrap",
+    "seed": 0,
+    "best_epoch": 19,
+    "eer_2019_dev": 5.87,
+    "eer_2017_eval": 44.22,
+    "cos_e1_e2": {
+      "2019_dev": 0.3487,
+      "2017_eval": 0.6752
+    },
+    "attn_branch1": {
+      "2019_dev": 0.5477,
+      "2017_eval": 0.4771
+    }
+  },
+  "biresolution_maximize": {
+    "wss_mode": "maximize",
+    "wss_weight": 0.3,
+    "skip": 1,
+    "pad_mode": "wrap",
+    "seed": 0,
+    "best_epoch": 15,
+    "eer_2019_dev": 6.26,
+    "eer_2017_eval": 47.77,
+    "cos_e1_e2": {
+      "2019_dev": 0.8863,
+      "2017_eval": 0.8847
+    },
+    "attn_branch1": {
+      "2019_dev": 0.4088,
+      "2017_eval": 0.4336
+    }
+  },
+  "biresolution_minimize": {
+    "wss_mode": "minimize",
+    "wss_weight": 0.3,
+    "skip": 1,
+    "pad_mode": "wrap",
+    "seed": 0,
+    "best_epoch": 13,
+    "eer_2019_dev": 6.35,
+    "eer_2017_eval": 56.4,
+    "cos_e1_e2": {
+      "2019_dev": 0.0111,
+      "2017_eval": 0.0313
+    },
+    "attn_branch1": {
+      "2019_dev": 0.5003,
+      "2017_eval": 0.4517
+    }
+  }
+}
