@@ -13,6 +13,7 @@
 #   ./codebase_wavelm/run_biresolution.sh 2>&1 | tee outputs/logs/biresolution.out          # all three
 #   ./codebase_wavelm/run_biresolution.sh maximize 2>&1 | tee outputs/logs/biresolution.out # one variant
 #   EPOCHS=10 ./codebase_wavelm/run_biresolution.sh ...                                      # shorter runs
+#   SKIP=0 ./codebase_wavelm/run_biresolution.sh none ...   # control: both branches at full resolution
 # ==============================================================================
 set -euo pipefail
 
@@ -25,6 +26,12 @@ for v in ${VARIANTS}; do
 done
 EPOCHS="${EPOCHS:-20}"
 WSS_WEIGHT="${WSS_WEIGHT:-0.3}"
+SKIP="${SKIP:-1}"
+# Default skip keeps the original run names; other values get a _skipN suffix
+TAG=""
+if [ "${SKIP}" != "1" ]; then
+    TAG="_skip${SKIP}"
+fi
 
 if [ "${CONDA_DEFAULT_ENV:-}" != "nihar_sagar" ]; then
     echo "ERROR: Activate the nihar_sagar Conda environment first."
@@ -102,14 +109,14 @@ for d in "${CQT_TRAIN}" "${CQT_DEV}" "${CQT_2017}" "${WAVLM_TRAIN}" "${WAVLM_DEV
 done
 
 echo "============================================================"
-echo " Bi-resolution LCNN + WSSL | variants: ${VARIANTS} | epochs: ${EPOCHS} | wss_weight: ${WSS_WEIGHT}"
+echo " Bi-resolution LCNN + WSSL | variants: ${VARIANTS} | epochs: ${EPOCHS} | wss_weight: ${WSS_WEIGHT} | skip: ${SKIP}"
 echo " Python: $(which python)"
 echo "============================================================"
 
 for MODE in ${VARIANTS}; do
     echo ""
     echo "============================================================"
-    echo " Training bi-resolution LCNN, wss_mode=${MODE}"
+    echo " Training bi-resolution LCNN, wss_mode=${MODE}, skip=${SKIP}"
     echo "============================================================"
     python "${SCRIPT_DIR}/train_biresolution.py" \
         --train_dir "${CQT_TRAIN}" \
@@ -120,10 +127,12 @@ for MODE in ${VARIANTS}; do
         --protocol_2017 "${PROTO_2017}" \
         --wss_mode "${MODE}" \
         --wss_weight "${WSS_WEIGHT}" \
+        --skip "${SKIP}" \
+        --tag "${TAG}" \
         --epochs "${EPOCHS}" \
         --save_dir "${CHECKPOINT_DIR}" \
         --out_json "outputs/biresolution_results.json" \
-        2>&1 | tee "${LOG_DIR}/biresolution_${MODE}.log"
+        2>&1 | tee "${LOG_DIR}/biresolution_${MODE}${TAG}.log"
 done
 
 echo ""
