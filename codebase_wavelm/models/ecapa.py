@@ -133,15 +133,30 @@ class ECAPATDNN(nn.Module):
 
 
 class WavLMECAPA(nn.Module):
-    """Learnable layer weighting over frame-level WavLM features, ECAPA-TDNN, classifier."""
-    def __init__(self, num_layers, in_dim=768, channels=512, emb_dim=192, num_classes=2):
+    """
+    Learnable layer weighting over frame-level WavLM features, ECAPA-TDNN, classifier.
+    backend="ours" uses ECAPATDNN above; backend="speechbrain" uses SpeechBrain's reference
+    ECAPA_TDNN with the same channel and embedding sizes.
+    """
+    def __init__(self, num_layers, in_dim=768, channels=512, emb_dim=192, num_classes=2, backend="ours"):
         super().__init__()
+        self.backend = backend
         self.layer_weights = nn.Parameter(torch.zeros(num_layers))
-        self.ecapa = ECAPATDNN(in_dim, channels, emb_dim)
+        if backend == "speechbrain":
+            from speechbrain.lobes.models.ECAPA_TDNN import ECAPA_TDNN
+            self.ecapa = ECAPA_TDNN(in_dim, channels=[channels] * 4 + [1536], lin_neurons=emb_dim)
+        elif backend == "ours":
+            self.ecapa = ECAPATDNN(in_dim, channels, emb_dim)
+        else:
+            raise ValueError(f"Unknown ECAPA backend: {backend}")
         self.classifier = nn.Linear(emb_dim, num_classes)
 
     def forward(self, layer_feats):
-        # layer_feats: (B, L, T, D) -> weighted sum over layers -> (B, D, T)
+        # layer_feats: (B, L, T, D) -> weighted sum over layers -> (B, T, D)
         w = torch.softmax(self.layer_weights, dim=0)
-        x = torch.sum(layer_feats * w.view(1, -1, 1, 1), dim=1).transpose(1, 2)
-        return self.classifier(self.ecapa(x))
+        x = torch.sum(layer_feats * w.view(1, -1, 1, 1), dim=1)
+        if self.backend == "speechbrain":
+            emb = self.ecapa(x).squeeze(1)          # SpeechBrain takes (B, T, D), returns (B, 1, E)
+        else:
+            emb = self.ecapa(x.transpose(1, 2))     # ours takes (B, D, T)
+        return self.classifier(emb)

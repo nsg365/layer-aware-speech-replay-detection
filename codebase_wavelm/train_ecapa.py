@@ -94,6 +94,8 @@ def main():
     parser.add_argument("--protocol_2017", required=True)
     parser.add_argument("--layers", default="0-4", help="WavLM layers, e.g. '0-4' or '0,2,4'")
     parser.add_argument("--channels", type=int, default=512, help="ECAPA-TDNN channels (512 compact, 1024 full)")
+    parser.add_argument("--backend", default="ours", choices=["ours", "speechbrain"],
+                        help="ECAPA-TDNN implementation: ours (models/ecapa.py) or SpeechBrain's reference")
     parser.add_argument("--max_len", type=int, default=64000, help="Samples per utterance (64000 = 4 s)")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch_size", type=int, default=64)
@@ -112,8 +114,9 @@ def main():
     device = get_device()
     nw = 0 if device.type == "mps" else args.num_workers
     layers = parse_layers(args.layers)
-    run_name = f"ecapa_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}{args.tag}"
-    print(f"Device: {device} | Run: {run_name} | layers: {layers} | channels: {args.channels} | "
+    backend_tag = "_sb" if args.backend == "speechbrain" else ""
+    run_name = f"ecapa{backend_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}{args.tag}"
+    print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | layers: {layers} | channels: {args.channels} | "
           f"max_len: {args.max_len} | batch: {args.batch_size} | lr: {args.lr} | seed: {args.seed}")
 
     def loader(audio_dir, items, ext, train=False):
@@ -127,7 +130,7 @@ def main():
     train_loader = loader(args.train_audio, train_items, "flac", train=True)
 
     extractor = WavLMEarlyLayers(layers).to(device)
-    model = WavLMECAPA(num_layers=len(layers), channels=args.channels).to(device)
+    model = WavLMECAPA(num_layers=len(layers), channels=args.channels, backend=args.backend).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     print(f"Trainable parameters: {n_params / 1e6:.2f}M (WavLM frozen, transformer blocks kept: {max(layers)})")
 
@@ -221,7 +224,7 @@ def main():
         with open(args.out_json) as f:
             results = json.load(f)
     results[run_name] = {
-        "layers": layers, "channels": args.channels, "max_len": args.max_len, "seed": args.seed,
+        "backend": args.backend, "layers": layers, "channels": args.channels, "max_len": args.max_len, "seed": args.seed,
         "best_epoch": best["epoch"], "eer_2019_dev": round(best["eer"], 2),
         "eer_2017_eval": round(eer_17, 2), "layer_weights": best["layer_weights"],
     }
