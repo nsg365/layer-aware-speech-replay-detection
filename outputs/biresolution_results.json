@@ -52,5 +52,23 @@
       "2019_dev": 0.5003,
       "2017_eval": 0.4517
     }
+  },
+  "biresolution_none_skip0": {
+    "wss_mode": "none",
+    "wss_weight": 0.3,
+    "skip": 0,
+    "pad_mode": "wrap",
+    "seed": 0,
+    "best_epoch": 14,
+    "eer_2019_dev": 5.3,
+    "eer_2017_eval": 61.17,
+    "cos_e1_e2": {
+      "2019_dev": 0.3386,
+      "2017_eval": 0.3691
+    },
+    "attn_branch1": {
+      "2019_dev": 0.4735,
+      "2017_eval": 0.629
+    }
   }
 }
