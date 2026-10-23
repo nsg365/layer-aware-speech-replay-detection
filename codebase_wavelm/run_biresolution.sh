@@ -14,6 +14,7 @@
 #   ./codebase_wavelm/run_biresolution.sh maximize 2>&1 | tee outputs/logs/biresolution.out # one variant
 #   EPOCHS=10 ./codebase_wavelm/run_biresolution.sh ...                                      # shorter runs
 #   SKIP=0 ./codebase_wavelm/run_biresolution.sh none ...   # control: both branches at full resolution
+#   SEED=1 ./codebase_wavelm/run_biresolution.sh none ...   # repeat with another random seed
 # ==============================================================================
 set -euo pipefail
 
@@ -27,10 +28,14 @@ done
 EPOCHS="${EPOCHS:-20}"
 WSS_WEIGHT="${WSS_WEIGHT:-0.3}"
 SKIP="${SKIP:-1}"
-# Default skip keeps the original run names; other values get a _skipN suffix
+SEED="${SEED:-0}"
+# Defaults keep the original run names; other values get _skipN / _seedN suffixes
 TAG=""
 if [ "${SKIP}" != "1" ]; then
     TAG="_skip${SKIP}"
+fi
+if [ "${SEED}" != "0" ]; then
+    TAG="${TAG}_seed${SEED}"
 fi
 
 if [ "${CONDA_DEFAULT_ENV:-}" != "nihar_sagar" ]; then
@@ -109,7 +114,7 @@ for d in "${CQT_TRAIN}" "${CQT_DEV}" "${CQT_2017}" "${WAVLM_TRAIN}" "${WAVLM_DEV
 done
 
 echo "============================================================"
-echo " Bi-resolution LCNN + WSSL | variants: ${VARIANTS} | epochs: ${EPOCHS} | wss_weight: ${WSS_WEIGHT} | skip: ${SKIP}"
+echo " Bi-resolution LCNN + WSSL | variants: ${VARIANTS} | epochs: ${EPOCHS} | wss_weight: ${WSS_WEIGHT} | skip: ${SKIP} | seed: ${SEED}"
 echo " Python: $(which python)"
 echo "============================================================"
 
@@ -128,6 +133,7 @@ for MODE in ${VARIANTS}; do
         --wss_mode "${MODE}" \
         --wss_weight "${WSS_WEIGHT}" \
         --skip "${SKIP}" \
+        --seed "${SEED}" \
         --tag "${TAG}" \
         --epochs "${EPOCHS}" \
         --save_dir "${CHECKPOINT_DIR}" \
