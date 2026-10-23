@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Plan Step 1: ECAPA-TDNN on frame-level features from early WavLM layers
+#
+# Frozen WavLM-Base+ runs on the fly (only transformer blocks up to the highest
+# requested layer are kept); a learnable softmax weighting over the layers feeds
+# ECAPA-TDNN with attentive statistics pooling. Train 2019 PA, select on 2019 dev,
+# zero-shot 2017 V2 eval. Needs the raw audio (2019 PA flac, 2017 V2 wav).
+#
+# Usage (from the repo root on the lab server):
+#   ./codebase_wavelm/run_ecapa.sh timing 2>&1 | tee outputs/logs/ecapa_timing.out   # speed test, ~5 min
+#   ./codebase_wavelm/run_ecapa.sh train  2>&1 | tee outputs/logs/ecapa.out          # full run
+# Options (environment): EPOCHS (10), LAYERS (0-4), CHANNELS (512), BATCH (64), SEED (0)
+# ==============================================================================
+set -euo pipefail
+
+MODE="${1:-timing}"
+if [ "${MODE}" != "timing" ] && [ "${MODE}" != "train" ]; then
+    echo "Usage: $0 [timing|train]"
+    exit 1
+fi
+EPOCHS="${EPOCHS:-10}"
+LAYERS="${LAYERS:-0-4}"
+CHANNELS="${CHANNELS:-512}"
+BATCH="${BATCH:-64}"
+SEED="${SEED:-0}"
+TAG=""
+if [ "${SEED}" != "0" ]; then
+    TAG="_seed${SEED}"
+fi
+
+if [ "${CONDA_DEFAULT_ENV:-}" != "nihar_sagar" ]; then
+    echo "ERROR: Activate the nihar_sagar Conda environment first."
+    echo "Run: conda activate nihar_sagar"
+    exit 1
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Work in whichever directory holds outputs/cqt_cache (next to the code, or the
+# repo root one level up). Override with WORK_DIR=/path if needed.
+if [ -z "${WORK_DIR:-}" ]; then
+    if [ -d "${SCRIPT_DIR}/outputs/cqt_cache" ]; then
+        WORK_DIR="${SCRIPT_DIR}"
+    elif [ -d "${SCRIPT_DIR}/../outputs/cqt_cache" ]; then
+        WORK_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+    else
+        echo "ERROR: Could not find outputs/cqt_cache next to or above ${SCRIPT_DIR}. Set WORK_DIR."
+        exit 1
+    fi
+fi
+cd "${WORK_DIR}"
+echo "Working directory (outputs/ root): ${WORK_DIR}"
+
+# ── Locate protocols ─────────────────────────────────────────
+for candidate in \
+    "${WORK_DIR}/../ASVspoof2019_PA/PA" \
+    "${SCRIPT_DIR}/../ASVspoof2019_PA/PA" \
+    "${HOME}/nihar_sagar/ASVspoof2019_PA/PA" \
+    "${SCRIPT_DIR}/../ASVspoof2019_PA" \
+    "${HOME}/nihar_sagar/ASVspoof2019_PA"; do
+    if [ -d "$candidate/ASVspoof2019_PA_cm_protocols" ]; then
+        DATA_ROOT="$candidate"
+        break
+    fi
+done
+if [ -z "${DATA_ROOT:-}" ]; then
+    echo "ERROR: Could not find ASVspoof2019_PA protocols."
+    exit 1
+fi
+
+for candidate in \
+    "${WORK_DIR}/../protocol_V2/ASVspoof2017_V2_eval.trl.txt" \
+    "${SCRIPT_DIR}/../protocol_V2/ASVspoof2017_V2_eval.trl.txt" \
+    "${HOME}/nihar_sagar/protocol_V2/ASVspoof2017_V2_eval.trl.txt"; do
+    if [ -f "$candidate" ]; then
+        PROTO_2017="$candidate"
+        break
+    fi
+done
+if [ -z "${PROTO_2017:-}" ]; then
+    echo "ERROR: Could not find ASVspoof2017_V2_eval.trl.txt protocol file."
+    exit 1
+fi
+
+TRAIN_PROTO="${DATA_ROOT}/ASVspoof2019_PA_cm_protocols/ASVspoof2019.PA.cm.train.trn.txt"
+DEV_PROTO="${DATA_ROOT}/ASVspoof2019_PA_cm_protocols/ASVspoof2019.PA.cm.dev.trl.txt"
+
+CQT_TRAIN="outputs/cqt_cache/train"
+CQT_DEV="outputs/cqt_cache/dev"
+CQT_2017="outputs/cqt_cache/2017_eval"
+WAVLM_TRAIN="outputs/wavlm_cache/train"
+WAVLM_DEV="outputs/wavlm_cache/dev"
+WAVLM_2017="outputs/wavlm_cache/2017_eval"
+LOG_DIR="outputs/logs"
+CHECKPOINT_DIR="outputs/checkpoints"
+
+mkdir -p "${LOG_DIR}" "${CHECKPOINT_DIR}"
+
+for d in "${CQT_TRAIN}" "${CQT_DEV}" "${CQT_2017}" "${WAVLM_TRAIN}" "${WAVLM_DEV}" "${WAVLM_2017}"; do
+    if [ ! -d "$d" ] || [ -z "$(ls -A "$d" 2>/dev/null)" ]; then
+        echo "ERROR: Required feature cache directory is missing or empty: $d"
+        exit 1
+    fi
+done
+
+# ── Locate raw audio ─────────────────────────────────────────
+TRAIN_AUDIO="${DATA_ROOT}/ASVspoof2019_PA_train/flac"
+DEV_AUDIO="${DATA_ROOT}/ASVspoof2019_PA_dev/flac"
+for candidate in \
+    "${WORK_DIR}/../ASVspoof2017_V2_eval" \
+    "${SCRIPT_DIR}/../ASVspoof2017_V2_eval" \
+    "${HOME}/nihar_sagar/ASVspoof2017_V2_eval"; do
+    if [ -d "$candidate" ]; then
+        AUDIO_2017="$candidate"
+        break
+    fi
+done
+for d in "${TRAIN_AUDIO}" "${DEV_AUDIO}" "${AUDIO_2017:-}"; do
+    if [ -z "$d" ] || [ ! -d "$d" ]; then
+        echo "ERROR: Audio directory not found: ${d:-ASVspoof2017_V2_eval}"
+        exit 1
+    fi
+done
+
+TIMING_ARGS=()
+if [ "${MODE}" = "timing" ]; then
+    TIMING_ARGS=(--timing_batches 30)
+fi
+
+echo "============================================================"
+echo " ECAPA-TDNN on WavLM layers ${LAYERS} | mode: ${MODE} | epochs: ${EPOCHS} | channels: ${CHANNELS} | batch: ${BATCH} | seed: ${SEED}"
+echo " Python: $(which python)"
+echo " Audio: ${TRAIN_AUDIO} | ${DEV_AUDIO} | ${AUDIO_2017}"
+echo "============================================================"
+
+python "${SCRIPT_DIR}/train_ecapa.py" \
+    --train_audio "${TRAIN_AUDIO}" \
+    --train_proto "${TRAIN_PROTO}" \
+    --dev_audio "${DEV_AUDIO}" \
+    --dev_proto "${DEV_PROTO}" \
+    --audio_2017 "${AUDIO_2017}" \
+    --protocol_2017 "${PROTO_2017}" \
+    --layers "${LAYERS}" \
+    --channels "${CHANNELS}" \
+    --batch_size "${BATCH}" \
+    --epochs "${EPOCHS}" \
+    --seed "${SEED}" \
+    --tag "${TAG}" \
+    --save_dir "${CHECKPOINT_DIR}" \
+    --out_json "outputs/ecapa_results.json" \
+    ${TIMING_ARGS[@]+"${TIMING_ARGS[@]}"} \
+    2>&1 | tee "${LOG_DIR}/ecapa_${MODE}${TAG}.log"
