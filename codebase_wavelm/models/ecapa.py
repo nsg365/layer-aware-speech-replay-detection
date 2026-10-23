@@ -24,7 +24,9 @@ class WavLMEarlyLayers(nn.Module):
         super().__init__()
         self.layers = list(layers)
         self.wavlm = WavLMModel.from_pretrained(model_name)
-        self.wavlm.encoder.layers = nn.ModuleList(list(self.wavlm.encoder.layers)[:max(self.layers)])
+        # Keep at least one block: with none, WavLM returns no hidden states (layer 0 is its input)
+        n_blocks = max(max(self.layers), 1)
+        self.wavlm.encoder.layers = nn.ModuleList(list(self.wavlm.encoder.layers)[:n_blocks])
         self.wavlm.eval()
         for p in self.wavlm.parameters():
             p.requires_grad = False

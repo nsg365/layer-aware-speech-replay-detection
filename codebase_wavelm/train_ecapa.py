@@ -132,7 +132,8 @@ def main():
     extractor = WavLMEarlyLayers(layers).to(device)
     model = WavLMECAPA(num_layers=len(layers), channels=args.channels, backend=args.backend).to(device)
     n_params = sum(p.numel() for p in model.parameters())
-    print(f"Trainable parameters: {n_params / 1e6:.2f}M (WavLM frozen, transformer blocks kept: {max(layers)})")
+    print(f"Trainable parameters: {n_params / 1e6:.2f}M "
+          f"(WavLM frozen, transformer blocks kept: {len(extractor.wavlm.encoder.layers)})")
 
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
