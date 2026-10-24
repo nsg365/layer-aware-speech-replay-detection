@@ -203,5 +203,203 @@
       "layer_11": 0.0394,
       "layer_12": 0.0391
     }
+  },
+  "ecapa_sb_bires_wavlm_L0-4_c512": {
+    "backend": "speechbrain",
+    "arch": "bires",
+    "skip": 1,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 10,
+    "eer_2019_dev": 5.17,
+    "eer_2017_eval": 36.59,
+    "layer_weights": {
+      "layer_0": 0.2139,
+      "layer_1": 0.1763,
+      "layer_2": 0.2022,
+      "layer_3": 0.1944,
+      "layer_4": 0.2132
+    },
+    "cos_e1_e2": {
+      "2019_dev": 0.0932,
+      "2017_eval": 0.0228
+    },
+    "attn_branch1": {
+      "2019_dev": 0.5934,
+      "2017_eval": 0.783
+    }
+  },
+  "ecapa_sb_bires_skip0_wavlm_L0-4_c512": {
+    "backend": "speechbrain",
+    "arch": "bires",
+    "skip": 0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 8,
+    "eer_2019_dev": 5.11,
+    "eer_2017_eval": 38.68,
+    "layer_weights": {
+      "layer_0": 0.2138,
+      "layer_1": 0.1796,
+      "layer_2": 0.205,
+      "layer_3": 0.2003,
+      "layer_4": 0.2014
+    },
+    "cos_e1_e2": {
+      "2019_dev": -0.0202,
+      "2017_eval": -0.096
+    },
+    "attn_branch1": {
+      "2019_dev": 0.4821,
+      "2017_eval": 0.5372
+    }
+  },
+  "ecapa_sb_bires_wavlm_L0-4_c512_seed1": {
+    "backend": "speechbrain",
+    "arch": "bires",
+    "skip": 1,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 7,
+    "eer_2019_dev": 5.07,
+    "eer_2017_eval": 38.29,
+    "layer_weights": {
+      "layer_0": 0.2092,
+      "layer_1": 0.1741,
+      "layer_2": 0.2066,
+      "layer_3": 0.1957,
+      "layer_4": 0.2144
+    },
+    "cos_e1_e2": {
+      "2019_dev": -0.0155,
+      "2017_eval": 0.2369
+    },
+    "attn_branch1": {
+      "2019_dev": 0.4763,
+      "2017_eval": 0.4982
+    }
+  },
+  "ecapa_sb_bires_skip0_wavlm_L0-4_c512_seed1": {
+    "backend": "speechbrain",
+    "arch": "bires",
+    "skip": 0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 9,
+    "eer_2019_dev": 5.0,
+    "eer_2017_eval": 37.68,
+    "layer_weights": {
+      "layer_0": 0.2226,
+      "layer_1": 0.1898,
+      "layer_2": 0.2009,
+      "layer_3": 0.1882,
+      "layer_4": 0.1986
+    },
+    "cos_e1_e2": {
+      "2019_dev": -0.0393,
+      "2017_eval": -0.102
+    },
+    "attn_branch1": {
+      "2019_dev": 0.5969,
+      "2017_eval": 0.543
+    }
+  },
+  "ecapa_sb_bires_wavlm_L0-4_c512_seed2": {
+    "backend": "speechbrain",
+    "arch": "bires",
+    "skip": 1,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 8,
+    "eer_2019_dev": 4.94,
+    "eer_2017_eval": 36.29,
+    "layer_weights": {
+      "layer_0": 0.2173,
+      "layer_1": 0.1764,
+      "layer_2": 0.2101,
+      "layer_3": 0.1928,
+      "layer_4": 0.2035
+    },
+    "cos_e1_e2": {
+      "2019_dev": 0.1786,
+      "2017_eval": 0.5419
+    },
+    "attn_branch1": {
+      "2019_dev": 0.6018,
+      "2017_eval": 0.5687
+    }
+  },
+  "ecapa_sb_bires_skip0_wavlm_L0-4_c512_seed2": {
+    "backend": "speechbrain",
+    "arch": "bires",
+    "skip": 0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 8,
+    "eer_2019_dev": 4.89,
+    "eer_2017_eval": 37.37,
+    "layer_weights": {
+      "layer_0": 0.2203,
+      "layer_1": 0.1792,
+      "layer_2": 0.2026,
+      "layer_3": 0.1875,
+      "layer_4": 0.2104
+    },
+    "cos_e1_e2": {
+      "2019_dev": 0.1522,
+      "2017_eval": 0.4862
+    },
+    "attn_branch1": {
+      "2019_dev": 0.5629,
+      "2017_eval": 0.582
+    }
   }
 }
