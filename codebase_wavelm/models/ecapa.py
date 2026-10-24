@@ -164,11 +164,15 @@ class WavLMECAPA(nn.Module):
         self.ecapa = build_ecapa(backend, in_dim, channels, emb_dim)
         self.classifier = nn.Linear(emb_dim, num_classes)
 
-    def forward(self, layer_feats):
+    def forward(self, layer_feats, return_embedding=False):
         # layer_feats: (B, L, T, D) -> weighted sum over layers -> (B, T, D)
         w = torch.softmax(self.layer_weights, dim=0)
         x = torch.sum(layer_feats * w.view(1, -1, 1, 1), dim=1)
-        return self.classifier(ecapa_embed(self.ecapa, self.backend, x))
+        emb = ecapa_embed(self.ecapa, self.backend, x)
+        out = self.classifier(emb)
+        if return_embedding:
+            return out, emb
+        return out
 
 
 class WavLMBiResECAPA(nn.Module):

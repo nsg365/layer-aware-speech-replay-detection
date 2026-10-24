@@ -13,7 +13,8 @@
 # Options (environment): EPOCHS (10), LAYERS (0-4), CHANNELS (512), BATCH (64), SEED (0),
 #   BACKEND (ours | speechbrain: SpeechBrain's reference ECAPA_TDNN, needs `pip install speechbrain`),
 #   ARCH (single | bires: two ECAPA branches at full and half frame rate), SKIP (1; 0 = capacity control),
-#   TRIM (0; e.g. 40 = trim leading/trailing silence more than 40 dB below the peak)
+#   TRIM (0; e.g. 40 = trim leading/trailing silence more than 40 dB below the peak),
+#   ADV (0; e.g. 0.3 = domain-adversarial training against the 27 2019 PA environments)
 # ==============================================================================
 set -euo pipefail
 
@@ -31,6 +32,11 @@ BACKEND="${BACKEND:-ours}"
 ARCH="${ARCH:-single}"
 SKIP="${SKIP:-1}"
 TRIM="${TRIM:-0}"
+ADV="${ADV:-0}"
+ADV_TAG=""
+if [ "${ADV}" != "0" ]; then
+    ADV_TAG="_advenv${ADV}"
+fi
 TRIM_TAG=""
 if [ "${TRIM}" != "0" ]; then
     TRIM_TAG="_trim${TRIM}"
@@ -144,7 +150,7 @@ if [ "${MODE}" = "timing" ]; then
 fi
 
 echo "============================================================"
-echo " ECAPA-TDNN on WavLM layers ${LAYERS} | mode: ${MODE} | epochs: ${EPOCHS} | channels: ${CHANNELS} | batch: ${BATCH} | seed: ${SEED} | backend: ${BACKEND} | arch: ${ARCH} | skip: ${SKIP} | trim: ${TRIM}"
+echo " ECAPA-TDNN on WavLM layers ${LAYERS} | mode: ${MODE} | epochs: ${EPOCHS} | channels: ${CHANNELS} | batch: ${BATCH} | seed: ${SEED} | backend: ${BACKEND} | arch: ${ARCH} | skip: ${SKIP} | trim: ${TRIM} | adv: ${ADV}"
 echo " Python: $(which python)"
 echo " Audio: ${TRAIN_AUDIO} | ${DEV_AUDIO} | ${AUDIO_2017}"
 echo "============================================================"
@@ -162,6 +168,7 @@ python "${SCRIPT_DIR}/train_ecapa.py" \
     --arch "${ARCH}" \
     --skip "${SKIP}" \
     --trim_db "${TRIM}" \
+    --adv_env_weight "${ADV}" \
     --batch_size "${BATCH}" \
     --epochs "${EPOCHS}" \
     --seed "${SEED}" \
@@ -169,4 +176,4 @@ python "${SCRIPT_DIR}/train_ecapa.py" \
     --save_dir "${CHECKPOINT_DIR}" \
     --out_json "outputs/ecapa_results.json" \
     ${TIMING_ARGS[@]+"${TIMING_ARGS[@]}"} \
-    2>&1 | tee "${LOG_DIR}/ecapa_${MODE}_${BACKEND}_${ARCH}${SKIP_TAG}_L${LAYERS}${TRIM_TAG}${TAG}.log"
+    2>&1 | tee "${LOG_DIR}/ecapa_${MODE}_${BACKEND}_${ARCH}${SKIP_TAG}_L${LAYERS}${TRIM_TAG}${ADV_TAG}${TAG}.log"

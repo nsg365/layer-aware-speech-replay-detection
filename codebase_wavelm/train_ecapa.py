@@ -8,6 +8,10 @@ long utterances at a random offset. --trim_db N first removes leading and traili
 than N dB below the clip's peak, in every split (2019 PA clips are ~40% silence with longer
 trailing silence for spoofs; 2017 V2 clips have almost none).
 
+--adv_env_weight W adds domain-adversarial training (gradient reversal, Ganin et al. 2016)
+against the 27 simulated 2019 PA environments: an environment classifier on the embedding,
+whose reversed gradient (ramped from 0 to W) pushes the embedding to drop room information.
+
 --timing_batches N trains N batches only, reports the measured time per batch and the
 projected epoch time, and exits without saving anything.
 """
@@ -26,6 +30,7 @@ from data.dataset import parse_protocol
 from eval_cross_dataset import parse_2017_protocol
 from utils.audio import load_wav
 from models.ecapa import WavLMEarlyLayers, WavLMECAPA, WavLMBiResECAPA
+from models.adversarial import DomainAdversary, grl_coefficient
 from eval import evaluate_eer
 
 
@@ -61,7 +66,8 @@ class WaveformDataset(Dataset):
         return len(self.items)
 
     def __getitem__(self, idx):
-        file_id, label = self.items[idx]
+        file_id, label = self.items[idx][:2]
+        env = self.items[idx][2] if len(self.items[idx]) > 2 else -1
         try:
             y = load_wav(os.path.join(self.audio_dir, f"{file_id}.{self.ext}"))
         except Exception:
@@ -77,7 +83,7 @@ class WaveformDataset(Dataset):
         elif len(y) > self.max_len:
             start = np.random.randint(0, len(y) - self.max_len + 1) if self.random_crop else 0
             y = y[start:start + self.max_len]
-        return torch.from_numpy(np.ascontiguousarray(y, dtype=np.float32)), label
+        return torch.from_numpy(np.ascontiguousarray(y, dtype=np.float32)), label, env
 
 
 def extract(extractor, wav, device):
@@ -92,7 +98,7 @@ def score(extractor, model, loader, device, desc):
     bires = isinstance(model, WavLMBiResECAPA)
     scores, labels, cos_sum, alpha_sum, n = [], [], 0.0, 0.0, 0
     with torch.no_grad():
-        for wav, y in tqdm(loader, desc=desc, leave=False):
+        for wav, y, _ in tqdm(loader, desc=desc, leave=False):
             feats = extract(extractor, wav.to(device, non_blocking=True), device)
             if bires:
                 out, e1, e2, alpha = model(feats, return_embeddings=True)
@@ -123,6 +129,8 @@ def main():
                         help="single ECAPA, or bi-resolution: two ECAPA branches at full and reduced frame rate")
     parser.add_argument("--skip", type=int, default=1,
                         help="bires only: frames skipped between selected frames in branch 2 (0 = capacity control)")
+    parser.add_argument("--adv_env_weight", type=float, default=0,
+                        help="Domain-adversarial weight against the 2019 PA environment label (0 = off, e.g. 0.3)")
     parser.add_argument("--trim_db", type=float, default=0,
                         help="Trim leading/trailing audio more than this many dB below the peak (0 = off, e.g. 40)")
     parser.add_argument("--max_len", type=int, default=64000, help="Samples per utterance (64000 = 4 s)")
@@ -146,9 +154,11 @@ def main():
     backend_tag = "_sb" if args.backend == "speechbrain" else ""
     arch_tag = "" if args.arch == "single" else ("_bires" if args.skip == 1 else f"_bires_skip{args.skip}")
     trim_tag = f"_trim{args.trim_db:g}" if args.trim_db > 0 else ""
-    run_name = f"ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}{trim_tag}{args.tag}"
+    adv_tag = f"_advenv{args.adv_env_weight:g}" if args.adv_env_weight > 0 else ""
+    run_name = (f"ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}"
+                f"{trim_tag}{adv_tag}{args.tag}")
     print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | arch: {args.arch} | skip: {args.skip} | layers: {layers} | channels: {args.channels} | "
-          f"trim_db: {args.trim_db:g} | max_len: {args.max_len} | batch: {args.batch_size} | lr: {args.lr} | seed: {args.seed}")
+          f"trim_db: {args.trim_db:g} | adv_env_weight: {args.adv_env_weight:g} | max_len: {args.max_len} | batch: {args.batch_size} | lr: {args.lr} | seed: {args.seed}")
 
     def loader(audio_dir, items, ext, train=False):
         return DataLoader(WaveformDataset(audio_dir, items, ext, args.max_len, random_crop=train,
@@ -157,7 +167,10 @@ def main():
                           pin_memory=(device.type == "cuda"), drop_last=train,
                           persistent_workers=(nw > 0))
 
-    train_items = [(e.file_id, e.label) for e in parse_protocol(args.train_proto)]
+    train_entries = parse_protocol(args.train_proto)
+    envs = sorted({e.env_id for e in train_entries})
+    env_index = {env: i for i, env in enumerate(envs)}
+    train_items = [(e.file_id, e.label, env_index[e.env_id]) for e in train_entries]
     dev_items = [(e.file_id, e.label) for e in parse_protocol(args.dev_proto)]
     train_loader = loader(args.train_audio, train_items, "flac", train=True)
 
@@ -167,12 +180,20 @@ def main():
                                 skip=args.skip).to(device)
     else:
         model = WavLMECAPA(num_layers=len(layers), channels=args.channels, backend=args.backend).to(device)
+    adversary = None
+    if args.adv_env_weight > 0:
+        if args.arch != "single":
+            parser.error("--adv_env_weight is implemented for --arch single")
+        adversary = DomainAdversary(emb_dim=192, num_domains=len(envs)).to(device)
+        print(f"Domain-adversarial training against {len(envs)} environments "
+              f"(chance accuracy {100 / len(envs):.1f}%), max weight {args.adv_env_weight:g}")
     n_params = sum(p.numel() for p in model.parameters())
     print(f"Trainable parameters: {n_params / 1e6:.2f}M "
           f"(WavLM frozen, transformer blocks kept: {len(extractor.wavlm.encoder.layers)})")
 
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    params = list(model.parameters()) + (list(adversary.parameters()) if adversary is not None else [])
+    optimizer = torch.optim.Adam(params, lr=args.lr, weight_decay=args.weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs * len(train_loader))
 
     # ── Timing mode: measure throughput and exit ─────────────
@@ -180,7 +201,7 @@ def main():
         model.train()
         times, warmup = [], 3
         t_prev = time.time()
-        for i, (wav, y) in enumerate(train_loader):
+        for i, (wav, y, _) in enumerate(train_loader):
             if i >= args.timing_batches + warmup:
                 break
             wav, y = wav.to(device, non_blocking=True), y.to(device)
@@ -212,22 +233,36 @@ def main():
     ckpt_path = os.path.join(args.save_dir, f"{run_name}_best.pt")
 
     best = {"eer": float("inf")}
+    total_steps, step = args.epochs * len(train_loader), 0
     for epoch in range(args.epochs):
         model.train()
-        running_loss, correct, total = 0.0, 0, 0
+        if adversary is not None:
+            adversary.train()
+        running_loss, correct, total, env_correct = 0.0, 0, 0, 0
         pbar = tqdm(train_loader, desc=f"Epoch {epoch+1}", leave=False)
-        for wav, y in pbar:
+        for wav, y, env in pbar:
             wav, y = wav.to(device, non_blocking=True), y.to(device)
             optimizer.zero_grad()
-            out = model(extract(extractor, wav, device))
-            loss = criterion(out, y)
+            feats = extract(extractor, wav, device)
+            if adversary is not None:
+                out, emb = model(feats, return_embedding=True)
+                coeff = args.adv_env_weight * grl_coefficient(step / total_steps)
+                env_out = adversary(emb, coeff)
+                env = env.to(device)
+                loss = criterion(out, y) + criterion(env_out, env)
+                env_correct += env_out.argmax(1).eq(env).sum().item()
+            else:
+                out = model(feats)
+                loss = criterion(out, y)
             loss.backward()
             optimizer.step()
             scheduler.step()
+            step += 1
             running_loss += loss.item() * y.size(0)
             correct += out.argmax(1).eq(y).sum().item()
             total += y.size(0)
             pbar.set_postfix({"loss": f"{loss.item():.4f}"})
+        env_acc = 100.0 * env_correct / total if adversary is not None else None
 
         scores, labels, diag = score(extractor, model, dev_loader, device, "2019 dev")
         eer, th = evaluate_eer(scores, labels)
@@ -236,9 +271,10 @@ def main():
         weights_str = " ".join(f"L{l}:{w:.2f}" for l, w in zip(layers, weights))
         print(f"Epoch {epoch+1:2d}/{args.epochs:2d} | Train Loss: {running_loss/total:.4f} "
               f"Acc: {correct/total:.4f} | Val EER: {eer_pct:.2f}% | layer weights: {weights_str}"
-              + (f" | cos(e1,e2): {diag['cos_e1_e2']:.3f} | attn branch1: {diag['attn_branch1']:.3f}" if diag else ""))
+              + (f" | cos(e1,e2): {diag['cos_e1_e2']:.3f} | attn branch1: {diag['attn_branch1']:.3f}" if diag else "")
+              + (f" | env acc (train): {env_acc:.1f}%" if env_acc is not None else ""))
         if eer_pct < best["eer"]:
-            best = {"eer": eer_pct, "epoch": epoch + 1, "threshold": th, "diag_dev": diag,
+            best = {"eer": eer_pct, "epoch": epoch + 1, "threshold": th, "diag_dev": diag, "env_acc": env_acc,
                     "layer_weights": {f"layer_{l}": round(float(w), 4) for l, w in zip(layers, weights)}}
             torch.save({"epoch": epoch + 1, "model_state_dict": model.state_dict(), "eer": eer,
                         "threshold": th, "args": vars(args)}, ckpt_path)
@@ -266,7 +302,9 @@ def main():
             results = json.load(f)
     results[run_name] = {
         "backend": args.backend, "arch": args.arch, "skip": args.skip if args.arch == "bires" else None,
-        "layers": layers, "channels": args.channels, "trim_db": args.trim_db, "max_len": args.max_len,
+        "layers": layers, "channels": args.channels, "trim_db": args.trim_db,
+        "adv_env_weight": args.adv_env_weight, "env_acc_train_best_epoch": best["env_acc"],
+        "max_len": args.max_len,
         "seed": args.seed,
         "best_epoch": best["epoch"], "eer_2019_dev": round(best["eer"], 2),
         "eer_2017_eval": round(eer_17, 2), "layer_weights": best["layer_weights"],
