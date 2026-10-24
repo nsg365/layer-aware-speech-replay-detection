@@ -4,7 +4,9 @@ Trains on ASVspoof 2019 PA, selects the best epoch on 2019 dev, then evaluates t
 checkpoint zero-shot on ASVspoof 2017 V2 eval.
 
 Waveforms are cut or repeat-padded to --max_len samples (default 4 s); training crops
-long utterances at a random offset.
+long utterances at a random offset. --trim_db N first removes leading and trailing audio more
+than N dB below the clip's peak, in every split (2019 PA clips are ~40% silence with longer
+trailing silence for spoofs; 2017 V2 clips have almost none).
 
 --timing_batches N trains N batches only, reports the measured time per batch and the
 projected epoch time, and exits without saving anything.
@@ -14,6 +16,7 @@ import json
 import time
 import argparse
 import numpy as np
+import librosa
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
@@ -42,11 +45,17 @@ def parse_layers(spec):
     return [int(s) for s in spec.split(",")]
 
 
+MIN_TRIMMED = 8000  # keep a clip untrimmed if trimming would leave under 0.5 s
+
+
 class WaveformDataset(Dataset):
-    """Fixed-length waveforms: repeat-padded if short, cropped if long (random offset when training)."""
-    def __init__(self, audio_dir, items, ext, max_len=64000, random_crop=False):
+    """
+    Fixed-length waveforms: optionally silence-trimmed at both ends, then repeat-padded if short
+    or cropped if long (random offset when training).
+    """
+    def __init__(self, audio_dir, items, ext, max_len=64000, random_crop=False, trim_db=0):
         self.audio_dir, self.items, self.ext = audio_dir, items, ext
-        self.max_len, self.random_crop = max_len, random_crop
+        self.max_len, self.random_crop, self.trim_db = max_len, random_crop, trim_db
 
     def __len__(self):
         return len(self.items)
@@ -59,6 +68,10 @@ class WaveformDataset(Dataset):
             y = np.zeros(self.max_len, dtype=np.float32)
         if len(y) == 0:
             y = np.zeros(self.max_len, dtype=np.float32)
+        if self.trim_db > 0:
+            trimmed, _ = librosa.effects.trim(y, top_db=self.trim_db, frame_length=400, hop_length=160)
+            if len(trimmed) >= MIN_TRIMMED:
+                y = trimmed
         if len(y) < self.max_len:
             y = np.tile(y, int(np.ceil(self.max_len / len(y))))[:self.max_len]
         elif len(y) > self.max_len:
@@ -110,6 +123,8 @@ def main():
                         help="single ECAPA, or bi-resolution: two ECAPA branches at full and reduced frame rate")
     parser.add_argument("--skip", type=int, default=1,
                         help="bires only: frames skipped between selected frames in branch 2 (0 = capacity control)")
+    parser.add_argument("--trim_db", type=float, default=0,
+                        help="Trim leading/trailing audio more than this many dB below the peak (0 = off, e.g. 40)")
     parser.add_argument("--max_len", type=int, default=64000, help="Samples per utterance (64000 = 4 s)")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch_size", type=int, default=64)
@@ -130,12 +145,14 @@ def main():
     layers = parse_layers(args.layers)
     backend_tag = "_sb" if args.backend == "speechbrain" else ""
     arch_tag = "" if args.arch == "single" else ("_bires" if args.skip == 1 else f"_bires_skip{args.skip}")
-    run_name = f"ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}{args.tag}"
+    trim_tag = f"_trim{args.trim_db:g}" if args.trim_db > 0 else ""
+    run_name = f"ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}{trim_tag}{args.tag}"
     print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | arch: {args.arch} | skip: {args.skip} | layers: {layers} | channels: {args.channels} | "
-          f"max_len: {args.max_len} | batch: {args.batch_size} | lr: {args.lr} | seed: {args.seed}")
+          f"trim_db: {args.trim_db:g} | max_len: {args.max_len} | batch: {args.batch_size} | lr: {args.lr} | seed: {args.seed}")
 
     def loader(audio_dir, items, ext, train=False):
-        return DataLoader(WaveformDataset(audio_dir, items, ext, args.max_len, random_crop=train),
+        return DataLoader(WaveformDataset(audio_dir, items, ext, args.max_len, random_crop=train,
+                                          trim_db=args.trim_db),
                           batch_size=args.batch_size, shuffle=train, num_workers=nw,
                           pin_memory=(device.type == "cuda"), drop_last=train,
                           persistent_workers=(nw > 0))
@@ -249,7 +266,8 @@ def main():
             results = json.load(f)
     results[run_name] = {
         "backend": args.backend, "arch": args.arch, "skip": args.skip if args.arch == "bires" else None,
-        "layers": layers, "channels": args.channels, "max_len": args.max_len, "seed": args.seed,
+        "layers": layers, "channels": args.channels, "trim_db": args.trim_db, "max_len": args.max_len,
+        "seed": args.seed,
         "best_epoch": best["epoch"], "eer_2019_dev": round(best["eer"], 2),
         "eer_2017_eval": round(eer_17, 2), "layer_weights": best["layer_weights"],
     }
