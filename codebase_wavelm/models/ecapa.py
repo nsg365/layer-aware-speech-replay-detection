@@ -134,6 +134,23 @@ class ECAPATDNN(nn.Module):
         return self.bn_emb(self.fc(self.bn_pool(self.pool(x))))
 
 
+def build_ecapa(backend, in_dim, channels, emb_dim):
+    """ECAPA-TDNN of the chosen implementation with matching channel and embedding sizes."""
+    if backend == "speechbrain":
+        from speechbrain.lobes.models.ECAPA_TDNN import ECAPA_TDNN
+        return ECAPA_TDNN(in_dim, channels=[channels] * 4 + [1536], lin_neurons=emb_dim)
+    if backend == "ours":
+        return ECAPATDNN(in_dim, channels, emb_dim)
+    raise ValueError(f"Unknown ECAPA backend: {backend}")
+
+
+def ecapa_embed(ecapa, backend, x):
+    """Embed a (B, T, D) frame sequence."""
+    if backend == "speechbrain":
+        return ecapa(x).squeeze(1)          # SpeechBrain takes (B, T, D), returns (B, 1, E)
+    return ecapa(x.transpose(1, 2))         # ours takes (B, D, T)
+
+
 class WavLMECAPA(nn.Module):
     """
     Learnable layer weighting over frame-level WavLM features, ECAPA-TDNN, classifier.
@@ -144,21 +161,41 @@ class WavLMECAPA(nn.Module):
         super().__init__()
         self.backend = backend
         self.layer_weights = nn.Parameter(torch.zeros(num_layers))
-        if backend == "speechbrain":
-            from speechbrain.lobes.models.ECAPA_TDNN import ECAPA_TDNN
-            self.ecapa = ECAPA_TDNN(in_dim, channels=[channels] * 4 + [1536], lin_neurons=emb_dim)
-        elif backend == "ours":
-            self.ecapa = ECAPATDNN(in_dim, channels, emb_dim)
-        else:
-            raise ValueError(f"Unknown ECAPA backend: {backend}")
+        self.ecapa = build_ecapa(backend, in_dim, channels, emb_dim)
         self.classifier = nn.Linear(emb_dim, num_classes)
 
     def forward(self, layer_feats):
         # layer_feats: (B, L, T, D) -> weighted sum over layers -> (B, T, D)
         w = torch.softmax(self.layer_weights, dim=0)
         x = torch.sum(layer_feats * w.view(1, -1, 1, 1), dim=1)
-        if self.backend == "speechbrain":
-            emb = self.ecapa(x).squeeze(1)          # SpeechBrain takes (B, T, D), returns (B, 1, E)
-        else:
-            emb = self.ecapa(x.transpose(1, 2))     # ours takes (B, D, T)
-        return self.classifier(emb)
+        return self.classifier(ecapa_embed(self.ecapa, self.backend, x))
+
+
+class WavLMBiResECAPA(nn.Module):
+    """
+    Bi-resolution processing (Muralikrishna, Ch. 4) on frame-level WavLM features.
+    The layer-weighted frame sequence feeds two ECAPA-TDNNs with separate weights: branch 1
+    sees every frame, branch 2 every (skip+1)-th frame (skip=0 gives two full-resolution
+    branches, the capacity control). Embeddings are fused by self-attention.
+    """
+    def __init__(self, num_layers, in_dim=768, channels=512, emb_dim=192, num_classes=2,
+                 backend="ours", skip=1):
+        super().__init__()
+        from .biresolution import AttentionFusion
+        self.backend, self.skip = backend, skip
+        self.layer_weights = nn.Parameter(torch.zeros(num_layers))
+        self.branch1 = build_ecapa(backend, in_dim, channels, emb_dim)
+        self.branch2 = build_ecapa(backend, in_dim, channels, emb_dim)
+        self.fusion = AttentionFusion(emb_dim)
+        self.classifier = nn.Linear(emb_dim, num_classes)
+
+    def forward(self, layer_feats, return_embeddings=False):
+        w = torch.softmax(self.layer_weights, dim=0)
+        x = torch.sum(layer_feats * w.view(1, -1, 1, 1), dim=1)          # (B, T, D)
+        e1 = ecapa_embed(self.branch1, self.backend, x)
+        e2 = ecapa_embed(self.branch2, self.backend, x[:, ::self.skip + 1])
+        u, alpha = self.fusion(torch.stack([e1, e2], dim=1))
+        out = self.classifier(u)
+        if return_embeddings:
+            return out, e1, e2, alpha
+        return out

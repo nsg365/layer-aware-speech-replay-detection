@@ -22,7 +22,7 @@ from tqdm import tqdm
 from data.dataset import parse_protocol
 from eval_cross_dataset import parse_2017_protocol
 from utils.audio import load_wav
-from models.ecapa import WavLMEarlyLayers, WavLMECAPA
+from models.ecapa import WavLMEarlyLayers, WavLMECAPA, WavLMBiResECAPA
 from eval import evaluate_eer
 
 
@@ -74,14 +74,24 @@ def extract(extractor, wav, device):
 
 
 def score(extractor, model, loader, device, desc):
+    """Bonafide scores and labels; for bi-resolution models also mean cos(e1, e2) and branch-1 attention."""
     model.eval()
-    scores, labels = [], []
+    bires = isinstance(model, WavLMBiResECAPA)
+    scores, labels, cos_sum, alpha_sum, n = [], [], 0.0, 0.0, 0
     with torch.no_grad():
         for wav, y in tqdm(loader, desc=desc, leave=False):
-            out = model(extract(extractor, wav.to(device, non_blocking=True), device))
+            feats = extract(extractor, wav.to(device, non_blocking=True), device)
+            if bires:
+                out, e1, e2, alpha = model(feats, return_embeddings=True)
+                cos_sum += nn.functional.cosine_similarity(e1, e2, dim=1).sum().item()
+                alpha_sum += alpha[:, 0].sum().item()
+            else:
+                out = model(feats)
             scores.extend(torch.softmax(out, dim=1)[:, 1].cpu().numpy())
             labels.extend(np.asarray(y))
-    return np.array(scores), np.array(labels)
+            n += wav.size(0)
+    diag = {"cos_e1_e2": cos_sum / n, "attn_branch1": alpha_sum / n} if bires else {}
+    return np.array(scores), np.array(labels), diag
 
 
 def main():
@@ -96,6 +106,10 @@ def main():
     parser.add_argument("--channels", type=int, default=512, help="ECAPA-TDNN channels (512 compact, 1024 full)")
     parser.add_argument("--backend", default="ours", choices=["ours", "speechbrain"],
                         help="ECAPA-TDNN implementation: ours (models/ecapa.py) or SpeechBrain's reference")
+    parser.add_argument("--arch", default="single", choices=["single", "bires"],
+                        help="single ECAPA, or bi-resolution: two ECAPA branches at full and reduced frame rate")
+    parser.add_argument("--skip", type=int, default=1,
+                        help="bires only: frames skipped between selected frames in branch 2 (0 = capacity control)")
     parser.add_argument("--max_len", type=int, default=64000, help="Samples per utterance (64000 = 4 s)")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch_size", type=int, default=64)
@@ -115,8 +129,9 @@ def main():
     nw = 0 if device.type == "mps" else args.num_workers
     layers = parse_layers(args.layers)
     backend_tag = "_sb" if args.backend == "speechbrain" else ""
-    run_name = f"ecapa{backend_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}{args.tag}"
-    print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | layers: {layers} | channels: {args.channels} | "
+    arch_tag = "" if args.arch == "single" else ("_bires" if args.skip == 1 else f"_bires_skip{args.skip}")
+    run_name = f"ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}{args.tag}"
+    print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | arch: {args.arch} | skip: {args.skip} | layers: {layers} | channels: {args.channels} | "
           f"max_len: {args.max_len} | batch: {args.batch_size} | lr: {args.lr} | seed: {args.seed}")
 
     def loader(audio_dir, items, ext, train=False):
@@ -130,7 +145,11 @@ def main():
     train_loader = loader(args.train_audio, train_items, "flac", train=True)
 
     extractor = WavLMEarlyLayers(layers).to(device)
-    model = WavLMECAPA(num_layers=len(layers), channels=args.channels, backend=args.backend).to(device)
+    if args.arch == "bires":
+        model = WavLMBiResECAPA(num_layers=len(layers), channels=args.channels, backend=args.backend,
+                                skip=args.skip).to(device)
+    else:
+        model = WavLMECAPA(num_layers=len(layers), channels=args.channels, backend=args.backend).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     print(f"Trainable parameters: {n_params / 1e6:.2f}M "
           f"(WavLM frozen, transformer blocks kept: {len(extractor.wavlm.encoder.layers)})")
@@ -193,15 +212,16 @@ def main():
             total += y.size(0)
             pbar.set_postfix({"loss": f"{loss.item():.4f}"})
 
-        scores, labels = score(extractor, model, dev_loader, device, "2019 dev")
+        scores, labels, diag = score(extractor, model, dev_loader, device, "2019 dev")
         eer, th = evaluate_eer(scores, labels)
         eer_pct = eer * 100.0
         weights = torch.softmax(model.layer_weights.detach(), dim=0).cpu().numpy()
         weights_str = " ".join(f"L{l}:{w:.2f}" for l, w in zip(layers, weights))
         print(f"Epoch {epoch+1:2d}/{args.epochs:2d} | Train Loss: {running_loss/total:.4f} "
-              f"Acc: {correct/total:.4f} | Val EER: {eer_pct:.2f}% | layer weights: {weights_str}")
+              f"Acc: {correct/total:.4f} | Val EER: {eer_pct:.2f}% | layer weights: {weights_str}"
+              + (f" | cos(e1,e2): {diag['cos_e1_e2']:.3f} | attn branch1: {diag['attn_branch1']:.3f}" if diag else ""))
         if eer_pct < best["eer"]:
-            best = {"eer": eer_pct, "epoch": epoch + 1, "threshold": th,
+            best = {"eer": eer_pct, "epoch": epoch + 1, "threshold": th, "diag_dev": diag,
                     "layer_weights": {f"layer_{l}": round(float(w), 4) for l, w in zip(layers, weights)}}
             torch.save({"epoch": epoch + 1, "model_state_dict": model.state_dict(), "eer": eer,
                         "threshold": th, "args": vars(args)}, ckpt_path)
@@ -210,13 +230,16 @@ def main():
     # Zero-shot 2017 evaluation of the dev-selected checkpoint
     model.load_state_dict(torch.load(ckpt_path, map_location=device, weights_only=False)["model_state_dict"])
     items_2017 = parse_2017_protocol(args.protocol_2017)
-    scores, labels = score(extractor, model, loader(args.audio_2017, items_2017, "wav"), device, "2017 eval")
+    scores, labels, diag_17 = score(extractor, model, loader(args.audio_2017, items_2017, "wav"), device, "2017 eval")
     eer_17 = evaluate_eer(scores, labels)[0] * 100.0
 
     print("\n" + "=" * 70)
     print(f" {run_name}: best epoch {best['epoch']} | 2019 dev EER {best['eer']:.2f}% | "
           f"2017 eval EER {eer_17:.2f}%")
     print(f" Layer weights (best epoch): {best['layer_weights']}")
+    if diag_17:
+        print(f" cos(e1,e2): dev {best['diag_dev']['cos_e1_e2']:.3f}, 2017 {diag_17['cos_e1_e2']:.3f} | "
+              f"attn branch1: dev {best['diag_dev']['attn_branch1']:.3f}, 2017 {diag_17['attn_branch1']:.3f}")
     print(" Reference, WavLM-only (pooled, all 13 layers): 2019 dev 9.33% | 2017 eval 32.88%")
     print("=" * 70)
 
@@ -225,10 +248,16 @@ def main():
         with open(args.out_json) as f:
             results = json.load(f)
     results[run_name] = {
-        "backend": args.backend, "layers": layers, "channels": args.channels, "max_len": args.max_len, "seed": args.seed,
+        "backend": args.backend, "arch": args.arch, "skip": args.skip if args.arch == "bires" else None,
+        "layers": layers, "channels": args.channels, "max_len": args.max_len, "seed": args.seed,
         "best_epoch": best["epoch"], "eer_2019_dev": round(best["eer"], 2),
         "eer_2017_eval": round(eer_17, 2), "layer_weights": best["layer_weights"],
     }
+    if diag_17:
+        results[run_name]["cos_e1_e2"] = {"2019_dev": round(best["diag_dev"]["cos_e1_e2"], 4),
+                                          "2017_eval": round(diag_17["cos_e1_e2"], 4)}
+        results[run_name]["attn_branch1"] = {"2019_dev": round(best["diag_dev"]["attn_branch1"], 4),
+                                             "2017_eval": round(diag_17["attn_branch1"], 4)}
     os.makedirs(os.path.dirname(args.out_json) or ".", exist_ok=True)
     with open(args.out_json, "w") as f:
         json.dump(results, f, indent=2)
