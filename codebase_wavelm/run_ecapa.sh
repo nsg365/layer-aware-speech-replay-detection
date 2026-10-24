@@ -14,7 +14,9 @@
 #   BACKEND (ours | speechbrain: SpeechBrain's reference ECAPA_TDNN, needs `pip install speechbrain`),
 #   ARCH (single | bires: two ECAPA branches at full and half frame rate), SKIP (1; 0 = capacity control),
 #   TRIM (0; e.g. 40 = trim leading/trailing silence more than 40 dB below the peak),
-#   ADV (0; e.g. 0.3 = domain-adversarial training against the 27 2019 PA environments)
+#   ADV (0; e.g. 0.3 = domain-adversarial training against the 27 2019 PA environments),
+#   TRAIN_ON (2019pa | 2017v2: train on 2017 V2 train, select on 2017 dev, test 2017 eval + 2019 dev),
+#   INIT (checkpoint file name in outputs/checkpoints to fine-tune from), FRAC (1.0), LR (0.001)
 # ==============================================================================
 set -euo pipefail
 
@@ -33,6 +35,10 @@ ARCH="${ARCH:-single}"
 SKIP="${SKIP:-1}"
 TRIM="${TRIM:-0}"
 ADV="${ADV:-0}"
+TRAIN_ON="${TRAIN_ON:-2019pa}"
+INIT="${INIT:-}"
+FRAC="${FRAC:-1.0}"
+LR="${LR:-0.001}"
 ADV_TAG=""
 if [ "${ADV}" != "0" ]; then
     ADV_TAG="_advenv${ADV}"
@@ -144,13 +150,45 @@ for d in "${TRAIN_AUDIO}" "${DEV_AUDIO}" "${AUDIO_2017:-}"; do
     fi
 done
 
+# 2017 V2 train/dev (only needed with TRAIN_ON=2017v2), next to the eval set
+EXTRA_ARGS=()
+OUT_JSON="outputs/ecapa_results.json"
+if [ "${TRAIN_ON}" = "2017v2" ]; then
+    DIR_2017="$(dirname "${AUDIO_2017}")"
+    PROTO_DIR_2017="$(dirname "${PROTO_2017}")"
+    for f in "${DIR_2017}/ASVspoof2017_V2_train" "${DIR_2017}/ASVspoof2017_V2_dev" \
+             "${PROTO_DIR_2017}/ASVspoof2017_V2_train.trn.txt" "${PROTO_DIR_2017}/ASVspoof2017_V2_dev.trl.txt"; do
+        if [ ! -e "$f" ]; then
+            echo "ERROR: Needed for TRAIN_ON=2017v2 but not found: $f"
+            exit 1
+        fi
+    done
+    EXTRA_ARGS+=(--train_on 2017v2
+                 --train_audio_2017 "${DIR_2017}/ASVspoof2017_V2_train"
+                 --train_proto_2017 "${PROTO_DIR_2017}/ASVspoof2017_V2_train.trn.txt"
+                 --dev_audio_2017 "${DIR_2017}/ASVspoof2017_V2_dev"
+                 --dev_proto_2017 "${PROTO_DIR_2017}/ASVspoof2017_V2_dev.trl.txt")
+    OUT_JSON="outputs/ecapa_2017_results.json"
+fi
+if [ -n "${INIT}" ]; then
+    if [ ! -f "${CHECKPOINT_DIR}/${INIT}" ]; then
+        echo "ERROR: Checkpoint to fine-tune from not found: ${CHECKPOINT_DIR}/${INIT}"
+        exit 1
+    fi
+    EXTRA_ARGS+=(--init_ckpt "${CHECKPOINT_DIR}/${INIT}")
+fi
+RUN_TAG="${TAG}"
+if [ "${TRAIN_ON}" = "2017v2" ]; then
+    RUN_TAG="_train2017${INIT:+_ft}_frac${FRAC}${TAG}"
+fi
+
 TIMING_ARGS=()
 if [ "${MODE}" = "timing" ]; then
     TIMING_ARGS=(--timing_batches 30)
 fi
 
 echo "============================================================"
-echo " ECAPA-TDNN on WavLM layers ${LAYERS} | mode: ${MODE} | epochs: ${EPOCHS} | channels: ${CHANNELS} | batch: ${BATCH} | seed: ${SEED} | backend: ${BACKEND} | arch: ${ARCH} | skip: ${SKIP} | trim: ${TRIM} | adv: ${ADV}"
+echo " ECAPA-TDNN on WavLM layers ${LAYERS} | mode: ${MODE} | epochs: ${EPOCHS} | channels: ${CHANNELS} | batch: ${BATCH} | seed: ${SEED} | backend: ${BACKEND} | arch: ${ARCH} | skip: ${SKIP} | trim: ${TRIM} | adv: ${ADV} | train_on: ${TRAIN_ON} | init: ${INIT:-none} | frac: ${FRAC} | lr: ${LR}"
 echo " Python: $(which python)"
 echo " Audio: ${TRAIN_AUDIO} | ${DEV_AUDIO} | ${AUDIO_2017}"
 echo "============================================================"
@@ -169,11 +207,14 @@ python "${SCRIPT_DIR}/train_ecapa.py" \
     --skip "${SKIP}" \
     --trim_db "${TRIM}" \
     --adv_env_weight "${ADV}" \
+    --train_fraction "${FRAC}" \
+    --lr "${LR}" \
     --batch_size "${BATCH}" \
     --epochs "${EPOCHS}" \
     --seed "${SEED}" \
     --tag "${TAG}" \
     --save_dir "${CHECKPOINT_DIR}" \
-    --out_json "outputs/ecapa_results.json" \
+    --out_json "${OUT_JSON}" \
+    ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} \
     ${TIMING_ARGS[@]+"${TIMING_ARGS[@]}"} \
-    2>&1 | tee "${LOG_DIR}/ecapa_${MODE}_${BACKEND}_${ARCH}${SKIP_TAG}_L${LAYERS}${TRIM_TAG}${ADV_TAG}${TAG}.log"
+    2>&1 | tee "${LOG_DIR}/ecapa_${MODE}_${BACKEND}_${ARCH}${SKIP_TAG}_L${LAYERS}${TRIM_TAG}${ADV_TAG}${RUN_TAG}.log"

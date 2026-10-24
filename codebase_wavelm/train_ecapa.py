@@ -1,7 +1,12 @@
 """
 ECAPA-TDNN on frame-level features from early WavLM layers (frozen WavLM, run on the fly).
-Trains on ASVspoof 2019 PA, selects the best epoch on 2019 dev, then evaluates that
+By default trains on ASVspoof 2019 PA, selects the best epoch on 2019 dev, then evaluates that
 checkpoint zero-shot on ASVspoof 2017 V2 eval.
+
+--train_on 2017v2 instead trains on 2017 V2 train, selects on 2017 V2 dev, and evaluates on
+2017 V2 eval (real-data reference) and 2019 PA dev (real -> simulated). --init_ckpt starts from a
+trained checkpoint (fine-tuning) and --train_fraction uses a class-stratified subset of the
+training set. These runs use target-domain labels, so they are references, not zero-shot results.
 
 Waveforms are cut or repeat-padded to --max_len samples (default 4 s); training crops
 long utterances at a random offset. --trim_db N first removes leading and trailing audio more
@@ -113,6 +118,19 @@ def score(extractor, model, loader, device, desc):
     return np.array(scores), np.array(labels), diag
 
 
+def stratified_subset(items, fraction, seed):
+    """Class-stratified random subset (labels at index 1), same fraction per class."""
+    if fraction >= 1.0:
+        return items
+    rng = np.random.default_rng(seed)
+    keep = []
+    for label in sorted({it[1] for it in items}):
+        idx = [i for i, it in enumerate(items) if it[1] == label]
+        n = max(1, int(round(fraction * len(idx))))
+        keep.extend(rng.choice(idx, size=n, replace=False).tolist())
+    return [items[i] for i in sorted(keep)]
+
+
 def main():
     parser = argparse.ArgumentParser(description="ECAPA-TDNN on early WavLM layers")
     parser.add_argument("--train_audio", required=True, help="2019 PA train flac directory")
@@ -121,6 +139,15 @@ def main():
     parser.add_argument("--dev_proto", required=True)
     parser.add_argument("--audio_2017", required=True, help="2017 V2 eval wav directory")
     parser.add_argument("--protocol_2017", required=True)
+    parser.add_argument("--train_on", default="2019pa", choices=["2019pa", "2017v2"],
+                        help="Training/selection data: 2019 PA train/dev, or 2017 V2 train/dev")
+    parser.add_argument("--train_audio_2017", default=None, help="2017 V2 train wav directory (--train_on 2017v2)")
+    parser.add_argument("--train_proto_2017", default=None)
+    parser.add_argument("--dev_audio_2017", default=None, help="2017 V2 dev wav directory (--train_on 2017v2)")
+    parser.add_argument("--dev_proto_2017", default=None)
+    parser.add_argument("--init_ckpt", default=None, help="Start from this trained checkpoint (fine-tuning)")
+    parser.add_argument("--train_fraction", type=float, default=1.0,
+                        help="Class-stratified fraction of the training set to use (seeded)")
     parser.add_argument("--layers", default="0-4", help="WavLM layers, e.g. '0-4' or '0,2,4'")
     parser.add_argument("--channels", type=int, default=512, help="ECAPA-TDNN channels (512 compact, 1024 full)")
     parser.add_argument("--backend", default="ours", choices=["ours", "speechbrain"],
@@ -155,9 +182,13 @@ def main():
     arch_tag = "" if args.arch == "single" else ("_bires" if args.skip == 1 else f"_bires_skip{args.skip}")
     trim_tag = f"_trim{args.trim_db:g}" if args.trim_db > 0 else ""
     adv_tag = f"_advenv{args.adv_env_weight:g}" if args.adv_env_weight > 0 else ""
-    run_name = (f"ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}"
-                f"{trim_tag}{adv_tag}{args.tag}")
+    data_tag = "train2017_" if args.train_on == "2017v2" else ""
+    ft_tag = "_ft" if args.init_ckpt else ""
+    frac_tag = f"_frac{args.train_fraction:g}" if args.train_fraction < 1.0 else ""
+    run_name = (f"{data_tag}ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}"
+                f"{trim_tag}{adv_tag}{ft_tag}{frac_tag}{args.tag}")
     print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | arch: {args.arch} | skip: {args.skip} | layers: {layers} | channels: {args.channels} | "
+          f"train_on: {args.train_on} | fraction: {args.train_fraction:g} | init: {args.init_ckpt} | "
           f"trim_db: {args.trim_db:g} | adv_env_weight: {args.adv_env_weight:g} | max_len: {args.max_len} | batch: {args.batch_size} | lr: {args.lr} | seed: {args.seed}")
 
     def loader(audio_dir, items, ext, train=False):
@@ -167,12 +198,33 @@ def main():
                           pin_memory=(device.type == "cuda"), drop_last=train,
                           persistent_workers=(nw > 0))
 
-    train_entries = parse_protocol(args.train_proto)
-    envs = sorted({e.env_id for e in train_entries})
-    env_index = {env: i for i, env in enumerate(envs)}
-    train_items = [(e.file_id, e.label, env_index[e.env_id]) for e in train_entries]
-    dev_items = [(e.file_id, e.label) for e in parse_protocol(args.dev_proto)]
-    train_loader = loader(args.train_audio, train_items, "flac", train=True)
+    items_2017 = parse_2017_protocol(args.protocol_2017)
+    items_2019_dev = [(e.file_id, e.label) for e in parse_protocol(args.dev_proto)]
+    if args.train_on == "2019pa":
+        train_entries = parse_protocol(args.train_proto)
+        envs = sorted({e.env_id for e in train_entries})
+        env_index = {env: i for i, env in enumerate(envs)}
+        train_items = [(e.file_id, e.label, env_index[e.env_id]) for e in train_entries]
+        train_audio, train_ext = args.train_audio, "flac"
+        sel_name, sel_key, sel_audio, sel_items, sel_ext = "2019 dev", "2019_dev", args.dev_audio, items_2019_dev, "flac"
+        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav")]
+    else:
+        for name in ("train_audio_2017", "train_proto_2017", "dev_audio_2017", "dev_proto_2017"):
+            if getattr(args, name) is None:
+                parser.error(f"--train_on 2017v2 needs --{name}")
+        if args.adv_env_weight > 0:
+            parser.error("--adv_env_weight needs 2019 PA environment labels (--train_on 2019pa)")
+        envs = []
+        train_items = parse_2017_protocol(args.train_proto_2017)
+        train_audio, train_ext = args.train_audio_2017, "wav"
+        sel_name, sel_key, sel_audio, sel_ext = "2017 dev", "2017_dev", args.dev_audio_2017, "wav"
+        sel_items = parse_2017_protocol(args.dev_proto_2017)
+        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav"),
+                       ("2019_dev", "2019 dev", args.dev_audio, items_2019_dev, "flac")]
+    n_full = len(train_items)
+    train_items = stratified_subset(train_items, args.train_fraction, args.seed)
+    print(f"Training clips: {len(train_items)} of {n_full} | selection set: {sel_name} ({len(sel_items)} clips)")
+    train_loader = loader(train_audio, train_items, train_ext, train=True)
 
     extractor = WavLMEarlyLayers(layers).to(device)
     if args.arch == "bires":
@@ -180,6 +232,11 @@ def main():
                                 skip=args.skip).to(device)
     else:
         model = WavLMECAPA(num_layers=len(layers), channels=args.channels, backend=args.backend).to(device)
+    if args.init_ckpt:
+        init = torch.load(args.init_ckpt, map_location=device, weights_only=False)
+        model.load_state_dict(init["model_state_dict"])
+        print(f"Initialised from {args.init_ckpt} (epoch {init.get('epoch')}, "
+              f"selection EER {100 * init.get('eer', float('nan')):.2f}%)")
     adversary = None
     if args.adv_env_weight > 0:
         if args.arch != "single":
@@ -218,10 +275,10 @@ def main():
         per_batch = float(np.mean(times))
         train_min = per_batch * len(train_loader) / 60
         # Scoring is forward-only: roughly a third of a training step per batch
-        dev_min = per_batch / 3 * np.ceil(len(dev_items) / args.batch_size) / 60
+        dev_min = per_batch / 3 * np.ceil(len(sel_items) / args.batch_size) / 60
         print("\n" + "=" * 66)
         print(f" Timing over {len(times)} batches (batch size {args.batch_size}): {per_batch:.3f} s/batch")
-        print(f" Projected: train {train_min:.1f} min + 2019 dev scoring ~{dev_min:.1f} min per epoch")
+        print(f" Projected: train {train_min:.1f} min + {sel_name} scoring ~{dev_min:.1f} min per epoch")
         print(f" Projected total for {args.epochs} epochs: ~{(train_min + dev_min) * args.epochs / 60:.1f} h")
         if device.type == "cuda":
             print(f" Peak GPU memory: {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB")
@@ -229,7 +286,7 @@ def main():
         return
 
     os.makedirs(args.save_dir, exist_ok=True)
-    dev_loader = loader(args.dev_audio, dev_items, "flac")
+    dev_loader = loader(sel_audio, sel_items, sel_ext)
     ckpt_path = os.path.join(args.save_dir, f"{run_name}_best.pt")
 
     best = {"eer": float("inf")}
@@ -264,7 +321,7 @@ def main():
             pbar.set_postfix({"loss": f"{loss.item():.4f}"})
         env_acc = 100.0 * env_correct / total if adversary is not None else None
 
-        scores, labels, diag = score(extractor, model, dev_loader, device, "2019 dev")
+        scores, labels, diag = score(extractor, model, dev_loader, device, sel_name)
         eer, th = evaluate_eer(scores, labels)
         eer_pct = eer * 100.0
         weights = torch.softmax(model.layer_weights.detach(), dim=0).cpu().numpy()
@@ -280,20 +337,27 @@ def main():
                         "threshold": th, "args": vars(args)}, ckpt_path)
             print(f"  >>> New Best EER: {eer_pct:.2f}% (Saved to {ckpt_path})")
 
-    # Zero-shot 2017 evaluation of the dev-selected checkpoint
+    # Final evaluation of the checkpoint selected on the selection set
     model.load_state_dict(torch.load(ckpt_path, map_location=device, weights_only=False)["model_state_dict"])
-    items_2017 = parse_2017_protocol(args.protocol_2017)
-    scores, labels, diag_17 = score(extractor, model, loader(args.audio_2017, items_2017, "wav"), device, "2017 eval")
-    eer_17 = evaluate_eer(scores, labels)[0] * 100.0
+    final_eers, diag_17 = {}, {}
+    for key, name, audio, items, ext in final_tests:
+        scores, labels, diag = score(extractor, model, loader(audio, items, ext), device, name)
+        final_eers[key] = evaluate_eer(scores, labels)[0] * 100.0
+        if key == "2017_eval":
+            diag_17 = diag
+    eer_17 = final_eers["2017_eval"]
 
     print("\n" + "=" * 70)
-    print(f" {run_name}: best epoch {best['epoch']} | 2019 dev EER {best['eer']:.2f}% | "
-          f"2017 eval EER {eer_17:.2f}%")
+    print(f" {run_name}: best epoch {best['epoch']} | {sel_name} EER {best['eer']:.2f}% | "
+          + " | ".join(f"{name} EER {final_eers[key]:.2f}%" for key, name, *_ in final_tests))
     print(f" Layer weights (best epoch): {best['layer_weights']}")
     if diag_17:
         print(f" cos(e1,e2): dev {best['diag_dev']['cos_e1_e2']:.3f}, 2017 {diag_17['cos_e1_e2']:.3f} | "
               f"attn branch1: dev {best['diag_dev']['attn_branch1']:.3f}, 2017 {diag_17['attn_branch1']:.3f}")
-    print(" Reference, WavLM-only (pooled, all 13 layers): 2019 dev 9.33% | 2017 eval 32.88%")
+    if args.train_on == "2019pa":
+        print(" Reference, WavLM-only (pooled, all 13 layers): 2019 dev 9.33% | 2017 eval 32.88%")
+    else:
+        print(" Reference, CQCC-GMM trained on 2017 V2 train: 2017 eval 11.77%")
     print("=" * 70)
 
     results = {}
@@ -306,9 +370,13 @@ def main():
         "adv_env_weight": args.adv_env_weight, "env_acc_train_best_epoch": best["env_acc"],
         "max_len": args.max_len,
         "seed": args.seed,
-        "best_epoch": best["epoch"], "eer_2019_dev": round(best["eer"], 2),
+        "best_epoch": best["epoch"], f"eer_{sel_key}": round(best["eer"], 2),
         "eer_2017_eval": round(eer_17, 2), "layer_weights": best["layer_weights"],
     }
+    if args.train_on == "2017v2":
+        results[run_name].update({"train_on": args.train_on, "train_fraction": args.train_fraction,
+                                  "n_train": len(train_items), "init_ckpt": args.init_ckpt, "lr": args.lr,
+                                  "eer_2019_dev": round(final_eers["2019_dev"], 2)})
     if diag_17:
         results[run_name]["cos_e1_e2"] = {"2019_dev": round(best["diag_dev"]["cos_e1_e2"], 4),
                                           "2017_eval": round(diag_17["cos_e1_e2"], 4)}
