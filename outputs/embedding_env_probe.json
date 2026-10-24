@@ -1,0 +1,52 @@
+{
+  "ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "adv_env_weight": 0,
+    "trim_db": 40.0,
+    "n_clips": 5400,
+    "env27_acc": 15.61,
+    "room_size_acc": 44.02,
+    "t60_acc": 78.2,
+    "talker_distance_acc": 54.31,
+    "bonafide_spoof_acc": 88.02
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "adv_env_weight": 0,
+    "trim_db": 40.0,
+    "n_clips": 5400,
+    "env27_acc": 16.87,
+    "room_size_acc": 44.96,
+    "t60_acc": 78.69,
+    "talker_distance_acc": 54.7,
+    "bonafide_spoof_acc": 87.93
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv0.3": {
+    "adv_env_weight": 0.3,
+    "trim_db": 40.0,
+    "n_clips": 5400,
+    "env27_acc": 10.22,
+    "room_size_acc": 43.61,
+    "t60_acc": 62.43,
+    "talker_distance_acc": 50.78,
+    "bonafide_spoof_acc": 87.52
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv0.3_seed1": {
+    "adv_env_weight": 0.3,
+    "trim_db": 40.0,
+    "n_clips": 5400,
+    "env27_acc": 10.87,
+    "room_size_acc": 43.48,
+    "t60_acc": 67.57,
+    "talker_distance_acc": 50.69,
+    "bonafide_spoof_acc": 88.22
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv1": {
+    "adv_env_weight": 1.0,
+    "trim_db": 40.0,
+    "n_clips": 5400,
+    "env27_acc": 7.46,
+    "room_size_acc": 41.83,
+    "t60_acc": 58.28,
+    "talker_distance_acc": 47.57,
+    "bonafide_spoof_acc": 86.72
+  }
+}
