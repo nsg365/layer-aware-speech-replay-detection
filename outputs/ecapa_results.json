@@ -90,5 +90,118 @@
       "layer_3": 0.1945,
       "layer_4": 0.2047
     }
+  },
+  "ecapa_sb_wavlm_L0-0_c512": {
+    "backend": "speechbrain",
+    "layers": [
+      0
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 7,
+    "eer_2019_dev": 5.26,
+    "eer_2017_eval": 34.98,
+    "layer_weights": {
+      "layer_0": 1.0
+    }
+  },
+  "ecapa_sb_wavlm_L2-2_c512": {
+    "backend": "speechbrain",
+    "layers": [
+      2
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 7,
+    "eer_2019_dev": 5.19,
+    "eer_2017_eval": 36.15,
+    "layer_weights": {
+      "layer_2": 1.0
+    }
+  },
+  "ecapa_sb_wavlm_L4-4_c512": {
+    "backend": "speechbrain",
+    "layers": [
+      4
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 8,
+    "eer_2019_dev": 6.82,
+    "eer_2017_eval": 37.81,
+    "layer_weights": {
+      "layer_4": 1.0
+    }
+  },
+  "ecapa_sb_wavlm_L5-12_c512": {
+    "backend": "speechbrain",
+    "layers": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 10,
+    "eer_2019_dev": 8.81,
+    "eer_2017_eval": 35.81,
+    "layer_weights": {
+      "layer_5": 0.3937,
+      "layer_6": 0.1884,
+      "layer_7": 0.0858,
+      "layer_8": 0.0728,
+      "layer_9": 0.0624,
+      "layer_10": 0.0668,
+      "layer_11": 0.0679,
+      "layer_12": 0.0622
+    }
+  },
+  "ecapa_sb_wavlm_L0-12_c512": {
+    "backend": "speechbrain",
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "channels": 512,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 9,
+    "eer_2019_dev": 4.96,
+    "eer_2017_eval": 33.04,
+    "layer_weights": {
+      "layer_0": 0.1534,
+      "layer_1": 0.1539,
+      "layer_2": 0.1551,
+      "layer_3": 0.1197,
+      "layer_4": 0.098,
+      "layer_5": 0.0491,
+      "layer_6": 0.0435,
+      "layer_7": 0.0392,
+      "layer_8": 0.0358,
+      "layer_9": 0.0366,
+      "layer_10": 0.0372,
+      "layer_11": 0.0394,
+      "layer_12": 0.0391
+    }
   }
 }
