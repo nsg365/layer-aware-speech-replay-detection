@@ -479,5 +479,145 @@
       "layer_3": 0.1535,
       "layer_4": 0.1627
     }
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv0.3": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0.3,
+    "env_acc_train_best_epoch": 4.157399169632265,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 7,
+    "eer_2019_dev": 13.08,
+    "eer_2017_eval": 34.28,
+    "layer_weights": {
+      "layer_0": 0.2816,
+      "layer_1": 0.228,
+      "layer_2": 0.1853,
+      "layer_3": 0.1494,
+      "layer_4": 0.1558
+    }
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv0.3_seed1": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0.3,
+    "env_acc_train_best_epoch": 4.531806049822064,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 9,
+    "eer_2019_dev": 12.54,
+    "eer_2017_eval": 36.9,
+    "layer_weights": {
+      "layer_0": 0.3011,
+      "layer_1": 0.2047,
+      "layer_2": 0.1773,
+      "layer_3": 0.1574,
+      "layer_4": 0.1594
+    }
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv0.3_seed2": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0.3,
+    "env_acc_train_best_epoch": 4.680086002372479,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 5,
+    "eer_2019_dev": 12.86,
+    "eer_2017_eval": 30.41,
+    "layer_weights": {
+      "layer_0": 0.2945,
+      "layer_1": 0.212,
+      "layer_2": 0.1861,
+      "layer_3": 0.1507,
+      "layer_4": 0.1567
+    }
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv0.1": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0.1,
+    "env_acc_train_best_epoch": 4.3038256227758005,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 5,
+    "eer_2019_dev": 12.56,
+    "eer_2017_eval": 31.74,
+    "layer_weights": {
+      "layer_0": 0.2778,
+      "layer_1": 0.2159,
+      "layer_2": 0.1842,
+      "layer_3": 0.1615,
+      "layer_4": 0.1606
+    }
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv1": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 1.0,
+    "env_acc_train_best_epoch": 4.083259193357058,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 10,
+    "eer_2019_dev": 14.0,
+    "eer_2017_eval": 34.98,
+    "layer_weights": {
+      "layer_0": 0.303,
+      "layer_1": 0.1948,
+      "layer_2": 0.1732,
+      "layer_3": 0.1655,
+      "layer_4": 0.1635
+    }
   }
 }
