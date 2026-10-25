@@ -1,0 +1,107 @@
+{
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0.0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 6,
+    "eer_remasc_core_dev": 6.02,
+    "eer_2017_eval": 15.41,
+    "layer_weights": {
+      "layer_0": 0.2265,
+      "layer_1": 0.2138,
+      "layer_2": 0.1927,
+      "layer_3": 0.1854,
+      "layer_4": 0.1816
+    },
+    "eer_remasc_eval": 14.64,
+    "eer_2019_dev": 34.8,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 18708,
+    "init_ckpt": null,
+    "lr": 0.001
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0.0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": 4.71,
+    "eer_2017_eval": 14.85,
+    "layer_weights": {
+      "layer_0": 0.2274,
+      "layer_1": 0.2187,
+      "layer_2": 0.1932,
+      "layer_3": 0.1808,
+      "layer_4": 0.1799
+    },
+    "eer_remasc_eval": 14.86,
+    "eer_2019_dev": 35.87,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 18708,
+    "init_ckpt": null,
+    "lr": 0.001
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0.0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": 4.54,
+    "eer_2017_eval": 15.33,
+    "layer_weights": {
+      "layer_0": 0.2316,
+      "layer_1": 0.2096,
+      "layer_2": 0.1902,
+      "layer_3": 0.1897,
+      "layer_4": 0.1789
+    },
+    "eer_remasc_eval": 13.92,
+    "eer_2019_dev": 34.06,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 18708,
+    "init_ckpt": null,
+    "lr": 0.001
+  }
+}
