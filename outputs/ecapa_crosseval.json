@@ -185,5 +185,49 @@
       4
     ],
     "eer_remasc_eval": 39.71
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed3": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 36.5
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed4": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 38.1
+  },
+  "meanteacher_sb_wavlm_L0-4_c512_trim40_cons10_seed3": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 25.87
+  },
+  "meanteacher_sb_wavlm_L0-4_c512_trim40_cons10_seed4": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 36.12
   }
 }
