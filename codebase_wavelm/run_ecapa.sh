@@ -16,7 +16,9 @@
 #   TRIM (0; e.g. 40 = trim leading/trailing silence more than 40 dB below the peak),
 #   ADV (0; e.g. 0.3 = domain-adversarial training against the 27 2019 PA environments),
 #   TRAIN_ON (2019pa | 2017v2: train on 2017 V2 train, select on 2017 dev, test 2017 eval + 2019 dev),
-#   INIT (checkpoint file name in outputs/checkpoints to fine-tune from), FRAC (1.0), LR (0.001)
+#   INIT (checkpoint file name in outputs/checkpoints to fine-tune from), FRAC (1.0), LR (0.001),
+#   TRAIN_ON=remasc (train on converted ReMASC core; test 2017 eval, ReMASC eval, 2019 dev),
+#   REMASC_EVAL=1 (also test any run on ReMASC eval). ReMASC is looked up as ReMASC_16k next to the datasets.
 # ==============================================================================
 set -euo pipefail
 
@@ -39,6 +41,7 @@ TRAIN_ON="${TRAIN_ON:-2019pa}"
 INIT="${INIT:-}"
 FRAC="${FRAC:-1.0}"
 LR="${LR:-0.001}"
+REMASC_EVAL="${REMASC_EVAL:-0}"
 ADV_TAG=""
 if [ "${ADV}" != "0" ]; then
     ADV_TAG="_advenv${ADV}"
@@ -170,6 +173,24 @@ if [ "${TRAIN_ON}" = "2017v2" ]; then
                  --dev_proto_2017 "${PROTO_DIR_2017}/ASVspoof2017_V2_dev.trl.txt")
     OUT_JSON="outputs/ecapa_2017_results.json"
 fi
+if [ "${TRAIN_ON}" = "remasc" ] || [ "${REMASC_EVAL}" = "1" ]; then
+    REMASC_DIR=""
+    for candidate in "${WORK_DIR}/../ReMASC_16k" "${HOME}/nihar_sagar/ReMASC_16k"; do
+        if [ -f "${candidate}/core/meta.csv" ] && [ -f "${candidate}/eval/meta.csv" ]; then
+            REMASC_DIR="$(cd "${candidate}" && pwd)"
+            break
+        fi
+    done
+    if [ -z "${REMASC_DIR}" ]; then
+        echo "ERROR: Converted ReMASC (ReMASC_16k with core/ and eval/) not found. Run scripts/prepare_remasc.py first."
+        exit 1
+    fi
+    EXTRA_ARGS+=(--remasc_dir "${REMASC_DIR}")
+    if [ "${TRAIN_ON}" = "remasc" ]; then
+        EXTRA_ARGS+=(--train_on remasc)
+        OUT_JSON="outputs/ecapa_remasc_results.json"
+    fi
+fi
 if [ -n "${INIT}" ]; then
     if [ ! -f "${CHECKPOINT_DIR}/${INIT}" ]; then
         echo "ERROR: Checkpoint to fine-tune from not found: ${CHECKPOINT_DIR}/${INIT}"
@@ -180,6 +201,8 @@ fi
 RUN_TAG="${TAG}"
 if [ "${TRAIN_ON}" = "2017v2" ]; then
     RUN_TAG="_train2017${INIT:+_ft}_frac${FRAC}${TAG}"
+elif [ "${TRAIN_ON}" = "remasc" ]; then
+    RUN_TAG="_trainremasc${INIT:+_ft}_frac${FRAC}${TAG}"
 fi
 
 TIMING_ARGS=()
