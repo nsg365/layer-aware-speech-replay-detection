@@ -1,0 +1,189 @@
+{
+  "ecapa_sb_wavlm_L0-4_c512": {
+    "trim_db": 0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 29.69
+  },
+  "ecapa_sb_wavlm_L0-4_c512_seed1": {
+    "trim_db": 0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 37.35
+  },
+  "ecapa_sb_wavlm_L0-4_c512_seed2": {
+    "trim_db": 0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 32.38
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 39.23
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 34.37
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 38.76
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv0.3": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 34.38
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv0.3_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 41.6
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_advenv0.3_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 31.44
+  },
+  "meanteacher_sb_wavlm_L0-4_c512_trim40_cons10": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 33.67
+  },
+  "meanteacher_sb_wavlm_L0-4_c512_trim40_cons10_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 23.8
+  },
+  "meanteacher_sb_wavlm_L0-4_c512_trim40_cons10_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 37.35
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 36.07
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 37.3
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 39.55
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_ft_frac0.1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 39.84
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_ft": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_eval": 39.71
+  }
+}

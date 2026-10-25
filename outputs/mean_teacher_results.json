@@ -94,5 +94,37 @@
       "layer_3": 0.1617,
       "layer_4": 0.1735
     }
+  },
+  "meanteacher_sb_wavlm_L0-4_c512_trim40_cons10_seed3": {
+    "backend": "speechbrain",
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "cons_weight": 10.0,
+    "ema_decay": 0.999,
+    "lr": 0.001,
+    "seed": 3,
+    "n_unlabeled_2017": 4724,
+    "best_epoch": 1,
+    "eer_2019_dev": 14.41,
+    "eer_2017_eval": 19.81,
+    "diag_best_epoch": {
+      "cons_loss": 0.098,
+      "student_teacher_agreement": 0.9114,
+      "teacher_bonafide_rate_2017": 0.1083
+    },
+    "layer_weights": {
+      "layer_0": 0.2107,
+      "layer_1": 0.2048,
+      "layer_2": 0.1974,
+      "layer_3": 0.1934,
+      "layer_4": 0.1937
+    }
   }
 }

@@ -619,5 +619,33 @@
       "layer_3": 0.1655,
       "layer_4": 0.1635
     }
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed3": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0.0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 3,
+    "best_epoch": 5,
+    "eer_2019_dev": 12.02,
+    "eer_2017_eval": 33.3,
+    "layer_weights": {
+      "layer_0": 0.2661,
+      "layer_1": 0.2403,
+      "layer_2": 0.1813,
+      "layer_3": 0.154,
+      "layer_4": 0.1582
+    }
   }
 }
