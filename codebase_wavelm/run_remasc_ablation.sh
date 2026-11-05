@@ -4,8 +4,10 @@
 # ReMASC-trained models transfer to ASVspoof 2017 V2?
 #
 # Same recipe as the ReMASC runs in the report (SpeechBrain ECAPA, WavLM Layers 0-4,
-# silence trimmed at 40 dB, 10 epochs, epoch selected on held-out ReMASC core speakers),
-# but trained on subsets with a FIXED number of clips per class:
+# silence trimmed at 40 dB, 10 epochs), but trained on subsets with a FIXED number of clips
+# per class, equally many of each class per environment/recorder condition. The size run selects
+# the epoch on held-out ReMASC core speakers as in the report; the factor sweeps keep the final
+# epoch, because some subsets (e.g. the iPod) have no held-out-speaker clips:
 #   plan      print device/environment overlap and the largest usable PER_CLASS (run first)
 #   size      all devices, 1507 clips per class (= 2017 V2 train size), SEEDS 0 1 2
 #   playback  1..5 playback devices
@@ -87,11 +89,12 @@ echo "Axis: ${AXIS} | per class: ${PER_CLASS} | seeds: ${SEEDS} | subsets: ${SUB
 FAILED=()
 for subset in "${SUBSETS[@]}"; do
     for seed in ${SEEDS}; do
-        PLAYBACK="" RECORDERS="" ENVS="" TAG=""
+        PLAYBACK="" RECORDERS="" ENVS="" TAG="" SELECT_LAST=1
         case "${AXIS}" in
             playback) PLAYBACK="${subset}"; TAG="_pb${subset//,/}" ;;
             recorder) RECORDERS="${subset}"; TAG="_rec${subset//,/}" ;;
             env)      ENVS="${subset}"; TAG="_env${subset//,/}" ;;
+            size)     SELECT_LAST=0 ;;
         esac
         SEED_TAG=""
         if [ "${seed}" != "0" ]; then SEED_TAG="_seed${seed}"; fi
@@ -101,7 +104,7 @@ for subset in "${SUBSETS[@]}"; do
             continue
         fi
         echo "=== ${RUN}"
-        if ! env TRAIN_ON=remasc BACKEND=speechbrain TRIM=40 NO_2019=1 SEED="${seed}" PER_CLASS="${PER_CLASS}" \
+        if ! env TRAIN_ON=remasc BACKEND=speechbrain TRIM=40 NO_2019=1 SEED="${seed}" PER_CLASS="${PER_CLASS}" SELECT_LAST="${SELECT_LAST}" \
                  PLAYBACK="${PLAYBACK}" RECORDERS="${RECORDERS}" ENVS="${ENVS}" OUT_JSON_OVERRIDE="${OUT_JSON}" \
                  "${SCRIPT_DIR}/run_ecapa.sh" train; then
             echo "!!! ${RUN} failed (see its log); continuing"

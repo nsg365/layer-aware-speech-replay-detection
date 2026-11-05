@@ -4,8 +4,8 @@ Plan the ReMASC diversity ablation (train_ecapa.py --train_on remasc with --rema
 
 Default: prints how playback devices, recorders and environments overlap in the ReMASC core training
 speakers, then, for every subset of each factor used by the sweep, the clips available and the
-largest --remasc_per_class that subset allows (replays, and genuine clips in the replays'
-environment/recorder conditions). The sweep has to use one per-class size for all subsets of a
+largest --remasc_per_class that subset allows (equal numbers of genuine and replayed clips in each
+environment/recorder condition). The sweep has to use one per-class size for all subsets of a
 factor, so the minimum is the binding number.
 
 --combos AXIS prints the subsets the sweep trains on, one per line (used by run_remasc_ablation.sh):
@@ -18,8 +18,8 @@ import itertools
 import collections
 import numpy as np
 
-from train_ecapa import (remasc_rows, remasc_core_speakers, remasc_select, REMASC_GENUINE, REMASC_REPLAYED,
-                         REMASC_ENV, REMASC_PLAYBACK, REMASC_RECORDER, REMASC_NAMES)
+from train_ecapa import (remasc_rows, remasc_core_speakers, remasc_select, remasc_cell_capacity, REMASC_GENUINE,
+                         REMASC_REPLAYED, REMASC_ENV, REMASC_PLAYBACK, REMASC_RECORDER, REMASC_NAMES)
 
 AXES = {"playback": (REMASC_PLAYBACK, "playback"), "recorder": (REMASC_RECORDER, "recorders"),
         "env": (REMASC_ENV, "envs")}
@@ -37,13 +37,8 @@ def combos(ids, max_combos, seed):
 
 
 def max_per_class(rows):
-    """Largest N such that N replays and N condition-matched genuine clips are (expected to be) available."""
-    rep = collections.Counter((r[REMASC_ENV], r[REMASC_RECORDER]) for r in rows if int(r[1]) == REMASC_REPLAYED)
-    gen = collections.Counter((r[REMASC_ENV], r[REMASC_RECORDER]) for r in rows if int(r[1]) == REMASC_GENUINE)
-    total = sum(rep.values())
-    if total == 0:
-        return 0
-    return int(min([total] + [gen[c] * total / n for c, n in rep.items()]))
+    """Largest --remasc_per_class possible: sum over conditions of min(genuine, replayed)."""
+    return sum(remasc_cell_capacity(rows).values())
 
 
 def crosstab(rows, row_col, col_col, row_names, col_names, title):
@@ -100,8 +95,7 @@ def main():
             print(f"{','.join(c):<12}{len(sel) - sum(int(r[1]) == REMASC_REPLAYED for r in sel):>9}"
                   f"{sum(int(r[1]) == REMASC_REPLAYED for r in sel):>10}{m:>15}{f'{dev_g}/{dev_r}':>14}{flag}")
             worst = m if worst is None else min(worst, m)
-        # Random sampling of the replays shifts the per-condition genuine need a little: keep a margin
-        print(f"Binding size: {worst} -> suggested PER_CLASS={int(worst * 0.9) // 50 * 50}"
+        print(f"Binding size: {worst} -> suggested PER_CLASS={worst // 50 * 50}"
               + (f" (IDS={','.join(ids)})" if ids != sorted(n[axis]) else ""))
 
 

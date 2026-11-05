@@ -13,10 +13,11 @@ selection) and tests on 2017 V2 eval, ReMASC eval (11 unseen speakers) and 2019 
 --remasc_dir set, every run is additionally tested on ReMASC eval.
 
 For the diversity ablation, --remasc_playback / --remasc_recorders / --remasc_envs restrict ReMASC
-training and selection data to some playback devices, recorders or environments (genuine clips are
-kept only in environment/recorder conditions that also occur among the kept replays, so neither can
-reveal the class), and --remasc_per_class N samples N replays and N genuine clips, the genuine ones
-spread over those conditions in the replays' proportions, so every condition trains on the same amount.
+training and selection data to some playback devices, recorders or environments (only in
+environment/recorder conditions that contain both genuine and replayed clips, so neither can
+reveal the class), and --remasc_per_class N samples N replays and N genuine clips, equally many of
+each class per environment/recorder condition, so every subset trains on the same amount.
+--select_last keeps the final epoch (some subsets have no held-out-speaker clips to select on).
 
 Waveforms are cut or repeat-padded to --max_len samples (default 4 s); training crops
 long utterances at a random offset. --trim_db N first removes leading and trailing audio more
@@ -171,40 +172,56 @@ def remasc_items(remasc_dir, subset, speakers=None):
     return [remasc_item(r) for r in remasc_rows(remasc_dir, subset, speakers)]
 
 
+def remasc_cell(row):
+    return row[REMASC_ENV], row[REMASC_RECORDER]
+
+
 def remasc_select(rows, playback=None, recorders=None, envs=None):
     """
     Replays made with the given playback devices, and clips of both classes from the given recorders
-    and environments (None = all). Genuine clips are then kept only in (environment, recorder)
-    conditions that also occur among the kept replays, so neither can reveal the class.
+    and environments (None = all), restricted to (environment, recorder) conditions that contain
+    both genuine and replayed clips, so neither can reveal the class.
     """
     if playback is None and recorders is None and envs is None:
         return rows
     rows = [r for r in rows
             if (recorders is None or r[REMASC_RECORDER] in recorders) and (envs is None or r[REMASC_ENV] in envs)
             and (int(r[1]) == REMASC_GENUINE or playback is None or r[REMASC_PLAYBACK] in playback)]
-    cells = {(r[REMASC_ENV], r[REMASC_RECORDER]) for r in rows if int(r[1]) == REMASC_REPLAYED}
-    return [r for r in rows if int(r[1]) == REMASC_REPLAYED or (r[REMASC_ENV], r[REMASC_RECORDER]) in cells]
+    both = ({remasc_cell(r) for r in rows if int(r[1]) == REMASC_GENUINE}
+            & {remasc_cell(r) for r in rows if int(r[1]) == REMASC_REPLAYED})
+    return [r for r in rows if remasc_cell(r) in both]
+
+
+def remasc_cell_capacity(rows):
+    """Per (environment, recorder) condition: how many clips of each class it can give (min of the two)."""
+    gen = collections.Counter(remasc_cell(r) for r in rows if int(r[1]) == REMASC_GENUINE)
+    rep = collections.Counter(remasc_cell(r) for r in rows if int(r[1]) == REMASC_REPLAYED)
+    return {c: min(gen[c], rep[c]) for c in gen if rep[c] > 0}
 
 
 def remasc_sample(rows, per_class, seed):
     """
-    per_class random replays, and per_class genuine clips with exactly as many per (environment,
-    recorder) condition as among the sampled replays. Raises ValueError if there are too few clips.
+    per_class genuine and per_class replayed clips, with the same number of each class in every
+    (environment, recorder) condition (allocated in proportion to what each condition can give).
+    Raises ValueError if there are too few clips.
     """
     rng = np.random.default_rng(seed)
-    replayed = [r for r in rows if int(r[1]) == REMASC_REPLAYED]
-    if len(replayed) < per_class:
-        raise ValueError(f"only {len(replayed)} replayed clips available, {per_class} needed")
-    replayed = [replayed[i] for i in sorted(rng.choice(len(replayed), size=per_class, replace=False))]
-    need = collections.Counter((r[REMASC_ENV], r[REMASC_RECORDER]) for r in replayed)
-    genuine = []
-    for cell, n in sorted(need.items()):
-        pool = [r for r in rows if int(r[1]) == REMASC_GENUINE and (r[REMASC_ENV], r[REMASC_RECORDER]) == cell]
-        if len(pool) < n:
-            raise ValueError(f"only {len(pool)} genuine clips in environment {cell[0]}, recorder {cell[1]}; "
-                             f"{n} needed")
-        genuine.extend(pool[i] for i in sorted(rng.choice(len(pool), size=n, replace=False)))
-    return replayed + genuine
+    cap = remasc_cell_capacity(rows)
+    total = sum(cap.values())
+    if total < per_class:
+        raise ValueError(f"at most {total} clips per class available in class-matched conditions, "
+                         f"{per_class} needed")
+    cells = sorted(cap)
+    share = {c: per_class * cap[c] / total for c in cells}
+    n = {c: int(share[c]) for c in cells}
+    for c in sorted(cells, key=lambda c: share[c] - n[c], reverse=True)[:per_class - sum(n.values())]:
+        n[c] += 1
+    out = []
+    for kind in (REMASC_REPLAYED, REMASC_GENUINE):
+        for c in cells:
+            pool = [r for r in rows if int(r[1]) == kind and remasc_cell(r) == c]
+            out.extend(pool[i] for i in sorted(rng.choice(len(pool), size=n[c], replace=False)))
+    return out
 
 
 def remasc_summary(rows):
@@ -260,6 +277,8 @@ def main():
     parser.add_argument("--remasc_per_class", type=int, default=0,
                         help="--train_on remasc: sample this many replayed and genuine training clips (0 = all)")
     parser.add_argument("--skip_2019_test", action="store_true", help="Do not test on 2019 PA dev at the end")
+    parser.add_argument("--select_last", action="store_true",
+                        help="Keep the final epoch instead of the best one on the selection set")
     parser.add_argument("--train_audio_2017", default=None, help="2017 V2 train wav directory (--train_on 2017v2)")
     parser.add_argument("--train_proto_2017", default=None)
     parser.add_argument("--dev_audio_2017", default=None, help="2017 V2 dev wav directory (--train_on 2017v2)")
@@ -477,8 +496,11 @@ def main():
             pbar.set_postfix({"loss": f"{loss.item():.4f}"})
         env_acc = 100.0 * env_correct / total if adversary is not None else None
 
-        scores, labels, diag = score(extractor, model, dev_loader, device, sel_name)
-        eer, th = evaluate_eer(scores, labels)
+        if len({it[1] for it in sel_items}) == 2:
+            scores, labels, diag = score(extractor, model, dev_loader, device, sel_name)
+            eer, th = evaluate_eer(scores, labels)
+        else:  # e.g. a ReMASC device none of the held-out speakers was replayed with
+            diag, eer, th = {}, float("nan"), float("nan")
         eer_pct = eer * 100.0
         weights = torch.softmax(model.layer_weights.detach(), dim=0).cpu().numpy()
         weights_str = " ".join(f"L{l}:{w:.2f}" for l, w in zip(layers, weights))
@@ -486,12 +508,12 @@ def main():
               f"Acc: {correct/total:.4f} | Val EER: {eer_pct:.2f}% | layer weights: {weights_str}"
               + (f" | cos(e1,e2): {diag['cos_e1_e2']:.3f} | attn branch1: {diag['attn_branch1']:.3f}" if diag else "")
               + (f" | env acc (train): {env_acc:.1f}%" if env_acc is not None else ""))
-        if eer_pct < best["eer"]:
+        if (epoch + 1 == args.epochs) if args.select_last else (eer_pct < best["eer"]):
             best = {"eer": eer_pct, "epoch": epoch + 1, "threshold": th, "diag_dev": diag, "env_acc": env_acc,
                     "layer_weights": {f"layer_{l}": round(float(w), 4) for l, w in zip(layers, weights)}}
             torch.save({"epoch": epoch + 1, "model_state_dict": model.state_dict(), "eer": eer,
                         "threshold": th, "args": vars(args)}, ckpt_path)
-            print(f"  >>> New Best EER: {eer_pct:.2f}% (Saved to {ckpt_path})")
+            print(f"  >>> {'Final epoch' if args.select_last else 'New Best EER'}: {eer_pct:.2f}% (Saved to {ckpt_path})")
 
     # Final evaluation of the checkpoint selected on the selection set
     model.load_state_dict(torch.load(ckpt_path, map_location=device, weights_only=False)["model_state_dict"])

@@ -21,6 +21,7 @@
 #   REMASC_EVAL=1 (also test any run on ReMASC eval). ReMASC is looked up as ReMASC_16k next to the datasets.
 #   With TRAIN_ON=remasc (diversity ablation): PLAYBACK / RECORDERS / ENVS (ids to keep, e.g. 1,3),
 #   PER_CLASS (replayed and genuine training clips each; 0 = all), NO_2019=1 (skip the 2019 dev test),
+#   SELECT_LAST=1 (keep the final epoch instead of selecting on held-out ReMASC speakers),
 #   OUT_JSON_OVERRIDE (results file).
 # ==============================================================================
 set -euo pipefail
@@ -50,6 +51,7 @@ RECORDERS="${RECORDERS:-}"
 ENVS="${ENVS:-}"
 PER_CLASS="${PER_CLASS:-0}"
 NO_2019="${NO_2019:-0}"
+SELECT_LAST="${SELECT_LAST:-0}"
 ADV_TAG=""
 if [ "${ADV}" != "0" ]; then
     ADV_TAG="_advenv${ADV}"
@@ -203,6 +205,7 @@ if [ "${TRAIN_ON}" = "remasc" ] || [ "${REMASC_EVAL}" = "1" ]; then
         if [ -n "${ENVS}" ]; then EXTRA_ARGS+=(--remasc_envs "${ENVS}"); ABL_TAG+="_env${ENVS//,/}"; fi
         if [ "${PER_CLASS}" != "0" ]; then ABL_TAG+="_n${PER_CLASS}"; fi
         if [ "${NO_2019}" = "1" ]; then EXTRA_ARGS+=(--skip_2019_test); fi
+        if [ "${SELECT_LAST}" = "1" ]; then EXTRA_ARGS+=(--select_last); fi
     fi
 fi
 if [ -n "${INIT}" ]; then
