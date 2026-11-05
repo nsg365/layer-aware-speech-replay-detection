@@ -12,6 +12,12 @@ training set. These runs use target-domain labels, so they are references, not z
 selection) and tests on 2017 V2 eval, ReMASC eval (11 unseen speakers) and 2019 PA dev. With
 --remasc_dir set, every run is additionally tested on ReMASC eval.
 
+For the diversity ablation, --remasc_playback / --remasc_recorders / --remasc_envs restrict ReMASC
+training and selection data to some playback devices, recorders or environments (genuine clips are
+kept only in environment/recorder conditions that also occur among the kept replays, so neither can
+reveal the class), and --remasc_per_class N samples N replays and N genuine clips, the genuine ones
+spread over those conditions in the replays' proportions, so every condition trains on the same amount.
+
 Waveforms are cut or repeat-padded to --max_len samples (default 4 s); training crops
 long utterances at a random offset. --trim_db N first removes leading and trailing audio more
 than N dB below the clip's peak, in every split (2019 PA clips are ~40% silence with longer
@@ -27,6 +33,7 @@ projected epoch time, and exits without saving anything.
 import os
 import json
 import time
+import collections
 import argparse
 import numpy as np
 import librosa
@@ -124,26 +131,88 @@ def score(extractor, model, loader, device, desc):
 
 REMASC_GENUINE, REMASC_REPLAYED = 2, 3
 REMASC_DEV_EVERY = 5  # every 5th core speaker (sorted by id) is held out for epoch selection
+# meta.csv columns: 0 id, 1 type, 2 speaker, 3 environment, 5 source recorder, 6 playback device,
+# 7 recorder, 8 duration (s)
+REMASC_ENV, REMASC_PLAYBACK, REMASC_RECORDER = 3, 6, 7
+REMASC_NAMES = {
+    "env": {"1": "outdoor", "2": "indoor 1", "3": "indoor 2", "4": "vehicle"},
+    "playback": {"1": "ATH-AD700X headphones", "2": "iPod Touch", "3": "Sony SRS-X11", "4": "Sony SRS-X5",
+                 "5": "vehicle speaker"},
+    "recorder": {"1": "Google AIY", "2": "ReSpeaker 4-mic linear", "3": "ReSpeaker Core v2.0",
+                 "4": "Amlogic A113X1"},
+}
 
 
-def remasc_items(remasc_dir, subset, speakers=None):
+def remasc_rows(remasc_dir, subset, speakers=None):
     """
-    (file_id, label) for genuine (label 1) and replayed (label 0) ReMASC recordings of a subset
+    meta.csv rows (lists of strings) of the genuine and replayed ReMASC recordings of a subset
     ('core' or 'eval'), optionally restricted to a set of speaker ids. Source recordings are skipped.
     """
-    items = []
+    rows = []
     with open(os.path.join(remasc_dir, subset, "meta.csv")) as f:
         for line in f:
             r = [x.strip() for x in line.split(",")]
             if len(r) < 9 or not r[0]:
                 continue
-            kind, speaker = int(r[1]), int(r[2])
-            if kind not in (REMASC_GENUINE, REMASC_REPLAYED):
+            if int(r[1]) not in (REMASC_GENUINE, REMASC_REPLAYED):
                 continue
-            if speakers is not None and speaker not in speakers:
+            if speakers is not None and int(r[2]) not in speakers:
                 continue
-            items.append((r[0], 1 if kind == REMASC_GENUINE else 0))
-    return items
+            rows.append(r)
+    return rows
+
+
+def remasc_item(row):
+    return row[0], 1 if int(row[1]) == REMASC_GENUINE else 0
+
+
+def remasc_items(remasc_dir, subset, speakers=None):
+    """(file_id, label) for genuine (label 1) and replayed (label 0) ReMASC recordings."""
+    return [remasc_item(r) for r in remasc_rows(remasc_dir, subset, speakers)]
+
+
+def remasc_select(rows, playback=None, recorders=None, envs=None):
+    """
+    Replays made with the given playback devices, and clips of both classes from the given recorders
+    and environments (None = all). Genuine clips are then kept only in (environment, recorder)
+    conditions that also occur among the kept replays, so neither can reveal the class.
+    """
+    if playback is None and recorders is None and envs is None:
+        return rows
+    rows = [r for r in rows
+            if (recorders is None or r[REMASC_RECORDER] in recorders) and (envs is None or r[REMASC_ENV] in envs)
+            and (int(r[1]) == REMASC_GENUINE or playback is None or r[REMASC_PLAYBACK] in playback)]
+    cells = {(r[REMASC_ENV], r[REMASC_RECORDER]) for r in rows if int(r[1]) == REMASC_REPLAYED}
+    return [r for r in rows if int(r[1]) == REMASC_REPLAYED or (r[REMASC_ENV], r[REMASC_RECORDER]) in cells]
+
+
+def remasc_sample(rows, per_class, seed):
+    """
+    per_class random replays, and per_class genuine clips with exactly as many per (environment,
+    recorder) condition as among the sampled replays. Raises ValueError if there are too few clips.
+    """
+    rng = np.random.default_rng(seed)
+    replayed = [r for r in rows if int(r[1]) == REMASC_REPLAYED]
+    if len(replayed) < per_class:
+        raise ValueError(f"only {len(replayed)} replayed clips available, {per_class} needed")
+    replayed = [replayed[i] for i in sorted(rng.choice(len(replayed), size=per_class, replace=False))]
+    need = collections.Counter((r[REMASC_ENV], r[REMASC_RECORDER]) for r in replayed)
+    genuine = []
+    for cell, n in sorted(need.items()):
+        pool = [r for r in rows if int(r[1]) == REMASC_GENUINE and (r[REMASC_ENV], r[REMASC_RECORDER]) == cell]
+        if len(pool) < n:
+            raise ValueError(f"only {len(pool)} genuine clips in environment {cell[0]}, recorder {cell[1]}; "
+                             f"{n} needed")
+        genuine.extend(pool[i] for i in sorted(rng.choice(len(pool), size=n, replace=False)))
+    return replayed + genuine
+
+
+def remasc_summary(rows):
+    """Clip counts per class and per playback device / recorder / environment, for the log."""
+    rep = [r for r in rows if int(r[1]) == REMASC_REPLAYED]
+    count = lambda rs, col: dict(sorted(collections.Counter(r[col] for r in rs).items()))
+    return (f"{len(rows) - len(rep)} genuine, {len(rep)} replayed | playback {count(rep, REMASC_PLAYBACK)} | "
+            f"recorder {count(rows, REMASC_RECORDER)} | env {count(rows, REMASC_ENV)}")
 
 
 def remasc_core_speakers(remasc_dir):
@@ -184,6 +253,13 @@ def main():
                         help="Training/selection data: 2019 PA train/dev, 2017 V2 train/dev, or ReMASC core")
     parser.add_argument("--remasc_dir", default=None,
                         help="Converted ReMASC root (core/, eval/); adds ReMASC eval as a test set")
+    parser.add_argument("--remasc_playback", default=None,
+                        help="--train_on remasc: playback device ids to keep, e.g. '1,3' (default all)")
+    parser.add_argument("--remasc_recorders", default=None, help="--train_on remasc: recorder ids to keep")
+    parser.add_argument("--remasc_envs", default=None, help="--train_on remasc: environment ids to keep")
+    parser.add_argument("--remasc_per_class", type=int, default=0,
+                        help="--train_on remasc: sample this many replayed and genuine training clips (0 = all)")
+    parser.add_argument("--skip_2019_test", action="store_true", help="Do not test on 2019 PA dev at the end")
     parser.add_argument("--train_audio_2017", default=None, help="2017 V2 train wav directory (--train_on 2017v2)")
     parser.add_argument("--train_proto_2017", default=None)
     parser.add_argument("--dev_audio_2017", default=None, help="2017 V2 dev wav directory (--train_on 2017v2)")
@@ -228,8 +304,16 @@ def main():
     data_tag = {"2019pa": "", "2017v2": "train2017_", "remasc": "trainremasc_"}[args.train_on]
     ft_tag = "_ft" if args.init_ckpt else ""
     frac_tag = f"_frac{args.train_fraction:g}" if args.train_fraction < 1.0 else ""
+    remasc_filter = {key: set(val.split(",")) if val else None for key, val in
+                     (("playback", args.remasc_playback), ("recorders", args.remasc_recorders),
+                      ("envs", args.remasc_envs))}
+    abl_tag = "".join(f"_{short}{''.join(sorted(remasc_filter[key]))}" for key, short in
+                      (("playback", "pb"), ("recorders", "rec"), ("envs", "env")) if remasc_filter[key])
+    abl_tag += f"_n{args.remasc_per_class}" if args.remasc_per_class else ""
+    if abl_tag and args.train_on != "remasc":
+        parser.error("--remasc_playback/--remasc_recorders/--remasc_envs/--remasc_per_class need --train_on remasc")
     run_name = (f"{data_tag}ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}"
-                f"{trim_tag}{adv_tag}{ft_tag}{frac_tag}{args.tag}")
+                f"{trim_tag}{adv_tag}{ft_tag}{frac_tag}{abl_tag}{args.tag}")
     print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | arch: {args.arch} | skip: {args.skip} | layers: {layers} | channels: {args.channels} | "
           f"train_on: {args.train_on} | fraction: {args.train_fraction:g} | init: {args.init_ckpt} | "
           f"trim_db: {args.trim_db:g} | adv_env_weight: {args.adv_env_weight:g} | max_len: {args.max_len} | batch: {args.batch_size} | lr: {args.lr} | seed: {args.seed}")
@@ -277,12 +361,22 @@ def main():
         train_speakers, dev_speakers = remasc_core_speakers(args.remasc_dir)
         print(f"ReMASC core speakers: {len(train_speakers)} train, {len(dev_speakers)} selection {sorted(dev_speakers)}")
         core_audio = os.path.join(args.remasc_dir, "core", "wav")
-        train_items = remasc_items(args.remasc_dir, "core", train_speakers)
+        train_rows = remasc_select(remasc_rows(args.remasc_dir, "core", train_speakers), **remasc_filter)
+        if args.remasc_per_class:
+            try:
+                train_rows = remasc_sample(train_rows, args.remasc_per_class, args.seed)
+            except ValueError as e:
+                parser.error(f"--remasc_per_class {args.remasc_per_class} not possible for this condition: {e}")
+        sel_rows = remasc_select(remasc_rows(args.remasc_dir, "core", dev_speakers), **remasc_filter)
+        print(f"ReMASC training clips: {remasc_summary(train_rows)}")
+        print(f"ReMASC selection clips: {remasc_summary(sel_rows)}")
+        train_items = [remasc_item(r) for r in train_rows]
         train_audio, train_ext = core_audio, "wav"
         sel_name, sel_key, sel_audio, sel_ext = "ReMASC core dev", "remasc_core_dev", core_audio, "wav"
-        sel_items = remasc_items(args.remasc_dir, "core", dev_speakers)
-        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav")] + remasc_tests + \
-                      [("2019_dev", "2019 dev", args.dev_audio, items_2019_dev, "flac")]
+        sel_items = [remasc_item(r) for r in sel_rows]
+        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav")] + remasc_tests
+        if not args.skip_2019_test:
+            final_tests.append(("2019_dev", "2019 dev", args.dev_audio, items_2019_dev, "flac"))
     n_full = len(train_items)
     train_items = stratified_subset(train_items, args.train_fraction, args.seed)
     print(f"Training clips: {len(train_items)} of {n_full} | selection set: {sel_name} ({len(sel_items)} clips)")
@@ -440,6 +534,9 @@ def main():
     if args.train_on != "2019pa":
         results[run_name].update({"train_on": args.train_on, "train_fraction": args.train_fraction,
                                   "n_train": len(train_items), "init_ckpt": args.init_ckpt, "lr": args.lr})
+    if args.train_on == "remasc":
+        results[run_name].update({f"remasc_{key}": sorted(val) if val else "all" for key, val in remasc_filter.items()})
+        results[run_name]["remasc_per_class"] = args.remasc_per_class
     if diag_17:
         results[run_name]["cos_e1_e2"] = {"2019_dev": round(best["diag_dev"]["cos_e1_e2"], 4),
                                           "2017_eval": round(diag_17["cos_e1_e2"], 4)}

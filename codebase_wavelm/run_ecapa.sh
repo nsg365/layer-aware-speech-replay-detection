@@ -19,6 +19,9 @@
 #   INIT (checkpoint file name in outputs/checkpoints to fine-tune from), FRAC (1.0), LR (0.001),
 #   TRAIN_ON=remasc (train on converted ReMASC core; test 2017 eval, ReMASC eval, 2019 dev),
 #   REMASC_EVAL=1 (also test any run on ReMASC eval). ReMASC is looked up as ReMASC_16k next to the datasets.
+#   With TRAIN_ON=remasc (diversity ablation): PLAYBACK / RECORDERS / ENVS (ids to keep, e.g. 1,3),
+#   PER_CLASS (replayed and genuine training clips each; 0 = all), NO_2019=1 (skip the 2019 dev test),
+#   OUT_JSON_OVERRIDE (results file).
 # ==============================================================================
 set -euo pipefail
 
@@ -42,6 +45,11 @@ INIT="${INIT:-}"
 FRAC="${FRAC:-1.0}"
 LR="${LR:-0.001}"
 REMASC_EVAL="${REMASC_EVAL:-0}"
+PLAYBACK="${PLAYBACK:-}"
+RECORDERS="${RECORDERS:-}"
+ENVS="${ENVS:-}"
+PER_CLASS="${PER_CLASS:-0}"
+NO_2019="${NO_2019:-0}"
 ADV_TAG=""
 if [ "${ADV}" != "0" ]; then
     ADV_TAG="_advenv${ADV}"
@@ -187,8 +195,14 @@ if [ "${TRAIN_ON}" = "remasc" ] || [ "${REMASC_EVAL}" = "1" ]; then
     fi
     EXTRA_ARGS+=(--remasc_dir "${REMASC_DIR}")
     if [ "${TRAIN_ON}" = "remasc" ]; then
-        EXTRA_ARGS+=(--train_on remasc)
+        EXTRA_ARGS+=(--train_on remasc --remasc_per_class "${PER_CLASS}")
         OUT_JSON="outputs/ecapa_remasc_results.json"
+        ABL_TAG=""
+        if [ -n "${PLAYBACK}" ]; then EXTRA_ARGS+=(--remasc_playback "${PLAYBACK}"); ABL_TAG+="_pb${PLAYBACK//,/}"; fi
+        if [ -n "${RECORDERS}" ]; then EXTRA_ARGS+=(--remasc_recorders "${RECORDERS}"); ABL_TAG+="_rec${RECORDERS//,/}"; fi
+        if [ -n "${ENVS}" ]; then EXTRA_ARGS+=(--remasc_envs "${ENVS}"); ABL_TAG+="_env${ENVS//,/}"; fi
+        if [ "${PER_CLASS}" != "0" ]; then ABL_TAG+="_n${PER_CLASS}"; fi
+        if [ "${NO_2019}" = "1" ]; then EXTRA_ARGS+=(--skip_2019_test); fi
     fi
 fi
 if [ -n "${INIT}" ]; then
@@ -202,8 +216,10 @@ RUN_TAG="${TAG}"
 if [ "${TRAIN_ON}" = "2017v2" ]; then
     RUN_TAG="_train2017${INIT:+_ft}_frac${FRAC}${TAG}"
 elif [ "${TRAIN_ON}" = "remasc" ]; then
-    RUN_TAG="_trainremasc${INIT:+_ft}_frac${FRAC}${TAG}"
+    RUN_TAG="_trainremasc${INIT:+_ft}_frac${FRAC}${ABL_TAG}${TAG}"
 fi
+
+OUT_JSON="${OUT_JSON_OVERRIDE:-${OUT_JSON}}"
 
 TIMING_ARGS=()
 if [ "${MODE}" = "timing" ]; then
@@ -211,7 +227,7 @@ if [ "${MODE}" = "timing" ]; then
 fi
 
 echo "============================================================"
-echo " ECAPA-TDNN on WavLM layers ${LAYERS} | mode: ${MODE} | epochs: ${EPOCHS} | channels: ${CHANNELS} | batch: ${BATCH} | seed: ${SEED} | backend: ${BACKEND} | arch: ${ARCH} | skip: ${SKIP} | trim: ${TRIM} | adv: ${ADV} | train_on: ${TRAIN_ON} | init: ${INIT:-none} | frac: ${FRAC} | lr: ${LR}"
+echo " ECAPA-TDNN on WavLM layers ${LAYERS} | mode: ${MODE} | epochs: ${EPOCHS} | channels: ${CHANNELS} | batch: ${BATCH} | seed: ${SEED} | backend: ${BACKEND} | arch: ${ARCH} | skip: ${SKIP} | trim: ${TRIM} | adv: ${ADV} | train_on: ${TRAIN_ON} | init: ${INIT:-none} | frac: ${FRAC} | lr: ${LR}${PLAYBACK:+ | playback: ${PLAYBACK}}${RECORDERS:+ | recorders: ${RECORDERS}}${ENVS:+ | envs: ${ENVS}} | per class: ${PER_CLASS}"
 echo " Python: $(which python)"
 echo " Audio: ${TRAIN_AUDIO} | ${DEV_AUDIO} | ${AUDIO_2017}"
 echo "============================================================"
