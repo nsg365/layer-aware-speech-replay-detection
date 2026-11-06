@@ -1,0 +1,775 @@
+{
+  "enrol": 10,
+  "seed": 0,
+  "remasc_core_dev": {
+    "models": 8,
+    "trials": {
+      "target": 1067,
+      "spoof": 3651,
+      "nontarget": 8029
+    },
+    "asv_only": {
+      "sv_eer": 7.05,
+      "spf_eer": 43.13,
+      "sasv_eer": 22.4,
+      "target_accepted": 92.97,
+      "nontarget_accepted": 7.06,
+      "spoof_accepted": 86.22
+    },
+    "cascade": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 34.57,
+        "thr0.5": {
+          "sv_eer": 49.9,
+          "spf_eer": 40.08,
+          "sasv_eer": 46.83,
+          "target_accepted": 22.4,
+          "nontarget_accepted": 2.08,
+          "spoof_accepted": 2.77
+        },
+        "oracle": {
+          "sv_eer": 36.34,
+          "spf_eer": 34.57,
+          "sasv_eer": 35.71,
+          "target_accepted": 62.89,
+          "nontarget_accepted": 5.46,
+          "spoof_accepted": 31.22
+        }
+      },
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 38.51,
+        "thr0.5": {
+          "sv_eer": 45.46,
+          "spf_eer": 38.63,
+          "sasv_eer": 44.72,
+          "target_accepted": 52.2,
+          "nontarget_accepted": 3.97,
+          "spoof_accepted": 26.46
+        },
+        "oracle": {
+          "sv_eer": 39.35,
+          "spf_eer": 38.51,
+          "sasv_eer": 40.25,
+          "target_accepted": 57.36,
+          "nontarget_accepted": 4.45,
+          "spoof_accepted": 31.47
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 6.11,
+        "thr0.5": {
+          "sv_eer": 13.26,
+          "spf_eer": 6.86,
+          "sasv_eer": 12.93,
+          "target_accepted": 84.63,
+          "nontarget_accepted": 6.91,
+          "spoof_accepted": 2.49
+        },
+        "oracle": {
+          "sv_eer": 10.58,
+          "spf_eer": 6.11,
+          "sasv_eer": 9.73,
+          "target_accepted": 88.38,
+          "nontarget_accepted": 6.97,
+          "spoof_accepted": 4.88
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+        "cm_spf_eer": 4.76,
+        "thr0.5": {
+          "sv_eer": 12.32,
+          "spf_eer": 5.77,
+          "sasv_eer": 11.62,
+          "target_accepted": 85.94,
+          "nontarget_accepted": 6.89,
+          "spoof_accepted": 2.03
+        },
+        "oracle": {
+          "sv_eer": 9.75,
+          "spf_eer": 4.76,
+          "sasv_eer": 9.04,
+          "target_accepted": 89.41,
+          "nontarget_accepted": 6.99,
+          "spoof_accepted": 3.31
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+        "cm_spf_eer": 4.6,
+        "thr0.5": {
+          "sv_eer": 10.93,
+          "spf_eer": 5.31,
+          "sasv_eer": 10.18,
+          "target_accepted": 87.54,
+          "nontarget_accepted": 6.83,
+          "spoof_accepted": 2.08
+        },
+        "oracle": {
+          "sv_eer": 9.24,
+          "spf_eer": 4.6,
+          "sasv_eer": 8.62,
+          "target_accepted": 89.78,
+          "nontarget_accepted": 6.97,
+          "spoof_accepted": 2.88
+        }
+      }
+    }
+  },
+  "calibration": {
+    "asv_threshold": 0.356652,
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "dev EER": 0.048557,
+        "dev 5% FRR": 0.00739
+      },
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "dev EER": 1.0,
+        "dev 5% FRR": 0.999851
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "dev EER": 0.128631,
+        "dev 5% FRR": 0.072795
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+        "dev EER": 0.107831,
+        "dev 5% FRR": 0.139856
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+        "dev EER": 0.257527,
+        "dev 5% FRR": 0.298423
+      }
+    }
+  },
+  "remasc_eval": {
+    "models": 10,
+    "trials": {
+      "target": 2018,
+      "spoof": 5306,
+      "nontarget": 19062
+    },
+    "asv_only": {
+      "sv_eer": 5.14,
+      "spf_eer": 39.79,
+      "sasv_eer": 15.16,
+      "target_accepted": 94.85,
+      "nontarget_accepted": 5.13,
+      "spoof_accepted": 83.62
+    },
+    "cascade": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 33.35,
+        "thr0.5": {
+          "sv_eer": 49.94,
+          "spf_eer": 43.76,
+          "sasv_eer": 48.59,
+          "target_accepted": 14.52,
+          "nontarget_accepted": 0.8,
+          "spoof_accepted": 1.96
+        },
+        "oracle": {
+          "sv_eer": 34.13,
+          "spf_eer": 33.35,
+          "sasv_eer": 33.89,
+          "target_accepted": 64.47,
+          "nontarget_accepted": 3.35,
+          "spoof_accepted": 28.02
+        },
+        "dev EER": {
+          "sv_eer": 49.85,
+          "spf_eer": 33.93,
+          "sasv_eer": 46.39,
+          "target_accepted": 45.29,
+          "nontarget_accepted": 0.13,
+          "spoof_accepted": 11.61,
+          "cm_threshold": 0.048557
+        },
+        "dev 5% FRR": {
+          "sv_eer": 31.92,
+          "spf_eer": 32.89,
+          "sasv_eer": 32.18,
+          "target_accepted": 62.14,
+          "nontarget_accepted": 0.17,
+          "spoof_accepted": 24.97,
+          "cm_threshold": 0.00739
+        }
+      },
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 31.83,
+        "thr0.5": {
+          "sv_eer": 37.9,
+          "spf_eer": 30.77,
+          "sasv_eer": 38.75,
+          "target_accepted": 60.01,
+          "nontarget_accepted": 3.17,
+          "spoof_accepted": 20.11
+        },
+        "oracle": {
+          "sv_eer": 31.61,
+          "spf_eer": 31.83,
+          "sasv_eer": 33.14,
+          "target_accepted": 65.16,
+          "nontarget_accepted": 3.39,
+          "spoof_accepted": 26.93
+        },
+        "dev EER": {
+          "sv_eer": 49.89,
+          "spf_eer": 39.33,
+          "sasv_eer": 47.59,
+          "target_accepted": 20.37,
+          "nontarget_accepted": 0.05,
+          "spoof_accepted": 0.13,
+          "cm_threshold": 1.0
+        },
+        "dev 5% FRR": {
+          "sv_eer": 49.87,
+          "spf_eer": 32.3,
+          "sasv_eer": 46.05,
+          "target_accepted": 35.48,
+          "nontarget_accepted": 0.08,
+          "spoof_accepted": 1.88,
+          "cm_threshold": 0.999851
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 10.75,
+        "thr0.5": {
+          "sv_eer": 20.95,
+          "spf_eer": 11.7,
+          "sasv_eer": 19.7,
+          "target_accepted": 77.4,
+          "nontarget_accepted": 4.29,
+          "spoof_accepted": 2.24
+        },
+        "oracle": {
+          "sv_eer": 12.69,
+          "spf_eer": 10.75,
+          "sasv_eer": 12.58,
+          "target_accepted": 85.98,
+          "nontarget_accepted": 4.64,
+          "spoof_accepted": 8.33
+        },
+        "dev EER": {
+          "sv_eer": 17.59,
+          "spf_eer": 10.88,
+          "sasv_eer": 17.53,
+          "target_accepted": 77.9,
+          "nontarget_accepted": 0.25,
+          "spoof_accepted": 3.54,
+          "cm_threshold": 0.128631
+        },
+        "dev 5% FRR": {
+          "sv_eer": 16.55,
+          "spf_eer": 10.51,
+          "sasv_eer": 15.98,
+          "target_accepted": 78.89,
+          "nontarget_accepted": 0.26,
+          "spoof_accepted": 4.0,
+          "cm_threshold": 0.072795
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+        "cm_spf_eer": 8.18,
+        "thr0.5": {
+          "sv_eer": 20.61,
+          "spf_eer": 10.94,
+          "sasv_eer": 20.1,
+          "target_accepted": 77.9,
+          "nontarget_accepted": 4.24,
+          "spoof_accepted": 1.32
+        },
+        "oracle": {
+          "sv_eer": 10.51,
+          "spf_eer": 8.18,
+          "sasv_eer": 10.53,
+          "target_accepted": 88.01,
+          "nontarget_accepted": 4.79,
+          "spoof_accepted": 6.09
+        },
+        "dev EER": {
+          "sv_eer": 17.47,
+          "spf_eer": 9.52,
+          "sasv_eer": 17.0,
+          "target_accepted": 77.6,
+          "nontarget_accepted": 0.25,
+          "spoof_accepted": 1.72,
+          "cm_threshold": 0.107831
+        },
+        "dev 5% FRR": {
+          "sv_eer": 17.54,
+          "spf_eer": 9.58,
+          "sasv_eer": 17.25,
+          "target_accepted": 77.4,
+          "nontarget_accepted": 0.25,
+          "spoof_accepted": 1.6,
+          "cm_threshold": 0.139856
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+        "cm_spf_eer": 7.69,
+        "thr0.5": {
+          "sv_eer": 19.31,
+          "spf_eer": 10.47,
+          "sasv_eer": 18.98,
+          "target_accepted": 79.29,
+          "nontarget_accepted": 4.45,
+          "spoof_accepted": 1.64
+        },
+        "oracle": {
+          "sv_eer": 9.84,
+          "spf_eer": 7.69,
+          "sasv_eer": 9.88,
+          "target_accepted": 88.7,
+          "nontarget_accepted": 4.87,
+          "spoof_accepted": 5.5
+        },
+        "dev EER": {
+          "sv_eer": 17.7,
+          "spf_eer": 9.7,
+          "sasv_eer": 17.39,
+          "target_accepted": 77.9,
+          "nontarget_accepted": 0.26,
+          "spoof_accepted": 1.6,
+          "cm_threshold": 0.257527
+        },
+        "dev 5% FRR": {
+          "sv_eer": 17.84,
+          "spf_eer": 9.83,
+          "sasv_eer": 17.51,
+          "target_accepted": 77.5,
+          "nontarget_accepted": 0.26,
+          "spoof_accepted": 1.47,
+          "cm_threshold": 0.298423
+        }
+      }
+    },
+    "asv_only_calibrated": {
+      "sv_eer": 5.14,
+      "spf_eer": 39.79,
+      "sasv_eer": 15.16,
+      "target_accepted": 88.16,
+      "nontarget_accepted": 0.31,
+      "spoof_accepted": 73.56
+    }
+  },
+  "2017_eval": {
+    "models": 17,
+    "trials": {
+      "target": 1058,
+      "spoof": 12008,
+      "nontarget": 20838
+    },
+    "asv_only": {
+      "sv_eer": 0.77,
+      "spf_eer": 35.77,
+      "sasv_eer": 19.2,
+      "target_accepted": 99.24,
+      "nontarget_accepted": 0.78,
+      "spoof_accepted": 89.03
+    },
+    "cascade": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 36.29,
+        "thr0.5": {
+          "sv_eer": 49.59,
+          "spf_eer": 44.35,
+          "sasv_eer": 47.67,
+          "target_accepted": 12.67,
+          "nontarget_accepted": 0.07,
+          "spoof_accepted": 1.29
+        },
+        "oracle": {
+          "sv_eer": 32.41,
+          "spf_eer": 36.29,
+          "sasv_eer": 33.62,
+          "target_accepted": 63.14,
+          "nontarget_accepted": 0.54,
+          "spoof_accepted": 32.1
+        },
+        "dev EER": {
+          "sv_eer": 50.16,
+          "spf_eer": 36.88,
+          "sasv_eer": 45.31,
+          "target_accepted": 37.81,
+          "nontarget_accepted": 0.59,
+          "spoof_accepted": 10.48,
+          "cm_threshold": 0.048557
+        },
+        "dev 5% FRR": {
+          "sv_eer": 34.01,
+          "spf_eer": 35.16,
+          "sasv_eer": 44.97,
+          "target_accepted": 57.84,
+          "nontarget_accepted": 1.02,
+          "spoof_accepted": 25.46,
+          "cm_threshold": 0.00739
+        }
+      },
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 22.46,
+        "thr0.5": {
+          "sv_eer": 1.05,
+          "spf_eer": 30.91,
+          "sasv_eer": 15.49,
+          "target_accepted": 98.87,
+          "nontarget_accepted": 0.78,
+          "spoof_accepted": 56.37
+        },
+        "oracle": {
+          "sv_eer": 19.84,
+          "spf_eer": 24.09,
+          "sasv_eer": 18.15,
+          "target_accepted": 80.62,
+          "nontarget_accepted": 0.66,
+          "spoof_accepted": 25.82
+        },
+        "dev EER": {
+          "sv_eer": 19.84,
+          "spf_eer": 24.09,
+          "sasv_eer": 18.15,
+          "target_accepted": 80.62,
+          "nontarget_accepted": 1.45,
+          "spoof_accepted": 25.89,
+          "cm_threshold": 1.0
+        },
+        "dev 5% FRR": {
+          "sv_eer": 6.65,
+          "spf_eer": 28.07,
+          "sasv_eer": 13.15,
+          "target_accepted": 92.63,
+          "nontarget_accepted": 1.65,
+          "spoof_accepted": 39.01,
+          "cm_threshold": 0.999851
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 15.5,
+        "thr0.5": {
+          "sv_eer": 21.4,
+          "spf_eer": 16.91,
+          "sasv_eer": 22.75,
+          "target_accepted": 77.13,
+          "nontarget_accepted": 0.61,
+          "spoof_accepted": 11.04
+        },
+        "oracle": {
+          "sv_eer": 14.18,
+          "spf_eer": 15.5,
+          "sasv_eer": 14.62,
+          "target_accepted": 84.03,
+          "nontarget_accepted": 0.67,
+          "spoof_accepted": 14.93
+        },
+        "dev EER": {
+          "sv_eer": 14.43,
+          "spf_eer": 15.38,
+          "sasv_eer": 14.73,
+          "target_accepted": 83.55,
+          "nontarget_accepted": 1.44,
+          "spoof_accepted": 14.24,
+          "cm_threshold": 0.128631
+        },
+        "dev 5% FRR": {
+          "sv_eer": 13.82,
+          "spf_eer": 15.78,
+          "sasv_eer": 14.4,
+          "target_accepted": 84.97,
+          "nontarget_accepted": 1.47,
+          "spoof_accepted": 15.92,
+          "cm_threshold": 0.072795
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+        "cm_spf_eer": 14.84,
+        "thr0.5": {
+          "sv_eer": 20.72,
+          "spf_eer": 15.66,
+          "sasv_eer": 20.78,
+          "target_accepted": 78.73,
+          "nontarget_accepted": 0.59,
+          "spoof_accepted": 10.23
+        },
+        "oracle": {
+          "sv_eer": 13.87,
+          "spf_eer": 14.84,
+          "sasv_eer": 14.19,
+          "target_accepted": 84.69,
+          "nontarget_accepted": 0.63,
+          "spoof_accepted": 14.34
+        },
+        "dev EER": {
+          "sv_eer": 13.87,
+          "spf_eer": 14.85,
+          "sasv_eer": 14.2,
+          "target_accepted": 84.78,
+          "nontarget_accepted": 1.4,
+          "spoof_accepted": 14.42,
+          "cm_threshold": 0.107831
+        },
+        "dev 5% FRR": {
+          "sv_eer": 14.38,
+          "spf_eer": 15.11,
+          "sasv_eer": 14.61,
+          "target_accepted": 83.65,
+          "nontarget_accepted": 1.4,
+          "spoof_accepted": 13.83,
+          "cm_threshold": 0.139856
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+        "cm_spf_eer": 15.67,
+        "thr0.5": {
+          "sv_eer": 14.98,
+          "spf_eer": 15.8,
+          "sasv_eer": 18.03,
+          "target_accepted": 82.42,
+          "nontarget_accepted": 0.65,
+          "spoof_accepted": 14.2
+        },
+        "oracle": {
+          "sv_eer": 14.36,
+          "spf_eer": 15.67,
+          "sasv_eer": 14.82,
+          "target_accepted": 83.84,
+          "nontarget_accepted": 0.67,
+          "spoof_accepted": 15.3
+        },
+        "dev EER": {
+          "sv_eer": 13.9,
+          "spf_eer": 15.71,
+          "sasv_eer": 14.45,
+          "target_accepted": 84.97,
+          "nontarget_accepted": 1.52,
+          "spoof_accepted": 15.94,
+          "cm_threshold": 0.257527
+        },
+        "dev 5% FRR": {
+          "sv_eer": 14.15,
+          "spf_eer": 15.59,
+          "sasv_eer": 14.66,
+          "target_accepted": 84.4,
+          "nontarget_accepted": 1.52,
+          "spoof_accepted": 15.63,
+          "cm_threshold": 0.298423
+        }
+      }
+    },
+    "asv_only_calibrated": {
+      "sv_eer": 0.77,
+      "spf_eer": 35.77,
+      "sasv_eer": 19.2,
+      "target_accepted": 99.43,
+      "nontarget_accepted": 1.7,
+      "spoof_accepted": 90.52
+    }
+  },
+  "2019_dev": {
+    "models": 270,
+    "trials": {
+      "target": 2700,
+      "nontarget": 14040,
+      "spoof": 24300
+    },
+    "asv_only": {
+      "sv_eer": 3.66,
+      "spf_eer": 35.55,
+      "sasv_eer": 27.15,
+      "target_accepted": 96.33,
+      "nontarget_accepted": 3.65,
+      "spoof_accepted": 74.27
+    },
+    "cascade": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 11.53,
+        "thr0.5": {
+          "sv_eer": 44.84,
+          "spf_eer": 25.01,
+          "sasv_eer": 32.27,
+          "target_accepted": 51.41,
+          "nontarget_accepted": 1.84,
+          "spoof_accepted": 3.47
+        },
+        "oracle": {
+          "sv_eer": 12.75,
+          "spf_eer": 11.51,
+          "sasv_eer": 12.16,
+          "target_accepted": 85.22,
+          "nontarget_accepted": 3.3,
+          "spoof_accepted": 10.64
+        },
+        "dev EER": {
+          "sv_eer": 10.54,
+          "spf_eer": 11.74,
+          "sasv_eer": 10.77,
+          "target_accepted": 86.81,
+          "nontarget_accepted": 2.91,
+          "spoof_accepted": 11.43,
+          "cm_threshold": 0.048557
+        },
+        "dev 5% FRR": {
+          "sv_eer": 5.67,
+          "spf_eer": 15.45,
+          "sasv_eer": 11.0,
+          "target_accepted": 92.74,
+          "nontarget_accepted": 3.08,
+          "spoof_accepted": 18.05,
+          "cm_threshold": 0.00739
+        }
+      },
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 31.75,
+        "thr0.5": {
+          "sv_eer": 11.87,
+          "spf_eer": 30.0,
+          "sasv_eer": 22.16,
+          "target_accepted": 86.37,
+          "nontarget_accepted": 3.28,
+          "spoof_accepted": 44.46
+        },
+        "oracle": {
+          "sv_eer": 31.5,
+          "spf_eer": 31.75,
+          "sasv_eer": 32.32,
+          "target_accepted": 67.41,
+          "nontarget_accepted": 2.67,
+          "spoof_accepted": 27.4
+        },
+        "dev EER": {
+          "sv_eer": 54.48,
+          "spf_eer": 37.86,
+          "sasv_eer": 43.94,
+          "target_accepted": 34.7,
+          "nontarget_accepted": 1.13,
+          "spoof_accepted": 10.24,
+          "cm_threshold": 1.0
+        },
+        "dev 5% FRR": {
+          "sv_eer": 36.92,
+          "spf_eer": 32.93,
+          "sasv_eer": 40.88,
+          "target_accepted": 56.85,
+          "nontarget_accepted": 1.91,
+          "spoof_accepted": 20.52,
+          "cm_threshold": 0.999851
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+        "cm_spf_eer": 33.41,
+        "thr0.5": {
+          "sv_eer": 45.86,
+          "spf_eer": 35.76,
+          "sasv_eer": 39.46,
+          "target_accepted": 39.11,
+          "nontarget_accepted": 0.79,
+          "spoof_accepted": 10.52
+        },
+        "oracle": {
+          "sv_eer": 32.02,
+          "spf_eer": 33.41,
+          "sasv_eer": 32.94,
+          "target_accepted": 65.19,
+          "nontarget_accepted": 1.76,
+          "spoof_accepted": 29.1
+        },
+        "dev EER": {
+          "sv_eer": 45.52,
+          "spf_eer": 34.7,
+          "sasv_eer": 38.66,
+          "target_accepted": 44.07,
+          "nontarget_accepted": 0.76,
+          "spoof_accepted": 13.09,
+          "cm_threshold": 0.128631
+        },
+        "dev 5% FRR": {
+          "sv_eer": 45.75,
+          "spf_eer": 34.54,
+          "sasv_eer": 38.64,
+          "target_accepted": 45.48,
+          "nontarget_accepted": 0.81,
+          "spoof_accepted": 14.11,
+          "cm_threshold": 0.072795
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+        "cm_spf_eer": 34.19,
+        "thr0.5": {
+          "sv_eer": 45.22,
+          "spf_eer": 34.82,
+          "sasv_eer": 38.63,
+          "target_accepted": 44.11,
+          "nontarget_accepted": 0.88,
+          "spoof_accepted": 13.19
+        },
+        "oracle": {
+          "sv_eer": 36.22,
+          "spf_eer": 34.19,
+          "sasv_eer": 34.71,
+          "target_accepted": 63.96,
+          "nontarget_accepted": 1.76,
+          "spoof_accepted": 28.2
+        },
+        "dev EER": {
+          "sv_eer": 45.25,
+          "spf_eer": 34.21,
+          "sasv_eer": 38.25,
+          "target_accepted": 48.78,
+          "nontarget_accepted": 0.88,
+          "spoof_accepted": 16.04,
+          "cm_threshold": 0.107831
+        },
+        "dev 5% FRR": {
+          "sv_eer": 45.17,
+          "spf_eer": 34.34,
+          "sasv_eer": 38.3,
+          "target_accepted": 47.96,
+          "nontarget_accepted": 0.85,
+          "spoof_accepted": 15.53,
+          "cm_threshold": 0.139856
+        }
+      },
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+        "cm_spf_eer": 32.48,
+        "thr0.5": {
+          "sv_eer": 45.62,
+          "spf_eer": 32.89,
+          "sasv_eer": 37.55,
+          "target_accepted": 50.26,
+          "nontarget_accepted": 1.24,
+          "spoof_accepted": 15.6
+        },
+        "oracle": {
+          "sv_eer": 33.14,
+          "spf_eer": 32.48,
+          "sasv_eer": 32.41,
+          "target_accepted": 65.85,
+          "nontarget_accepted": 1.85,
+          "spoof_accepted": 27.39
+        },
+        "dev EER": {
+          "sv_eer": 45.75,
+          "spf_eer": 32.65,
+          "sasv_eer": 37.45,
+          "target_accepted": 52.52,
+          "nontarget_accepted": 1.1,
+          "spoof_accepted": 17.15,
+          "cm_threshold": 0.257527
+        },
+        "dev 5% FRR": {
+          "sv_eer": 45.75,
+          "spf_eer": 32.71,
+          "sasv_eer": 37.49,
+          "target_accepted": 52.0,
+          "nontarget_accepted": 1.09,
+          "spoof_accepted": 16.78,
+          "cm_threshold": 0.298423
+        }
+      }
+    },
+    "asv_only_calibrated": {
+      "sv_eer": 3.66,
+      "spf_eer": 35.55,
+      "sasv_eer": 27.15,
+      "target_accepted": 95.7,
+      "nontarget_accepted": 3.12,
+      "spoof_accepted": 73.14
+    }
+  }
+}

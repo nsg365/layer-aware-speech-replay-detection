@@ -1,0 +1,62 @@
+{
+  "ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_core_dev": 34.43,
+    "eer_2017_dev": 27.78
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_core_dev": 38.37,
+    "eer_2017_dev": 21.17
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_core_dev": 6.02,
+    "eer_2017_dev": 21.7
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_core_dev": 4.71,
+    "eer_2017_dev": 17.89
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_remasc_core_dev": 4.54,
+    "eer_2017_dev": 18.95
+  }
+}
