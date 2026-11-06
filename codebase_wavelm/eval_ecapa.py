@@ -1,7 +1,10 @@
 """
 Evaluate trained ECAPA checkpoints (train_ecapa.py / train_mean_teacher.py) on extra test sets
-without retraining: ReMASC eval (genuine vs replayed, 11 unseen speakers) and/or 2017 V2 eval.
-Each model is rebuilt from the arguments stored in its checkpoint (layers, backend, arch, trimming).
+without retraining: ReMASC eval (genuine vs replayed, 11 unseen speakers), 2017 V2 eval and/or
+2019 PA dev. Each model is rebuilt from the arguments stored in its checkpoint (layers, backend,
+arch, trimming). --scores_dir also writes every clip's score (<file id> <label> <score>, label 1 =
+genuine) to <scores_dir>/<checkpoint name>__<test>.txt, for score-distribution plots and for
+sasv_eval.py.
 """
 import os
 import json
@@ -10,6 +13,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from eval_cross_dataset import parse_2017_protocol
+from data.dataset import parse_protocol
 from models.ecapa import WavLMEarlyLayers, WavLMECAPA, WavLMBiResECAPA
 from train_ecapa import get_device, parse_layers, WaveformDataset, score, remasc_items
 from eval import evaluate_eer
@@ -21,6 +25,8 @@ def main():
     parser.add_argument("--remasc_dir", default=None, help="Converted ReMASC root (core/, eval/)")
     parser.add_argument("--audio_2017", default=None, help="2017 V2 eval wav directory (optional)")
     parser.add_argument("--protocol_2017", default=None)
+    parser.add_argument("--pa2019_dir", default=None, help="ASVspoof2019_PA/PA directory (tests 2019 PA dev)")
+    parser.add_argument("--scores_dir", default=None, help="Also save per-clip scores here")
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--num_workers", type=int, default=8)
     parser.add_argument("--out_json", default="outputs/ecapa_crosseval.json")
@@ -32,8 +38,12 @@ def main():
                       remasc_items(args.remasc_dir, "eval"), "wav"))
     if args.audio_2017 and args.protocol_2017:
         tests.append(("2017_eval", "2017 eval", args.audio_2017, parse_2017_protocol(args.protocol_2017), "wav"))
+    if args.pa2019_dir:
+        proto = os.path.join(args.pa2019_dir, "ASVspoof2019_PA_cm_protocols", "ASVspoof2019.PA.cm.dev.trl.txt")
+        tests.append(("2019_dev", "2019 dev", os.path.join(args.pa2019_dir, "ASVspoof2019_PA_dev", "flac"),
+                      [(e.file_id, e.label) for e in parse_protocol(proto)], "flac"))
     if not tests:
-        parser.error("Give --remasc_dir and/or --audio_2017 with --protocol_2017")
+        parser.error("Give --remasc_dir, --audio_2017 with --protocol_2017, and/or --pa2019_dir")
 
     device = get_device()
     nw = 0 if device.type == "mps" else args.num_workers
@@ -62,6 +72,11 @@ def main():
             loader = DataLoader(ds, batch_size=args.batch_size, shuffle=False, num_workers=nw)
             scores, labels, _ = score(extractor, model, loader, device, f"{name} | {label}")
             entry[f"eer_{key}"] = round(evaluate_eer(scores, labels)[0] * 100.0, 2)
+            if args.scores_dir:
+                os.makedirs(args.scores_dir, exist_ok=True)
+                with open(os.path.join(args.scores_dir, f"{name}__{key}.txt"), "w") as f:
+                    for (file_id, *_), lab, sc in zip(items, labels, scores):
+                        f.write(f"{file_id} {int(lab)} {sc:.6f}\n")
         results[name] = entry
         print(f"{name:<56} " + " | ".join(f"{label} EER {entry[f'eer_{key}']:.2f}%" for key, label, *_ in tests),
               flush=True)
