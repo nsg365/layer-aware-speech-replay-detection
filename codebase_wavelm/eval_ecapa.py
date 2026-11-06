@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader
 from eval_cross_dataset import parse_2017_protocol
 from data.dataset import parse_protocol
 from models.ecapa import WavLMEarlyLayers, WavLMECAPA, WavLMBiResECAPA
-from train_ecapa import get_device, parse_layers, WaveformDataset, score, remasc_items
+from train_ecapa import get_device, parse_layers, WaveformDataset, score, remasc_items, remasc_core_speakers
 from eval import evaluate_eer
 
 
@@ -25,6 +25,11 @@ def main():
     parser.add_argument("--remasc_dir", default=None, help="Converted ReMASC root (core/, eval/)")
     parser.add_argument("--audio_2017", default=None, help="2017 V2 eval wav directory (optional)")
     parser.add_argument("--protocol_2017", default=None)
+    parser.add_argument("--no_remasc_eval", action="store_true", help="Skip ReMASC eval (e.g. with --remasc_core_dev)")
+    parser.add_argument("--remasc_core_dev", action="store_true",
+                        help="Also test the 8 held-out ReMASC Core speakers (threshold calibration)")
+    parser.add_argument("--audio_2017_dev", default=None, help="2017 V2 dev wav directory (optional)")
+    parser.add_argument("--protocol_2017_dev", default=None)
     parser.add_argument("--pa2019_dir", default=None, help="ASVspoof2019_PA/PA directory (tests 2019 PA dev)")
     parser.add_argument("--scores_dir", default=None, help="Also save per-clip scores here")
     parser.add_argument("--batch_size", type=int, default=64)
@@ -33,9 +38,14 @@ def main():
     args = parser.parse_args()
 
     tests = []
-    if args.remasc_dir:
+    if args.remasc_dir and not args.no_remasc_eval:
         tests.append(("remasc_eval", "ReMASC eval", os.path.join(args.remasc_dir, "eval", "wav"),
                       remasc_items(args.remasc_dir, "eval"), "wav"))
+    if args.remasc_dir and args.remasc_core_dev:
+        tests.append(("remasc_core_dev", "ReMASC core held-out", os.path.join(args.remasc_dir, "core", "wav"),
+                      remasc_items(args.remasc_dir, "core", remasc_core_speakers(args.remasc_dir)[1]), "wav"))
+    if args.audio_2017_dev and args.protocol_2017_dev:
+        tests.append(("2017_dev", "2017 dev", args.audio_2017_dev, parse_2017_protocol(args.protocol_2017_dev), "wav"))
     if args.audio_2017 and args.protocol_2017:
         tests.append(("2017_eval", "2017 eval", args.audio_2017, parse_2017_protocol(args.protocol_2017), "wav"))
     if args.pa2019_dir:

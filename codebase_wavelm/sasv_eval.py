@@ -20,8 +20,15 @@ Datasets (each optional):
 
 Cascade: with --cm_scores_dir (per-clip scores from eval_ecapa.py --scores_dir) and --cm_models,
 a trial is accepted only if the CM also calls it genuine. Two CM thresholds: 0.5 on the CM's
-genuine probability (fixed in advance, as in deployment) and the CM's EER threshold on this test
-set (oracle; an upper bound, since it uses the test labels).
+genuine probability (fixed in advance) and the CM's EER threshold on this test set (oracle; an upper
+bound, since it uses the test labels).
+
+--calibrate chooses the thresholds on held-out data instead of the test set:
+  ASV  the SV-EER threshold on the 8 held-out ReMASC Core speakers (never used to train any CM),
+       used for every test set;
+  CM   on the held-out data of the CM's own training corpus, given as --cm_models name:devkey
+       (scores <name>__<devkey>.txt, e.g. remasc_core_dev, 2017_dev, 2019_dev): its EER threshold
+       there ("dev EER") and the threshold that rejects 5% of its genuine clips there ("dev 5% FRR").
 
 Speaker embeddings are cached in outputs/spk_emb/, so reruns with other CMs take seconds.
 """
@@ -69,15 +76,17 @@ def per_speaker_trials(speakers, enrol, seed):
     return {fid: p for fid, p in clips.items() if fid in used}, enrolment, trials
 
 
-def remasc_trials(remasc_dir, enrol, seed):
+def remasc_trials(remasc_dir, enrol, seed, subset="eval", keep=None):
     speakers = collections.defaultdict(lambda: {"genuine": [], "replayed": []})
-    with open(os.path.join(remasc_dir, "eval", "meta.csv")) as f:
+    with open(os.path.join(remasc_dir, subset, "meta.csv")) as f:
         for line in f:
             r = [x.strip() for x in line.split(",")]
             if len(r) < 9 or not r[0] or not r[1].isdigit() or int(r[1]) not in (REMASC_GENUINE, REMASC_REPLAYED):
                 continue
+            if keep is not None and int(r[2]) not in keep:
+                continue
             kind = "genuine" if int(r[1]) == REMASC_GENUINE else "replayed"
-            speakers[r[2]][kind].append((r[0], os.path.join(remasc_dir, "eval", "wav", f"{r[0]}.wav")))
+            speakers[r[2]][kind].append((r[0], os.path.join(remasc_dir, subset, "wav", f"{r[0]}.wav")))
     return per_speaker_trials(speakers, enrol, seed)
 
 
@@ -206,7 +215,15 @@ def read_cm_scores(path):
     return out
 
 
-def run(name, key, clips, enrolment, trials, args, device, results):
+def cm_dev_thresholds(path):
+    """CM thresholds from its held-out data (clip scores with labels): EER and 5% genuine rejection."""
+    data = np.loadtxt(path, usecols=(1, 2))
+    gen, rep = data[data[:, 0] == 1, 1], data[data[:, 0] == 0, 1]
+    return {"dev EER": float(eer_threshold(gen, rep)[1]), "dev 5% FRR": float(np.percentile(gen, 5))}
+
+
+def run(name, key, clips, enrolment, trials, args, device, results, calib=None):
+    """Scores one dataset; calib = (ASV threshold, {cm: {label: CM threshold}}) from held-out data."""
     absent = {fid for fid, path in clips.items() if not os.path.exists(path)}
     if absent:
         print(f"WARNING ({name}): {len(absent)} audio files not found (e.g. {clips[next(iter(absent))]}); "
@@ -230,8 +247,11 @@ def run(name, key, clips, enrolment, trials, args, device, results):
     show = lambda label, m: print(f"{label:<64}{m['sv_eer']:>8.2f}{m['spf_eer']:>9.2f}{m['sasv_eer']:>10.2f}"
                                   f"{m['target_accepted']:>9.2f}{m['spoof_accepted']:>11.2f}")
     show("ASV alone", asv_metrics)
+    if calib:
+        entry["asv_only_calibrated"], _ = sasv_metrics(asv, kinds, asv_threshold=calib[0])
+        show("ASV alone (ASV threshold from held-out ReMASC speakers)", entry["asv_only_calibrated"])
 
-    for cm in args.cm_models or []:
+    for cm in [c.split(":")[0] for c in args.cm_models or []]:
         path = os.path.join(args.cm_scores_dir, f"{cm}__{key}.txt")
         if not os.path.exists(path):
             print(f"  (no CM scores for {cm} on {key}: {path})")
@@ -248,9 +268,15 @@ def run(name, key, clips, enrolment, trials, args, device, results):
             fused = np.where(cm_trial >= thr, asv, BLOCKED)
             e[label], _ = sasv_metrics(fused, kinds, asv_threshold=asv_thr)
             show(f"ASV + {cm} (CM {label})"[:63], e[label])
+        for label, thr in (calib[1].get(cm, {}).items() if calib else ()):
+            fused = np.where(cm_trial >= thr, asv, BLOCKED)
+            e[label], _ = sasv_metrics(fused, kinds, asv_threshold=calib[0])
+            e[label]["cm_threshold"] = round(thr, 6)
+            show(f"ASV + {cm} (calibrated, CM {label})"[:63], e[label])
         print(f"{'':<4}CM alone, target vs spoof EER: {cm_eer:.2f}%")
         entry["cascade"][cm] = e
     results[key] = entry
+    return asv_thr
 
 
 def main():
@@ -263,7 +289,10 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--cm_scores_dir", default="outputs/cm_scores")
     parser.add_argument("--cm_models", nargs="*", default=None,
-                        help="Checkpoint names whose scores (<name>__<test>.txt) are in --cm_scores_dir")
+                        help="Checkpoint names whose scores (<name>__<test>.txt) are in --cm_scores_dir; "
+                             "name:devkey also names the CM's held-out scores for --calibrate")
+    parser.add_argument("--calibrate", action="store_true",
+                        help="Also choose thresholds on held-out data (needs --remasc_dir and name:devkey CMs)")
     parser.add_argument("--batch_size", type=int, default=32)
     parser.add_argument("--num_workers", type=int, default=8)
     parser.add_argument("--out_json", default="outputs/sasv_results.json")
@@ -271,14 +300,34 @@ def main():
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     results = {"enrol": args.enrol, "seed": args.seed}
+    calib = None
+    if args.calibrate:
+        if not args.remasc_dir:
+            parser.error("--calibrate needs --remasc_dir (the ASV threshold comes from held-out ReMASC Core speakers)")
+        from train_ecapa import remasc_core_speakers
+        held_out = remasc_core_speakers(args.remasc_dir)[1]
+        asv_thr = run("ReMASC Core, held-out speakers (calibration)", "remasc_core_dev",
+                      *remasc_trials(args.remasc_dir, args.enrol, args.seed, "core", held_out), args, device, results)
+        cm_thr = {}
+        for spec in args.cm_models or []:
+            if ":" in spec:
+                cm, devkey = spec.split(":")
+                cm_thr[cm] = cm_dev_thresholds(os.path.join(args.cm_scores_dir, f"{cm}__{devkey}.txt"))
+                print(f"  {cm}: CM thresholds from {devkey}: " +
+                      ", ".join(f"{k} {v:.4f}" for k, v in cm_thr[cm].items()))
+        calib = (asv_thr, cm_thr)
+        results["calibration"] = {"asv_threshold": round(float(asv_thr), 6),
+                                  "cm_thresholds": {k: {l: round(t, 6) for l, t in v.items()} for k, v in cm_thr.items()}}
+        print(f"  ASV threshold (SV-EER on held-out ReMASC speakers): {asv_thr:.4f}")
     if args.remasc_dir:
-        run("ReMASC eval", "remasc_eval", *remasc_trials(args.remasc_dir, args.enrol, args.seed), args, device, results)
+        run("ReMASC eval", "remasc_eval", *remasc_trials(args.remasc_dir, args.enrol, args.seed), args, device,
+            results, calib)
     if args.audio_2017 and args.protocol_2017:
         run("ASVspoof 2017 V2 eval", "2017_eval", *trials_2017(args.audio_2017, args.protocol_2017, args.enrol,
-                                                               args.seed), args, device, results)
+                                                               args.seed), args, device, results, calib)
     if args.pa2019_dir:
         run("ASVspoof 2019 PA dev (official ASV protocol)", "2019_dev", *trials_2019_dev(args.pa2019_dir),
-            args, device, results)
+            args, device, results, calib)
     os.makedirs(os.path.dirname(args.out_json) or ".", exist_ok=True)
     with open(args.out_json, "w") as f:
         json.dump(results, f, indent=2)
