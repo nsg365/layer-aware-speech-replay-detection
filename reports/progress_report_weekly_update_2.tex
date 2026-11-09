@@ -1,0 +1,351 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+% Two-line table header cell
+\newcommand{\hd}[1]{\begin{tabular}[c]{@{}c@{}}#1\end{tabular}}
+\setlength{\emergencystretch}{2em}
+
+\title{\textbf{BTP Progress Report: Weekly Update}\\[0.3em]
+\large Layer-Aware Fusion of Self-Supervised and Spectral Features for Generalizable Speech Replay Attack Detection}
+\author{\textbf{Nihar Sagar} \\}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This update covers the directions discussed in our last meeting: an utterance-level ECAPA-TDNN back-end on frame-level WavLM features, multi-resolution processing and the within-sample similarity loss (WSSL) from Muralikrishna's thesis, and domain adaptation (gradient reversal and teacher--student). An ECAPA-TDNN on WavLM Layers 0--4 halves the in-domain EER of pooled WavLM (4.85\% vs.\ 9.33\%) and a layer study shows the model relies mainly on the early layers. Multi-resolution processing does not help the WavLM branch, and WSSL as published is unsuitable for replay detection (it pushes 2017 EER to 56.40\%). I found a second dataset shortcut: 2019 PA spoofs have longer trailing silence, and removing silence raises the in-domain EER from 4.85\% to 12.42\% while leaving cross-dataset EER unchanged. Neither gradient reversal nor the mean-teacher method gives a reliable cross-dataset gain over five seeds. Experiments with real training data then located the cause: models learn the replay devices they are trained on. I streamed and converted the ReMASC corpus (39,786 real recordings, 4 environments, 5 playback and 4 recording devices) and trained the same ECAPA model on it. Without any 2017 data, it reaches \textbf{15.20\% $\pm$ 0.30 EER on ASVspoof 2017 V2 Eval}, against 34.32\% when trained on 2019 PA and 23.18\% when trained on 2017's own training set. Device diversity in the training data, rather than model or adaptation method, is the main driver of cross-dataset performance.
+\end{abstract}
+
+\section{Key Results at a Glance}
+\begin{table}[ht]
+\centering
+\small
+\caption{Main results (ECAPA-TDNN on WavLM Layers 0--4, silence-trimmed unless noted; EER \%, mean $\pm$ std over seeds)}
+\label{tab:glance}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Training data / method} & \textbf{Seeds} & \textbf{\hd{2017 V2 Eval\\(real)}} & \textbf{\hd{ReMASC Eval\\(real)}} \\
+\midrule
+2019 PA (simulated), baseline & 5 & 34.32 $\pm$ 1.99 & 37.39 $\pm$ 1.98 \\
+2019 PA + gradient reversal (environments) & 3 & 33.86 $\pm$ 3.27 & 35.81 $\pm$ 5.23 \\
+2019 PA + mean teacher (unlabelled 2017 audio) & 5 & 30.23 $\pm$ 7.07 & 31.36 $\pm$ 6.15 \\
+2017 V2 train (real, same corpus as test) & 3 & 23.18 $\pm$ 1.46 & 37.64 $\pm$ 1.76 \\
+\textbf{ReMASC core (real, different corpus)} & \textbf{3} & \textbf{15.20 $\pm$ 0.30} & \textbf{14.47 $\pm$ 0.49} \\
+\midrule
+\multicolumn{4}{l}{\emph{Reference:} CQCC-GMM trained on 2017 V2 train (Milestone 1): 11.77\% on 2017 V2 Eval} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Summary of Work Since the Last Report}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{ECAPA-TDNN on frame-level WavLM features} (SpeechBrain implementation; frozen WavLM run on the fly, truncated after Layer 4), with attentive statistics pooling.
+    \item \textbf{Layer study} with ECAPA-TDNN: single layers, early, deep and all layers.
+    \item \textbf{Analysis of Muralikrishna's thesis} and implementation of bi-resolution processing and WSSL on both the CQT and the WavLM branch, with capacity-matched controls.
+    \item \textbf{Silence-shortcut diagnosis}; leading/trailing silence trimming adopted for all further experiments.
+    \item \textbf{Domain adaptation:} gradient reversal against the 27 simulated 2019 PA environments (with a post-hoc embedding probe) and a mean-teacher (teacher--student) method using unlabelled 2017 V2 audio.
+    \item \textbf{Real-data experiments:} training on 2017 V2, fine-tuning the 2019 model on 2017 V2, and real $\rightarrow$ simulated transfer.
+    \item \textbf{ReMASC:} streamed the required recordings out of the 92~GB archive, converted them to 16~kHz mono, evaluated all models on ReMASC Eval and trained on ReMASC Core.
+\end{enumerate}
+
+\section{Status of the Agreed Plan}
+\begin{table}[ht]
+\centering
+\small
+\caption{Suggestions from the last meeting and last report's next steps}
+\label{tab:status}
+\begin{tabular}{lp{5.4cm}p{6.2cm}}
+\toprule
+\textbf{Source} & \textbf{Item} & \textbf{Status} \\
+\midrule
+Meeting & ECAPA-TDNN / utterance-level pooling & Done (Section~\ref{sec:ecapa}); SpeechBrain used instead of ESPnet \\
+Meeting & Multi-resolution, WSSL & Done on CQT and WavLM (Section~\ref{sec:multires}) \\
+Meeting & Early layers and why they work & Done (Section~\ref{sec:layers}) \\
+Meeting & Teacher--student adaptation & Done: mean teacher (Section~\ref{sec:mt}) \\
+Meeting & Gradient reversal & Done with 2019 PA environment labels (Section~\ref{sec:grl}) \\
+Meeting & Distribution alignment (e.g.\ CORAL, MMD) & Not done yet \\
+Meeting & Silence gaps in spoofed recordings & Done (Section~\ref{sec:silence}) \\
+Last report & CQT augmentation, branch-balancing ablation & Not done: CQT/fusion deprioritised (Section~\ref{sec:next}) \\
+Last report & Repeated runs & Done: 3--5 seeds for all main results \\
+Last report & ReMASC; layer weights; t-SNE & Done; done; not done \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Evaluation Setup}
+\begin{itemize}[leftmargin=*,noitemsep]
+    \item \textbf{Model:} frozen WavLM-Base+ (run on the fly, only transformer blocks up to the highest used layer kept; outputs verified identical to the full model), learnable softmax weighting of the selected layers, SpeechBrain ECAPA-TDNN (512 channels, 192-d embedding), linear classifier. 10 epochs, Adam, cosine schedule, 4~s repeat-padded inputs.
+    \item \textbf{Model selection:} the epoch is always chosen on a development set of the \emph{training} corpus; target-domain test sets are never used for selection or tuning.
+    \item \textbf{Test sets:} ASVspoof 2017 V2 Eval (13,306 utterances; 1,298 genuine) and ReMASC Eval (16,280 genuine/replayed recordings, 11 speakers not in ReMASC Core).
+    \item \textbf{Seeds:} single runs on 2017 V2 Eval varied by up to $\sim$4~pp (and much more for some CQT models), so all main results are reported as mean $\pm$ standard deviation over 3--5 seeds.
+\end{itemize}
+
+\section{Experimental Results}
+
+\subsection{ECAPA-TDNN on Early WavLM Layers}
+\label{sec:ecapa}
+WavLM frame-level features from Layers 0--4 are combined by learnable layer weights and passed to an ECAPA-TDNN, whose attentive statistics pooling produces the utterance-level embedding (Table~\ref{tab:ecapa}; untrimmed audio, as in the previous report).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{ECAPA-TDNN vs.\ previous models (untrimmed; EER \%)}
+\label{tab:ecapa}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Model} & \textbf{Layers} & \textbf{2019 PA Dev} & \textbf{2017 V2 Eval} \\
+\midrule
+WavLM-only, pooled (last report) & 0--12 & 9.33 & 32.88 \\
+Gated Fusion, balanced (last report) & 0--12 + CQT & 4.37 & 39.67 \\
+\textbf{ECAPA-TDNN, SpeechBrain (3 seeds)} & \textbf{0--4} & \textbf{4.85 $\pm$ 0.09} & 34.47 $\pm$ 1.69 \\
+ECAPA-TDNN, own code (1 seed) & 0--4 & 5.02 & 36.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Using only Layers 0--4, ECAPA-TDNN nearly halves the in-domain EER of pooled WavLM (4.85\% vs.\ 9.33\%), approaching the best fusion model without any CQT input, while its 2017 EER stays within the seed spread of the all-layer model. Training is stable (2019 dev $\pm$0.09 across seeds), and an independent implementation gives matching results.
+
+\subsection{Layer Study}
+\label{sec:layers}
+\begin{table}[ht]
+\centering
+\small
+\caption{ECAPA-TDNN with different WavLM layers (untrimmed; EER \%)}
+\label{tab:layers}
+\begin{tabular}{lccl}
+\toprule
+\textbf{Layers} & \textbf{2019 PA Dev} & \textbf{2017 V2 Eval} & \textbf{Learned layer weights} \\
+\midrule
+0 (CNN encoder) & 5.26 & 34.98 & -- \\
+2 & 5.19 & 36.15 & -- \\
+4 & 6.82 & 37.81 & -- \\
+\textbf{0--4 (3 seeds)} & \textbf{4.85} & 34.47 & L0 .22, L1--L4 .18--.20 \\
+5--12 & 8.81 & 35.81 & L5 .39, L6 .19, rest .06--.09 \\
+0--12 & 4.96 & \textbf{33.04} & 68\% on L0--L4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Clear depth gradient in-domain:} Layers 0 and 2 ($\approx$5.2\%) outperform Layer 4 (6.82\%) and the deep layers (8.81\%); combining Layers 0--4 is best (4.85\%).
+    \item \textbf{Layer 0 alone is remarkably strong} (5.26\% / 34.98\%): replay cues are present in WavLM's convolutional front-end, before any contextual processing.
+    \item \textbf{Given all 13 layers, the model chooses the early ones:} 68\% of the learned weight falls on Layers 0--4, and with deep layers only it favours the shallowest (Layer 5). After silence trimming (Section~\ref{sec:silence}) the weights shift further towards Layers 0--1 (0.26 and 0.24).
+    \item \textbf{Layer choice does not move the cross-dataset gap:} every setting lands at 33--38\% on 2017, within seed variation. Restricting to Layers 0--4 therefore costs nothing cross-domain and gives the best, most interpretable in-domain model.
+\end{enumerate}
+
+\subsection{Multi-Resolution Processing and WSSL}
+\label{sec:multires}
+Muralikrishna's thesis (language identification) processes an utterance with two embedding extractors at different temporal resolutions (all frames vs.\ every second frame), fuses them by self-attention, and adds the WSSL, $\alpha\cos(e_1, e_2)$, which \emph{suppresses} what the two embeddings share. In language identification the shared, utterance-constant component is the channel/speaker (a nuisance). In replay detection the utterance-constant component \emph{is} the replay channel, so the loss is expected to remove the target cue. Both the original WSSL and a reversed version ($\alpha(1-\cos(e_1, e_2))$, which keeps the shared component) were tested, together with a capacity-matched control (two branches at the same, full resolution).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Bi-resolution processing and WSSL (untrimmed; EER \%)}
+\label{tab:multires}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Branch} & \textbf{Model} & \textbf{2019 PA Dev} & \textbf{2017 V2 Eval} \\
+\midrule
+CQT & Single LCNN (1 seed) & 6.61 & 49.08 \\
+CQT & Bi-resolution, CE only (3 seeds) & 7.04 $\pm$ 1.43 & 43.02 $\pm$ 2.70 \\
+CQT & Control: two full-resolution branches (3 seeds) & 5.61 $\pm$ 0.27 & 50.59 $\pm$ 11.13 \\
+CQT & Bi-resolution + reversed WSSL (1 seed) & 6.26 & 47.77 \\
+CQT & Bi-resolution + WSSL as in the thesis (1 seed) & 6.35 & 56.40 \\
+\midrule
+WavLM 0--4 & Single ECAPA (3 seeds) & 4.85 $\pm$ 0.09 & \textbf{34.47 $\pm$ 1.69} \\
+WavLM 0--4 & Bi-resolution ECAPA (3 seeds) & 5.06 $\pm$ 0.12 & 37.06 $\pm$ 1.08 \\
+WavLM 0--4 & Control: two full-resolution ECAPAs (3 seeds) & 5.00 $\pm$ 0.11 & 37.91 $\pm$ 0.68 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{WSSL as published is unsuitable for replay detection:} it drives $\cos(e_1, e_2)$ to $\approx$0.01 and the 2017 EER to 56.40\%, worse than chance, confirming that the shared component carries the replay cue. The reversed loss does not help either (47.77\%).
+    \item \textbf{On CQT, bi-resolution makes cross-dataset behaviour consistent:} 40--45\% on 2017 for all three seeds, whereas the capacity-matched control ranges from 39\% to 61\%. The mean improvement (43.0\% vs.\ 50.6\%) is not statistically established with three seeds.
+    \item \textbf{On WavLM, multi-resolution brings no gain:} bi-resolution and its control perform alike, and both are slightly worse on 2017 than a single ECAPA. A likely reason is that WavLM's transformer layers and ECAPA's dilated convolutions already integrate information over multiple time scales.
+\end{enumerate}
+
+\subsection{Silence Shortcut in ASVspoof 2019 PA}
+\label{sec:silence}
+Leading/trailing silence was measured with an energy threshold of 40~dB below each clip's peak (Table~\ref{tab:silence}). 2019 PA clips are about 40\% silence, and spoofs have longer trailing silence; 2017 V2 clips contain almost none.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Silence statistics (medians) and classification by trailing silence alone (same rule on both datasets)}
+\label{tab:silence}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Dataset} & \textbf{Class} & \textbf{\hd{Trailing\\Silence (s)}} & \textbf{\hd{Silent Share\\of Clip}} & \textbf{\hd{Trailing-Silence-\\Only EER}} \\
+\midrule
+2019 PA train (20\%) & bonafide / spoof & 0.59 / 0.95 & 38\% / 42\% & 35.1\% \\
+2017 V2 eval & genuine / spoof & 0.00 / 0.00 & $\approx$0\% / $\approx$0\% & 60.5\% (reversed) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trimming leading/trailing silence (all splits, before the 4~s window) gives:
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Effect of silence trimming (ECAPA, WavLM Layers 0--4; EER \%)}
+\label{tab:trim}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Audio} & \textbf{2019 PA Dev} & \textbf{2017 V2 Eval} & \textbf{ReMASC Eval} \\
+\midrule
+Untrimmed (3 seeds) & 4.85 $\pm$ 0.09 & 34.47 $\pm$ 1.69 & 33.14 $\pm$ 3.89 \\
+Trimmed (5 seeds) & 12.42 $\pm$ 0.24 & 34.32 $\pm$ 1.99 & 37.39 $\pm$ 1.98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Most of the in-domain accuracy came from silence:} removing it raises the 2019 dev EER from 4.85\% to 12.42\%, very consistently across seeds. All earlier in-domain numbers (LCNN, fusion, ECAPA) were measured on untrimmed audio and are inflated by this shortcut; together with last report's padding artefact, this shows that low in-domain EERs on 2019 PA can largely reflect dataset construction.
+    \item \textbf{Cross-dataset EER is unchanged on 2017}, so silence is not the cause of the domain gap. Trimming is used for all further experiments so that in-domain numbers are honest.
+    \item The removed regions could contain both a dataset artefact and genuine low-level cues (e.g.\ playback-device noise floor); this cannot be separated here. The 4~pp difference on ReMASC is within seed variation.
+\end{enumerate}
+
+\subsection{Domain-Adversarial Training (Gradient Reversal)}
+\label{sec:grl}
+Gradient reversal normally requires domain labels. ASVspoof 2019 PA provides them: each clip belongs to one of 27 simulated environments (3 room sizes $\times$ 3 reverberation times $\times$ 3 talker distances), balanced and independent of the class label. An environment classifier on the 192-d embedding was trained through a gradient reversal layer (weight ramped to $\lambda$), so no target-domain data is used.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Gradient reversal against 2019 PA environments (trimmed; EER \%) and post-hoc probe of the embeddings (5,400 balanced 2019 dev clips; accuracy \%)}
+\label{tab:grl}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{2019 Dev} & \textbf{2017 Eval} & \textbf{\hd{Env.\ (27)\\chance 3.7}} & \textbf{\hd{Reverb. T60\\chance 33.3}} & \textbf{\hd{Bonafide/\\Spoof}} \\
+\midrule
+No adversary & 12.42 $\pm$ 0.24 & 34.32 $\pm$ 1.99 & 15.6--16.9 & 78.2--78.7 & 88.0 \\
+$\lambda = 0.1$ (1 seed) & 12.56 & 31.74 & -- & -- & -- \\
+$\lambda = 0.3$ (3 seeds) & 12.83 $\pm$ 0.27 & 33.86 $\pm$ 3.27 & 10.2--10.9 & 62.4--67.6 & 87.5--88.2 \\
+$\lambda = 1.0$ (1 seed) & 14.00 & 34.98 & 7.5 & 58.3 & 86.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Gradient reversal works mechanically:} environment information in the embedding decreases with $\lambda$ (27-way accuracy 16\% $\rightarrow$ 7.5\%, reverberation 78\% $\rightarrow$ 58\%) while bonafide/spoof information is preserved ($\approx$87--88\%). For reference, pooled WavLM features themselves predict the environment at 59\% (reverberation at 96\%).
+    \item \textbf{Removing simulated-room information does not improve 2017} (all settings within the baseline's seed range). Simulated room acoustics are therefore not the bottleneck; device characteristics, which 2019 PA cannot label independently of the spoof class, are the more likely cause.
+\end{enumerate}
+
+\subsection{Teacher--Student Adaptation (Mean Teacher)}
+\label{sec:mt}
+Following the teacher--student suggestion, a mean-teacher method (Tarvainen \& Valpola, 2017; French et al., 2018) was implemented: the student is trained on labelled 2019 PA with the baseline recipe, the teacher is an exponential moving average of the student, and a consistency loss makes the student match the teacher on two differently perturbed views of \emph{unlabelled} 2017 V2 train+dev audio (4,724 clips; labels never read). Epochs are selected on 2019 dev; 2017 V2 Eval is used only for testing.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Mean teacher vs.\ baseline (trimmed; 5 seeds each; EER \%)}
+\label{tab:mt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{2019 PA Dev} & \textbf{2017 V2 Eval} & \textbf{ReMASC Eval} \\
+\midrule
+Baseline & 12.42 $\pm$ 0.24 & 34.32 $\pm$ 1.99 (32.7--37.4) & 37.39 $\pm$ 1.98 \\
+Mean teacher & 16.55 $\pm$ 4.39 & 30.23 $\pm$ 7.07 (19.8--38.8) & 31.36 $\pm$ 6.15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Result:} the average 2017 EER improves by 4.1~pp, but the method is unstable across seeds (19.8\% to 38.8\%) and the gain is not statistically reliable (Welch $t = 1.24$, $p \approx 0.3$; better in 17 of 25 seed pairings). The best seed (19.8\%) was selected at epoch 1, before the consistency loss was fully active, so it cannot be attributed to adaptation. One seed also degraded in-domain (24.39\%). The selection set (2019 dev) cannot identify which runs adapt well, a fundamental limitation of label-free adaptation.
+
+\subsection{Training on Real Data (ASVspoof 2017 V2)}
+\label{sec:real}
+To test whether the simulated training data is the limiting factor, the same model was trained on 2017 V2 train (epoch selected on 2017 V2 dev), and the 2019 model was fine-tuned on subsets of 2017 V2 train. These runs use 2017 labels and are references, not zero-shot results.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Training on real 2017 V2 data (trimmed; EER \%)}
+\label{tab:real}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{2017 V2 Eval} & \textbf{2019 PA Dev} & \textbf{ReMASC Eval} \\
+\midrule
+Trained on 2019 PA (baseline, 5 seeds) & 34.32 $\pm$ 1.99 & 12.42 $\pm$ 0.24 & 37.39 $\pm$ 1.98 \\
+Trained on 2017 train from scratch (3 seeds) & 23.18 $\pm$ 1.46 & 31.91 $\pm$ 2.11 & 37.64 $\pm$ 1.76 \\
+Fine-tuned on 10\% of 2017 train (302 clips) & 22.65 & 16.74 & 39.84 \\
+Fine-tuned on 50\% of 2017 train & 22.96 & 17.54 & -- \\
+Fine-tuned on 100\% of 2017 train & 21.65 & 16.72 & 39.71 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Real training data helps on its own corpus} (34.3\% $\rightarrow$ 23.2\%), and 302 real clips already give the full gain; more clips of the same devices add nothing. 2017 V2 train contains only 2 environments, 3 playback devices and 1 recorder, versus 24, 23 and 24 in 2017 V2 Eval; the model fits the training devices within a few epochs (100\% training accuracy by epoch 4).
+    \item \textbf{It does not transfer to another real corpus:} 2017-trained models score 37.6\% on ReMASC, no better than 2019-trained ones, and adapting to 2017 makes ReMASC slightly worse. The gap is symmetric for simulated data (31.9\% on 2019 dev).
+\end{enumerate}
+
+\subsection{ReMASC: Device-Diverse Real Training Data}
+\label{sec:remasc}
+ReMASC (Gong et al., Interspeech 2019) contains genuine and replayed voice commands recorded by four voice-assistant microphone arrays (2--7 channels) in four environments (outdoor, two indoor, vehicle) with five playback devices and about 50 speakers. It is distributed as a single 92~GB archive. Since neither the server nor my laptop had space for it, I wrote a converter that reads the archive through its download link with HTTP range requests and fetches only the required recordings: 39,786 genuine and replayed recordings from the Core and Eval sets (source recordings and a duplicated folder skipped). Each is reduced to one channel at 16~kHz (about 3.5~GB in total, 52 minutes). Core and Eval have disjoint speakers (40 and 11) and share devices. For training on Core, 8 Core speakers are held out for epoch selection.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{ECAPA (WavLM Layers 0--4, trimmed) trained on ReMASC Core (3 seeds; EER \%)}
+\label{tab:remasc}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Test set} & \textbf{EER} & \textbf{Comment} \\
+\midrule
+ReMASC Core, held-out speakers (selection) & 5.09 $\pm$ 0.81 & in-corpus \\
+\textbf{ASVspoof 2017 V2 Eval} & \textbf{15.20 $\pm$ 0.30} & different corpus, no 2017 data used \\
+ReMASC Eval (11 unseen speakers) & 14.47 $\pm$ 0.49 & in-corpus, seen devices \\
+ASVspoof 2019 PA Dev (simulated) & 34.91 $\pm$ 0.91 & real $\rightarrow$ simulated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Best cross-dataset result of the project:} 15.20\% on 2017 V2 Eval, versus 34.32\% (trained on 2019 PA), 30.23\% (mean teacher) and even 23.18\% (trained on 2017's own training set). A model trained on a \emph{different} real corpus with many devices outperforms one trained on the target corpus's low-diversity training split by 8~pp.
+    \item \textbf{Strictly zero-shot with respect to 2017:} no 2017 audio or labels are used for training, selection or normalisation. The result is within 3.5~pp of the CQCC-GMM trained on 2017 itself (11.77\%).
+    \item \textbf{Very stable across seeds} ($\pm$0.30 on 2017, vs.\ $\pm$1.99 for 2019-trained models).
+    \item \textbf{Cross-corpus performance almost matches in-corpus performance} (15.20\% on 2017 vs.\ 14.47\% on ReMASC Eval), suggesting that the model learned replay cues that generalise beyond ReMASC's devices.
+    \item \textbf{Real $\rightarrow$ simulated does not transfer} (34.91\% on 2019 PA dev), consistent with the 2017-trained models: simulated and real replay differ in both directions.
+    \item \textbf{Caveat:} 2017 V2 only identifies devices by codes, so device overlap with ReMASC cannot be excluded completely; given the different recording projects, substantial overlap is unlikely.
+\end{enumerate}
+
+\section{Conclusions and Status of Hypotheses}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Early WavLM layers carry the replay cues:} supported. With an ECAPA-TDNN back-end, Layers 0--4 give the best in-domain model, Layer 0 alone is close behind, and the model assigns most weight to early layers when given all of them.
+    \item \textbf{Fusion with CQT improves robustness:} not supported. CQT-based models do not transfer (score-level analysis, last report), and the earlier fusion gains were measured on audio containing the silence shortcut.
+    \item \textbf{Multi-resolution, WSSL, gradient reversal and teacher--student adaptation} do not give reliable cross-dataset gains in this setting; WSSL is shown to be inappropriate for replay detection.
+    \item \textbf{Main finding:} cross-dataset performance is driven by the diversity of replay devices in the training data. Training on device-diverse real recordings (ReMASC) reduces the 2017 V2 Eval EER from 34.3\% to 15.2\%, far more than any architectural or adaptation change on simulated 2019 PA data.
+\end{enumerate}
+
+\section{Next Steps and Points for Discussion}
+\label{sec:next}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Project focus:} the evidence suggests moving from CQT/WavLM fusion towards early-layer WavLM + ECAPA-TDNN trained on device-diverse data. I would like to discuss whether the project title and scope should be updated accordingly.
+    \item \textbf{ReMASC + 2019 PA combined training:} does adding simulated data help or hurt when diverse real data is available?
+    \item \textbf{Layer study on the ReMASC-trained model:} do the early layers still dominate when training on real data?
+    \item \textbf{Adaptation from the ReMASC model:} mean teacher with a class-balance term, starting from the much stronger ReMASC model, using unlabelled 2017 audio.
+    \item \textbf{Distribution-alignment methods} (e.g.\ CORAL, MMD) from the meeting, not yet implemented.
+    \item \textbf{Remaining items:} t-SNE visualisation of embeddings (by device and environment), and reporting the open CQT items (augmentation, branch-balancing ablation) as deprioritised.
+\end{enumerate}
+
+\end{document}

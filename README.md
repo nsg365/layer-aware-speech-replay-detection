@@ -1,62 +1,47 @@
-# Replay Attack Detection via Blind Subband Channel Estimation
+# Generalisable Speech Replay Attack Detection
 
-**B.Tech Project — 7th Semester (Aug–Nov 2026)**
+B.Tech Project, 7th semester, IIT Dharwad. Advisor: Prof. Dileep A D.
 
-## Overview
+Replay detectors trained on ASVspoof 2019 PA (simulated replay) fail on real recordings. This project traces that failure to dataset shortcuts and to the lack of replay-device diversity in training, shows that an ECAPA-TDNN on early WavLM layers trained on the device-diverse ReMASC corpus reaches 15.2% EER on ASVspoof 2017 V2 Eval without any 2017 data, and places the detector in front of a speaker verification system (spoofing-aware speaker verification, SASV).
 
-A physically-grounded replay attack detection system that estimates the composite replay channel
-via homomorphic deconvolution in subbands, and uses Itakura-Saito spectral divergence for
-detection — replacing black-box neural classification with mathematically principled channel
-estimation and hypothesis testing.
-
-## Project Structure
+## Layout
 
 ```
-BTP/
-├── src/                          # Core source modules
-│   ├── audio_utils.py            # Audio I/O, resampling, STFT
-│   ├── features.py               # MFCC, LFCC, cepstrum (from scratch)
-│   ├── channel_estimation.py     # Subband decomposition, liftering, channel cepstrum
-│   ├── channel_features.py       # Feature extraction pipeline
-│   ├── divergence.py             # IS, KL, Bhattacharyya divergences
-│   ├── detector.py               # GMM, hypothesis test, threshold
-│   ├── evaluation.py             # EER, t-DCF, DET curves
-│   └── visualization.py          # Plotting utilities
-├── notebooks/                    # Jupyter exploration notebooks
-├── experiments/                  # Experiment configs and training scripts
-├── results/                      # Saved results, figures, tables
-├── configs/                      # Hyperparameter YAML configs
-├── data/                         # Dataset symlinks (not committed)
-│   └── ASVspoof2019PA/           # ASVspoof 2019 Physical Access
-├── figures/                      # Generated figures for report
-├── report/                       # LaTeX report source
-├── literature_survey.md          # Literature survey document
-└── README.md
+codebase/            CQCC-GMM baseline on ASVspoof 2017 V2 (first milestone)
+codebase_wavelm/     everything after that
+  train.py                  LCNN on CQT (2019 PA)
+  probe_layers*.py          linear probes on single WavLM layers (in-domain and cross-domain)
+  train_fusion.py           CQT + WavLM fusion (concat, gated, cross-attention, branch-balanced)
+  score_fusion_sweep.py     score-level fusion of WavLM-only and LCNN
+  train_biresolution.py     bi-resolution models and the within-sample similarity loss
+  train_ecapa.py            ECAPA-TDNN on frame-level WavLM layers: 2019 PA / 2017 V2 / ReMASC training,
+                            silence trimming, gradient reversal, fine-tuning, ReMASC ablation subsets
+  train_mean_teacher.py     mean-teacher adaptation with unlabelled 2017 V2 audio
+  eval_cross_dataset.py     cross-dataset evaluation of the CQT/fusion models
+  eval_ecapa.py             cross-dataset evaluation of ECAPA models, per-clip score files
+  probe_embedding_env.py    environment probe on trained ECAPA embeddings
+  remasc_shortcut_check.py  trivial clip properties (duration, silence, level, DC) used as scores
+  remasc_ablation_plan.py, summarize_remasc_ablation.py   diversity ablation on ReMASC
+  speaker_stats.py          genuine / replayed clips per speaker (2017 V2, 2019 PA, ReMASC)
+  sasv_eval.py              speaker verification with replays (pretrained ECAPA ASV + replay detector)
+  plot_score_distributions.py   genuine vs replay score histograms per detector and test set
+  scripts/                  feature caching and ReMASC preparation (streamed from the archive)
+  run_*.sh                  runners for each experiment group
+outputs/             result JSON files, per-clip CM scores, training logs, figures
+reports/             weekly progress reports (LaTeX) and figures
+papers/              reference papers
+protocol_V2/         ASVspoof 2017 V2 protocol files
 ```
 
-## Setup
+Datasets (`ASVspoof2017_V2_*`, `ASVspoof2019_PA`, ReMASC) and feature caches are not in git.
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
+## Main results (EER %, ECAPA-TDNN on WavLM layers 0-4, silence-trimmed)
 
-## Key Dependencies
+| Training data | 2017 V2 Eval | ReMASC Eval |
+|---|---|---|
+| 2019 PA (5 seeds) | 34.32 ± 1.99 | 37.39 ± 1.98 |
+| 2017 V2 train (3 seeds) | 23.18 ± 1.46 | 37.64 ± 1.76 |
+| ReMASC Core, size-matched to 2017 train (3 seeds) | 16.15 ± 0.90 | 19.83 ± 3.34 |
+| ReMASC Core, all (3 seeds) | 15.20 ± 0.30 | 14.47 ± 0.49 |
 
-- **NumPy / SciPy**: Core DSP, cepstral analysis
-- **librosa**: Audio I/O, reference implementations
-- **PyTorch**: Neural baselines only
-- **scikit-learn**: GMM, evaluation metrics
-- **matplotlib / seaborn**: Visualization
-
-## Approach
-
-1. **Signal Model**: Replay = genuine speech convolved with extra channel (speaker + room + mic)
-2. **Channel Estimation**: Homomorphic deconvolution via cepstral liftering, per-subband
-3. **Detection**: Itakura-Saito divergence between test and reference channel spectra
-4. **Decision**: Neyman-Pearson hypothesis test on weighted subband divergences
-
-## Dataset
-
-ASVspoof 2019 Physical Access (PA) — [Official Site](https://www.asvspoof.org/)
+Details for every experiment are in the reports under `reports/`.

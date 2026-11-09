@@ -1,0 +1,263 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+% Two-line table header cell
+\newcommand{\hd}[1]{\begin{tabular}[c]{@{}c@{}}#1\end{tabular}}
+
+\title{\textbf{BTP Progress Report: Weekly Update}\\[0.3em]
+\large Layer-Aware Fusion of Self-Supervised and Spectral Features for Generalizable Speech Replay Attack Detection}
+\author{\textbf{Nihar Sagar} \\}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This update covers zero-shot cross-dataset evaluation (train on ASVspoof 2019 PA, test on ASVspoof 2017 V2 Eval) and the follow-up experiments it motivated. All models trained on the simulated 2019 PA data degrade sharply on real 2017 recordings; the LCNN-CQT baseline falls to chance level (50.16\% EER). I identified and corrected a CQT padding artefact that gave the spectral branch a duration-based shortcut, added a cross-domain WavLM layer probe, evaluated Cross-Attention fusion, and introduced \emph{branch-balanced} fusion training (auxiliary per-branch losses, modality dropout) to stop the fusion relying on the CQT branch. Together these lower the best fusion's 2017 EER from 43.60\% to \textbf{39.67\%} and give a new best in-domain result of \textbf{3.93\% EER} (previously 4.59\%). A properly trained WavLM-only baseline, however, reaches \textbf{32.88\%} on 2017: fusion is clearly best in-domain but does not yet match WavLM alone under domain shift. A score-level fusion analysis shows why: on 2017, any weight given to the CQT model's scores increases the error, so the CQT branch as currently trained carries no transferable information. Making the CQT branch itself generalise, through data augmentation, is my focus in the next phase.
+\end{abstract}
+
+\section{Summary of Work Since the Last Report}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Zero-shot cross-dataset evaluation} of LCNN, Concat, Gated and Cross-Attention fusion on ASVspoof 2017 V2 Eval.
+    \item \textbf{Diagnosis and correction of a CQT padding shortcut}; LCNN and all three fusion models retrained with repeat-padding.
+    \item \textbf{Cross-domain layer probing} of all 13 WavLM layers (2019 train $\rightarrow$ 2019 dev and 2017 eval).
+    \item \textbf{Branch-balanced fusion training} to counter over-reliance on the CQT branch.
+    \item \textbf{WavLM-only baseline} trained with the same pipeline as the fusion models, completing the CQT-only / WavLM-only / fusion comparison.
+    \item \textbf{Score-level fusion analysis} of the WavLM-only and LCNN models, testing whether the CQT branch adds any information on 2017.
+\end{enumerate}
+
+\section{Cross-Dataset Evaluation Setup}
+\begin{itemize}[leftmargin=*,noitemsep]
+    \item \textbf{Training and model selection:} ASVspoof 2019 PA train (54,000 utterances); best epoch chosen by 2019 PA dev EER.
+    \item \textbf{Test set:} ASVspoof 2017 V2 Eval: 13,306 utterances (1,298 genuine, 12,008 replay), real-world recording and playback devices. No 2017 data is used for training, tuning or normalisation (strict zero-shot).
+    \item \textbf{Metric:} EER (\%). With 1,298 genuine trials, the sampling standard error of a 2017 EER near 40\% is roughly $\pm$1 percentage point, and each configuration was trained once; differences below about 1.5~pp should therefore be read as within run-to-run variation.
+\end{itemize}
+
+\section{Experimental Results}
+
+\subsection{Initial Zero-Shot Results}
+Models trained in the previous phase were evaluated on 2017 V2 Eval without modification (Table~\ref{tab:initial}). Every model degrades by roughly 40 percentage points. The LCNN collapses to chance, while the WavLM branch keeps the fusion models somewhat above chance.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Initial Zero-Shot Cross-Dataset Results (Train: 2019 PA, Test: 2017 V2 Eval)}
+\label{tab:initial}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{\hd{2019 PA Dev\\EER (\%)}} & \textbf{\hd{2017 V2 Eval\\EER (\%)}} & \textbf{\hd{Degradation\\(pp)}} \\
+\midrule
+LCNN-9 Baseline (CQT) & 5.45 & 50.16 & +44.71 \\
+Early Concatenation Fusion & 4.59 & 45.62 & +41.03 \\
+Gated Fusion & 4.72 & 43.60 & +38.88 \\
+Cross-Attention Fusion & 4.89 & 45.84 & +40.95 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{CQT Padding Shortcut: Diagnosis and Correction}
+Log-CQT features are computed as \texttt{amplitude\_to\_db(C, ref=max)}, so values lie in $[-80, 0]$~dB with 0~dB at the loudest bin of each utterance. Utterances shorter than 250 frames ($\approx$4~s) were zero-padded, i.e.\ padded with a block at the \emph{maximum} level, whose width encodes utterance duration. Duration is correlated with the label in 2019 PA but not in 2017 V2 (Table~\ref{tab:padding}), giving the spectral branch a shortcut that does not transfer.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Padding Statistics (2019 PA: 20\% subsample of train; 2017 V2: full eval set)}
+\label{tab:padding}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Dataset} & \textbf{\hd{Padded\\Bonafide}} & \textbf{\hd{Padded\\Spoof}} & \textbf{\hd{Mean Padded Fraction\\(Bonafide / Spoof)}} & \textbf{\hd{EER Using\\Length Only}} \\
+\midrule
+2019 PA Train & 61.5\% & 42.9\% & 13.7\% / 7.8\% & 40.66\% \\
+2017 V2 Eval & 80.1\% & 82.3\% & 19.9\% / 21.5\% & 47.69\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Correction:} short utterances are now \emph{repeat-padded} (the utterance is tiled to 250 frames, standard in ASVspoof systems), and long training utterances are randomly cropped instead of always using the first 250 frames. All models were re-scored and retrained under this setting (Table~\ref{tab:padfix}).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Effect of the Padding Correction (EER \%)}
+\label{tab:padfix}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{\hd{Old Checkpoints,\\2017 Eval}}} & \multicolumn{2}{c}{\textbf{\hd{Retrained with\\Repeat-Padding}}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Model} & \textbf{\hd{0 dB\\Padding}} & \textbf{\hd{Repeat-\\Padding}} & \textbf{2019 Dev} & \textbf{2017 Eval} \\
+\midrule
+LCNN-9 Baseline (CQT) & 50.16 & 49.62 & 6.61 & 49.08 \\
+Early Concatenation Fusion & 45.62 & 44.45 & 5.02 & 41.37 \\
+Gated Fusion & 43.60 & 41.28 & 4.26 & 42.45 \\
+Cross-Attention Fusion & 45.84 & 41.68 & 5.20 & 41.22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Observations:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item The correction improves all fusion models on 2017 (best: 43.60\% $\rightarrow$ 41.22--41.37\%). Cross-Attention benefits most (45.84\% $\rightarrow$ 41.22\%), consistent with attention over CQT regions picking up the padded block.
+    \item The LCNN remains at chance (49.08\%): its cross-dataset failure is mainly due to the genuine acoustic mismatch between simulated and real replay, not the padding.
+    \item LCNN dev EER rises from 5.45\% to 6.61\%, indicating that the earlier in-domain baseline partly benefited from the shortcut. The corrected 6.61\% is the fair LCNN reference for all repeat-padding results.
+\end{enumerate}
+
+\subsection{Cross-Domain WavLM Layer Probing}
+Independent linear probes were trained on each layer (and on layer subsets, by averaging standardised layer vectors) using 2019 PA train, then scored on 2019 PA dev and 2017 V2 Eval. Compared with the previous probing study, features are standardised with 2019-train statistics, the loss is class-balanced, and probes train for 10 epochs, so absolute dev EERs are lower than in the last report and should not be compared directly with it.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Layer-wise Linear Probing: In-Domain vs.\ Cross-Domain EER (\%)}
+\label{tab:probe}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Probe} & \textbf{Architectural Depth} & \textbf{2019 PA Dev} & \textbf{2017 V2 Eval} \\
+\midrule
+Layer 0  & CNN Feature Encoder & 11.56 & 36.83 \\
+Layer 1  & Transformer Block 1 & 11.30 & 40.51 \\
+\textbf{Layer 2}  & \textbf{Transformer Block 2} & \textbf{10.83} & \textbf{34.67} \\
+Layer 3  & Transformer Block 3 & 11.57 & 35.60 \\
+Layer 4  & Transformer Block 4 & 12.29 & 41.52 \\
+Layer 5  & Transformer Block 5 & 14.09 & 36.43 \\
+Layer 6  & Transformer Block 6 & 15.63 & 34.75 \\
+Layer 7  & Transformer Block 7 & 18.11 & 39.06 \\
+Layer 8  & Transformer Block 8 & 17.70 & 37.52 \\
+Layer 9  & Transformer Block 9 & 18.15 & 39.83 \\
+Layer 10 & Transformer Block 10 & 18.00 & 40.21 \\
+Layer 11 & Transformer Block 11 & 17.11 & 39.22 \\
+Layer 12 & Transformer Block 12 (Final Layer) & 16.76 & 38.98 \\
+\midrule
+Layers 0--4 (averaged) & Early & \textbf{9.44} & 38.67 \\
+Layers 5--12 (averaged) & Mid--Deep & 15.78 & 35.98 \\
+Layers 0--12 (averaged) & All & 11.63 & \textbf{34.11} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{In-domain, the early-layer hypothesis is confirmed again:} Layers 0--4 reach 10.8--12.3\% dev EER versus 16.8--18.2\% for Layers 7--12, and the averaged Layers 0--4 give the best in-domain probe (9.44\%).
+    \item \textbf{Cross-domain, the early-layer advantage does not hold:} the best 2017 results come from averaging all layers (34.11\%) or from scattered single layers (Layer 2: 34.67\%, Layer 6: 34.75\%), while Layer 4 is among the worst (41.52\%). Restricting the fusion's WavLM branch to Layers 0--4 is therefore not expected to improve generalisation.
+    \item \textbf{Test-time normalisation does not help:} standardising 2017 features with their own (unlabelled) statistics gave no improvement over 2019-train statistics (e.g.\ 35.99\% vs.\ 34.11\% for all layers).
+    \item \textbf{WavLM alone transfers far better than the fusion models}, which sit at 41--42\% on 2017 despite receiving the same WavLM features. This suggests the fusion learns to rely on the CQT branch, which is strongest in-domain but does not transfer.
+\end{enumerate}
+
+\subsection{Branch-Balanced Fusion}
+To counter this over-reliance on the CQT branch (``modality laziness''), Concat and Gated fusion were retrained with repeat-padding and three changes. None of them alter the model at inference time:
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Auxiliary per-branch losses:} each branch embedding feeds its own linear classifier during training, with total loss $\mathcal{L} = \mathcal{L}_{\text{fused}} + \lambda\,(\mathcal{L}_{\text{CQT}} + \mathcal{L}_{\text{WavLM}})$, $\lambda = 0.5$. This forces the WavLM branch to be discriminative on its own.
+    \item \textbf{Modality dropout:} for 30\% of training samples, one branch embedding (chosen uniformly) is zeroed, so the fusion head cannot depend on a single branch.
+    \item \textbf{WavLM standardisation:} the 13-layer WavLM input is z-scored with 2019-train statistics.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Branch-Balanced Fusion (Repeat-Padding; EER \%)}
+\label{tab:balanced}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{Standard Training}} & \multicolumn{2}{c}{\textbf{Branch-Balanced}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Model} & \textbf{2019 Dev} & \textbf{2017 Eval} & \textbf{2019 Dev} & \textbf{2017 Eval} \\
+\midrule
+Early Concatenation Fusion & 5.02 & 41.37 & \textbf{3.93} & 40.13 \\
+Gated Fusion & 4.26 & 42.45 & 4.37 & \textbf{39.67} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Result:} branch balancing improves both settings at once. Concat reaches a new best in-domain EER of \textbf{3.93\%}, and Gated reaches the best cross-dataset fusion result of \textbf{39.67\%} (from 43.60\% originally). Gated benefits more on 2017 ($-2.78$~pp vs.\ $-1.24$~pp), plausibly because its per-sample gate can exploit a stronger WavLM branch. Which of the three changes drives the gain has not yet been ablated.
+
+\subsection{WavLM-Only Baseline and Overall Comparison}
+For a fair three-way comparison, a WavLM-only model was trained with exactly the fusion pipeline: the same learnable softmax layer weighting over 13 layers, projection (Linear $1536 \rightarrow 256$, BatchNorm, ReLU) and classifier (Dropout 0.5, Linear $256 \rightarrow 2$), 15 epochs, best epoch selected on 2019 dev. It replaces the single-layer probe (15.30\%) used as the SSL reference in the last report.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Overall Comparison (Repeat-Padding; Train: 2019 PA)}
+\label{tab:overall}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Model / System} & \textbf{Modality} & \textbf{\hd{2019 PA Dev\\EER (\%)}} & \textbf{\hd{2017 V2 Eval\\EER (\%)}} \\
+\midrule
+LCNN-9 Baseline & CQT only & 6.61 & 49.08 \\
+WavLM-only Baseline & WavLM only & 9.33 & \textbf{32.88} \\
+WavLM-only Baseline (std.\ input) & WavLM only & 9.44 & 32.74 \\
+\midrule
+Score-Level Fusion ($\alpha = 0.30$) & CQT + WavLM & 4.65 & 41.91 \\
+Cross-Attention Fusion & CQT + WavLM & 5.20 & 41.22 \\
+Gated Fusion (balanced) & CQT + WavLM & 4.37 & 39.67 \\
+\textbf{Early Concat Fusion (balanced)} & \textbf{CQT + WavLM} & \textbf{3.93} & 40.13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Fusion is clearly superior in-domain:} 3.93\% EER versus 6.61\% (CQT only) and 9.33\% (WavLM only), an absolute reduction of 2.68~pp over the corrected LCNN baseline.
+    \item \textbf{The two modalities fail in opposite directions:} CQT is strong in-domain but collapses on real recordings; WavLM is weaker in-domain but transfers much better. The fusion sits between them on 2017.
+    \item \textbf{Fusion does not yet match WavLM alone under domain shift} (39.67\% vs.\ 32.88\%). This gap ($\approx$7~pp) is well above run-to-run variation. The CQT branch therefore carries information that is highly discriminative on simulated 2019 replay but specific to it; Section~\ref{sec:score} tests this directly.
+    \item \textbf{Input standardisation has no measurable effect} on the WavLM-only model (differences of 0.11--0.14~pp), suggesting the balanced-fusion gain comes from the auxiliary losses and/or modality dropout.
+\end{enumerate}
+
+\subsection{Score-Level Fusion Analysis}
+\label{sec:score}
+To test whether the CQT branch adds \emph{any} information on 2017, the trained WavLM-only and LCNN models were combined at score level. Each model's bonafide log-odds score was z-normalised with its own 2019 dev statistics (no 2017 information), and the fused score $s = \alpha\, s_{\text{WavLM}} + (1-\alpha)\, s_{\text{LCNN}}$ was evaluated for $\alpha \in [0, 1]$ in steps of 0.05 (Table~\ref{tab:score}).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Score-Level Fusion Sweep: WavLM-only + LCNN (EER \%; selected values of $\alpha$)}
+\label{tab:score}
+\begin{tabular}{lcc}
+\toprule
+\textbf{WavLM Weight $\alpha$} & \textbf{2019 PA Dev} & \textbf{2017 V2 Eval} \\
+\midrule
+0.00 (LCNN only) & 6.61 & 49.08 \\
+\textbf{0.30 (selected on 2019 dev)} & \textbf{4.65} & 41.91 \\
+0.40 & 4.83 & 39.91 \\
+0.60 & 5.67 & 36.60 \\
+0.80 & 7.33 & 34.28 \\
+1.00 (WavLM only) & 9.33 & \textbf{32.88} \\
+\midrule
+\multicolumn{3}{l}{Score correlation (LCNN vs.\ WavLM): 0.65 on 2019 dev, 0.12 on 2017 eval} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{On 2017, any LCNN weight hurts:} the 2017 EER decreases monotonically as $\alpha \rightarrow 1$ and is lowest with no LCNN contribution at all. Even with $\alpha$ chosen in hindsight on 2017 (used here only as a diagnostic), the CQT scores add nothing beyond WavLM. The low 2017 score correlation (0.12) reflects the LCNN being near-random there, not useful complementarity.
+    \item \textbf{In-domain, the modalities are complementary:} the dev-selected combination (4.65\%) beats both single models (6.61\% and 9.33\%).
+    \item \textbf{Learned fusion outperforms score averaging:} balanced Gated fusion (4.37\% / 39.67\%) is better than the dev-selected score fusion (4.65\% / 41.91\%) on both datasets, and no value of $\alpha$ matches either balanced fusion model on both at once.
+    \item \textbf{Implication:} improving the fusion architecture alone cannot close the gap to WavLM-only. The CQT branch itself must learn features that transfer to real recordings.
+\end{enumerate}
+
+\subsection{Status of Research Hypotheses}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Early WavLM layers retain replay cues:} supported in-domain (Table~\ref{tab:probe}); not supported as a cross-domain advantage.
+    \item \textbf{Fusion outperforms standalone models in-domain:} supported (3.93\% vs.\ 6.61\% and 9.33\%), and learned fusion also beats score-level fusion (4.65\%).
+    \item \textbf{Fusion improves robustness to acoustic domain shift:} partially supported. Fusion is far more robust than CQT alone (39.67\% vs.\ 49.08\%) but not yet as robust as WavLM alone (32.88\%); the score-level analysis attributes this to the CQT branch not transferring.
+\end{enumerate}
+
+\section{Next Steps}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Data augmentation for the CQT branch:} applied directly to the cached CQT features (no re-extraction): random smooth spectral-envelope perturbations, which emulate unseen recording/playback device and room frequency responses (additive in the log-CQT domain), together with SpecAugment-style time and frequency masking. The LCNN is trained first as a direct test of whether the CQT branch rises above chance on 2017, followed by the balanced fusion models.
+    \item \textbf{Ablation of branch balancing:} auxiliary losses, modality dropout and standardisation evaluated separately.
+    \item \textbf{Repeated runs:} three seeds for the final models, reporting mean $\pm$ standard deviation.
+    \item \textbf{Carried over:} evaluation on ReMASC, t-SNE embedding visualisation and inspection of learned layer weights.
+\end{enumerate}
+
+\end{document}

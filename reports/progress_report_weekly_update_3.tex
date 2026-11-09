@@ -1,0 +1,197 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{graphicx}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+% Two-line table header cell
+\newcommand{\hd}[1]{\begin{tabular}[c]{@{}c@{}}#1\end{tabular}}
+\setlength{\emergencystretch}{2em}
+
+\title{\textbf{BTP Progress Report: Weekly Update}\\[0.3em]
+\large Speech Replay Attack Detection: Towards Spoofing-Aware Speaker Verification}
+\author{\textbf{Nihar Sagar} \\}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report covers the work asked for in the last meeting. (i) \textbf{Speaker statistics:} ReMASC (49 speakers), ASVspoof 2019 PA (48 Eval speakers, with official ASV protocols) and ASVspoof 2017 V2 (35 speakers) all contain enough speakers with both genuine and replayed recordings of themselves for spoofing-aware speaker verification (SASV). (ii) \textbf{Speaker verification with replays:} a pretrained speaker-verification system identifies speakers well (0.8--5.1\% EER) but \textbf{accepts 74--89\% of replay attacks} of the enrolled speaker. Placing the ReMASC-trained replay detector in front of it reduces replay acceptance to 2.3\% on ReMASC and 14.9\% on 2017 V2, with thresholds chosen on held-out data, and lowers the SASV-EER on 2017 V2 from 19.20\% to 14.46\%. Detectors that do not generalise make the complete system \emph{worse} than having no detector. (iii) \textbf{Score distributions} of genuine and replayed clips for every detector on every test set show why: the ReMASC detector keeps the two classes apart on both real datasets, while the others collapse.
+\end{abstract}
+
+\section{Items from the Last Meeting}
+\begin{table}[ht]
+\centering
+\small
+\caption{Suggestions from the last meeting}
+\label{tab:status}
+\begin{tabular}{p{6.0cm}p{5.6cm}}
+\toprule
+\textbf{Item} & \textbf{Status} \\
+\midrule
+Genuine / replayed clips per speaker & Done (Section~\ref{sec:stats}) \\
+Speaker verification with replay detection & Done (Section~\ref{sec:sasv}) \\
+Score distributions of genuine vs.\ spoofed clips (2019 PA, 2017 V2, ReMASC, for each model) & Done (Section~\ref{sec:scores}) \\
+Combined ReMASC + 2017 training (more playback devices) & Planned (Section~\ref{sec:next}) \\
+Lab dataset under collection & Waiting for the data \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Speaker Statistics}
+\label{sec:stats}
+So far, the task has been to decide whether an utterance is genuine or replayed, independent of the speaker. In a deployed system, the replay detector protects a speaker verification (ASV) system: the system must accept the claimed speaker's genuine voice and reject both other speakers and replays of the claimed speaker. A replay of the target speaker is the dangerous case, because it contains the correct voice. This requires, for each speaker, genuine recordings to enrol from and replayed recordings of the same speaker to attack with.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Speakers with both genuine and replayed recordings of themselves}
+\label{tab:speakers}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Dataset} & \textbf{Split} & \textbf{Speakers} & \textbf{\hd{With genuine\\and replayed}} & \textbf{Genuine} & \textbf{Replayed} & \textbf{\hd{Genuine per\\speaker}} \\
+\midrule
+2017 V2 & train & 10 & 10 & 1,507 & 1,507 & 30--280 \\
+ & dev & 8 & 8 & 760 & 950 & 30--190 \\
+ & eval & 24 & 17 & 1,298 & 12,008 & 10--140 \\
+\midrule
+2019 PA & train & 20 & 20 & 5,400 & 48,600 & 270 \\
+ & dev & 20 & 10 & 5,400 & 24,300 & 270 \\
+ & eval & 67 & 48 & 18,090 & 116,640 & 270 \\
+\midrule
+ReMASC & core & 40 & 39 & 6,331 & 17,175 & 42--394 \\
+ & eval & 11 & 10 & 2,118 & 14,162 & 0--476 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Observations:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{All three datasets have enough speakers} with genuine and replayed recordings of themselves: 35 in 2017 V2, 48 in 2019 PA Eval and 49 in ReMASC. Speakers are disjoint across splits in every dataset.
+    \item \textbf{2019 PA provides official ASV protocols.} In Eval, 48 speakers are enrolled per environment (1,296 enrolment models, 11 utterances each), with 12,960 target, 123,930 non-target and 116,640 spoof trials. Results on it are directly comparable with the literature.
+    \item \textbf{ReMASC} has 42--476 genuine and up to 948 replayed clips per usable speaker, plus 35--350 \emph{source} recordings per speaker (the clean recordings that were played back), which are suitable for enrolment. Speaker 18 (Core) has no replays and can only act as a non-target speaker; speaker 0 (Eval) has replays only and is excluded. Utterances are recorded by several devices at once, so the number of distinct utterances per speaker is likely lower than the clip count (to be verified).
+    \item \textbf{2017 V2} speakers M0036--M0042 (Eval) have only 10 genuine clips and no replays; they can serve as non-target speakers. The utterances are short fixed phrases, which makes speaker verification harder.
+\end{enumerate}
+
+\section{Speaker Verification with Replay Detection}
+\label{sec:sasv}
+
+\subsection{Protocol}
+A pretrained speaker-embedding model (ECAPA-TDNN trained on VoxCeleb, no further training) is used as the ASV system, with cosine scoring against the average embedding of each speaker's enrolment clips. Each test trial is one of:
+\begin{itemize}[leftmargin=*,noitemsep]
+    \item \textbf{target:} another genuine clip of the claimed speaker (should be accepted);
+    \item \textbf{non-target:} a genuine clip of a different speaker (should be rejected);
+    \item \textbf{spoof:} a replay of the claimed speaker (should be rejected).
+\end{itemize}
+Following the SASV literature, three EERs are reported: SV-EER (target vs.\ non-target), SPF-EER (target vs.\ spoof) and SASV-EER (target vs.\ both). They are computed for the ASV system alone and for the cascade in which a trial is accepted only if the replay detector (countermeasure, CM) also judges it genuine. The CMs are the ECAPA-TDNN on WavLM layers 0--4 models of the previous reports: trained on 2019 PA (seed 0), on 2017 V2 train (seed 0) and on ReMASC Core (mean of 3 seeds).
+
+\begin{itemize}[leftmargin=*,noitemsep]
+    \item \textbf{ReMASC Eval:} the 10 speakers with genuine clips; 10 random genuine clips per speaker form the enrolment, the remaining genuine clips are target trials. These speakers were never seen by the ReMASC detectors. The TTS speaker (replays only, no genuine clips) cannot be enrolled and is not included.
+    \item \textbf{2017 V2 Eval:} the same construction for the 17 speakers with replays; the 7 speakers with only 10 genuine clips are non-targets only.
+    \item \textbf{2019 PA Dev:} the official ASV protocol (270 enrolment models of 10 speakers, 11 utterances each).
+\end{itemize}
+
+\paragraph{Thresholds.} In a deployed system both thresholds must be fixed before seeing the test data, so they are chosen on held-out data: the ASV threshold at the SV-EER point on the 8 held-out ReMASC Core speakers (the speakers the ReMASC detectors were not trained on), and each detector's threshold at its EER point on held-out data of its own training corpus (ReMASC: held-out Core speakers; 2017 V2: 2017 V2 Dev; 2019 PA: 2019 PA Dev). The same thresholds are then applied to every test set. For reference, results with the CM threshold set at the CM's EER point on the test set itself (which uses the test labels) are also reported.
+
+\subsection{Results}
+\begin{table}[ht]
+\centering
+\small
+\caption{ASV alone: speakers are recognised well, but most replays are accepted (\%; acceptance at the SV-EER operating point of each test set)}
+\label{tab:asv}
+\begin{tabular}{lccc}
+\toprule
+ & \textbf{ReMASC Eval} & \textbf{2017 V2 Eval} & \textbf{2019 PA Dev} \\
+\midrule
+SV-EER (target vs.\ other speakers) & 5.14 & 0.77 & 3.66 \\
+SPF-EER (target vs.\ replays) & 39.79 & 35.77 & 35.55 \\
+SASV-EER & 15.16 & 19.20 & 27.15 \\
+\midrule
+Real users accepted & 94.85 & 99.24 & 96.33 \\
+Replays accepted & 83.62 & 89.03 & 74.27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{ASV + replay detector with thresholds chosen on held-out data (\%). Ideally 100\% of real users and 0\% of replays are accepted. ReMASC detector: mean of 3 seeds.}
+\label{tab:calib}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{ReMASC Eval}} & \multicolumn{3}{c}{\textbf{2017 V2 Eval}} \\
+\textbf{System} & \hd{Real user\\accepted} & \hd{Replay\\accepted} & \hd{SASV-\\EER} & \hd{Real user\\accepted} & \hd{Replay\\accepted} & \hd{SASV-\\EER} \\
+\midrule
+ASV alone & 88.16 & 73.56 & 15.16 & 99.43 & 90.52 & 19.20 \\
+ASV + CM trained on 2019 PA & 45.29 & 11.61 & 46.39 & 37.81 & 10.48 & 45.31 \\
+ASV + CM trained on 2017 V2 & 20.37 & 0.13 & 47.59 & 80.62 & 25.89 & 18.15 \\
+\textbf{ASV + CM trained on ReMASC} & \textbf{77.80} & \textbf{2.29} & 17.31 & \textbf{84.43} & \textbf{14.87} & \textbf{14.46} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{SASV-EER (\%) of the cascades with the CM threshold at the CM's own EER point on each test set (uses the test labels)}
+\label{tab:sasv-eer}
+\begin{tabular}{lccc}
+\toprule
+\textbf{System} & \textbf{ReMASC Eval} & \textbf{2017 V2 Eval} & \textbf{2019 PA Dev} \\
+\midrule
+ASV alone & 15.16 & 19.20 & 27.15 \\
+ASV + CM trained on 2019 PA & 33.89 & 33.62 & \textbf{12.16} \\
+ASV + CM trained on 2017 V2 & 33.14 & 18.15 & 32.32 \\
+\textbf{ASV + CM trained on ReMASC} & \textbf{11.00} & \textbf{14.54} & 33.35 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Replay attacks defeat speaker verification:} the pretrained ASV recognises speakers well (SV-EER 0.77--5.14\%) but accepts 74--89\% of replays of the enrolled speaker (SPF-EER 36--40\%). A replay contains the correct voice, so the ASV cannot reject it on its own.
+    \item \textbf{The ReMASC-trained detector protects the system on both real datasets:} it reduces replay acceptance from 73.6\% to 2.3\% on ReMASC and from 90.5\% to 14.9\% on 2017 V2, a corpus it has never seen. On 2017 V2 the SASV-EER falls from 19.20\% to 14.46\%.
+    \item \textbf{Thresholds learned on ReMASC transfer to a new corpus:} on 2017 V2 the held-out threshold gives 14.46\% SASV-EER, essentially the same as with the test-set CM threshold (14.54\%).
+    \item \textbf{A detector that does not generalise makes the system worse than no detector:} with the 2019 PA detector the SASV-EER on the real datasets is about 45\% (34\% even with the test-set CM threshold), against 15--19\% for the ASV alone, and more than half of the real users are rejected. The 2017 V2 detector's scores saturate (threshold 1.0 on 2017 V2 Dev), so it either accepts many 2017 replays or rejects almost all ReMASC users.
+    \item \textbf{Real $\rightarrow$ simulated still does not transfer:} on 2019 PA Dev only the 2019 PA detector helps (12.16\%), consistent with the earlier cross-dataset results.
+    \item \textbf{About 16--22\% of real users are rejected} by the ReMASC cascade. On ReMASC Eval, about 12\% are already rejected by the ASV (far-field voice-assistant microphones), and the detector rejects about 15\% of genuine clips on both test sets. 8--12\% of genuine clips receive a replay score below 0.01, so no threshold can accept them without also accepting most replays: this is a detector-accuracy problem, not a threshold problem.
+\end{enumerate}
+
+\section{Score Distributions}
+\label{sec:scores}
+Figure~\ref{fig:scores} shows, for each detector (rows) and test set (columns), the share of genuine and replayed clips per score bin. Scores are the detector's genuine probability on a log-odds scale; clips scored with full confidence (probability 0 or 1) fall into the end bins, and the share axis is logarithmic so that these and the overlap between them are both visible. The less the two classes overlap, the lower the EER.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{score_distributions.png}
+\caption{Score distributions of genuine (filled) and replayed (outline) clips for the detectors trained on 2019 PA, 2017 V2 train and ReMASC Core (seed 0 each) on 2019 PA Dev, 2017 V2 Eval and ReMASC Eval.}
+\label{fig:scores}
+\end{figure}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{2019 PA detector:} on its own corpus the classes form two separate humps. On both real datasets the replay hump moves on top of the genuine one: the scores keep their shape but lose their separation.
+    \item \textbf{2017 V2 detector:} its scores are almost binary. On 2017 V2 Eval, all genuine clips are scored genuine, but so is a large share of replays (spike at the right end); the detector is confidently wrong on replay devices it has not seen. On the other corpora both classes spread over the whole range.
+    \item \textbf{ReMASC detector:} on both real datasets most replays receive a confidently replayed score (left end) and most genuine clips a confidently genuine one (right end), with a thin overlap in between. On 2019 PA Dev, many genuine clips are also scored replayed, matching its 34.79\% EER there.
+\end{enumerate}
+
+\section{Next Steps}
+\label{sec:next}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{More playback devices in training:} combine ReMASC with 2017 V2 train, and use the lab dataset once available. Since 2017 V2 Eval is currently the cross-dataset test set, adding 2017 V2 train makes it an in-corpus test; another unseen test set (e.g.\ the lab dataset) would be needed to measure cross-dataset gains.
+    \item \textbf{Reducing real-user rejections} requires a more accurate detector on new speakers and devices rather than a different threshold: more playback devices in training (above), and score-level fusion of ASV and CM instead of a hard cascade.
+    \item \textbf{Speaker verification on 2019 PA Eval} with the official protocol, if the evaluation audio can be obtained.
+\end{enumerate}
+
+\end{document}

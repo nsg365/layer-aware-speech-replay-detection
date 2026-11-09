@@ -1,0 +1,178 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.8in, top=0.9in, bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
+
+\definecolor{primary}{RGB}{24, 76, 120}
+\definecolor{secondary}{RGB}{198, 40, 40}
+\definecolor{accent}{RGB}{46, 125, 50}
+\definecolor{bglight}{RGB}{245, 247, 250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=primary,
+    citecolor=primary
+}
+
+\tcbset{
+    colback=bglight,
+    colframe=primary,
+    fonttitle=\bfseries,
+    coltitle=white,
+    boxrule=0.8pt,
+    arc=2mm,
+    left=3mm, right=3mm, top=2mm, bottom=2mm
+}
+
+\titleformat{\section}{\large\bfseries\color{primary}}{\thesection}{0.8em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{primary}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\small\bfseries\color{secondary}}{\thesubsubsection}{0.8em}{}
+
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\footnotesize \color{gray} BTP 7th Sem: Speech Replay Detection}
+\lhead{\footnotesize \color{gray} IIT Dharwad | Dept. of EECE}
+\rfoot{\footnotesize \color{gray} Page \thepage}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{\color{primary}Speech Replay Attack Detection: Technical Characterization, Baseline Architectures \& Explainability Roadmap}}\\[4pt]
+    {\normalsize \textbf{B.Tech Project (BTP) Presentation \& Progress Report | 7th Semester}}\\[2pt]
+    {\footnotesize \textbf{Department of Electrical, Electronics and Communication Engineering, IIT Dharwad}}\\[4pt]
+    \rule{\textwidth}{0.8pt}
+\end{center}
+
+\vspace{-6pt}
+
+\begin{tcolorbox}[title=Executive Summary \& Core Research Direction, colframe=primary]
+\small
+The primary goal of this project is \textbf{not} simply training a deep learning classifier, but understanding the \textbf{underlying acoustic and frequency-domain properties} that distinguish genuine human speech from replayed speech.
+
+\textbf{Central Research Question:}
+\textit{``Do deep neural networks detect replay attacks by learning physically meaningful acoustic phenomena (loudspeaker non-linearities, room reverberation, high-frequency roll-off), or are they merely exploiting dataset-specific recording channel shortcuts (e.g., specific microphone colorations in training datasets)?''}
+\end{tcolorbox}
+
+\section{Addressing Mentor \& Co-Mentor Alignment Points}
+In recent alignment meetings with the Project Guide and Co-Mentor, several key technical questions and design decisions were established:
+
+\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=2pt, label=\textbf{\arabic*.}]
+    \item \textbf{Ground Truth \& Dataset Supervised Setup}: ASVspoof datasets are \textbf{fully supervised} with ground-truth labels (\texttt{genuine} vs \texttt{spoof}) and detailed metadata (recording device, playback device, room acoustics).
+    \item \textbf{The Inverse Problem \& Blind Deconvolution}: Classical blind deconvolution ($x(t) = s(t) * h_{\text{vocal}} * h_{\text{mic}} * h_{\text{room}}$) is mathematically ill-posed because glottal signals, microphone transfer functions, and room impulse responses are simultaneously unknown. Hence, \textbf{data-driven feature attribution (Grad-CAM, Frequency Sub-band Occlusion, and SHAP)} provides the principled pathway to interpret acoustic discriminators.
+    \item \textbf{The ``Upper Spectrum'' Hypothesis}: Literature suggests replay hardware (loudspeaker frequency limits, DAC/ADC filters) introduces significant distortion above $4\text{--}8\text{ kHz}$. We will empirically test this hypothesis using frequency-domain explainability.
+    \item \textbf{Shortcut Detection}: Quantitative audit revealed that \textbf{100\% of ASVspoof 2017 training spoof audio} was captured with a single microphone (\texttt{R01} = Zoom H6). Explainability will verify whether models detect replay physics or microphone bias.
+\end{enumerate}
+
+\section{The ASVspoof Challenge Landscape (2015 -- 2021)}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}llp{5.5cm}X@{}}
+\toprule
+\textbf{Challenge} & \textbf{Track} & \textbf{Attack Mechanism} & \textbf{Relevance to Replay BTP} \\ \midrule
+\textbf{ASVspoof 2015} & LA & TTS \& Voice Conversion (VC) & Synthetic speech only (Out of scope). \\
+\textbf{ASVspoof 2017 V2} & Replay & \textbf{Physical Replay} (RedDots corpus replayed across 62 real configs) & \textbf{Primary Baseline for 7th Sem}. \\
+\textbf{ASVspoof 2019} & LA / \textbf{PA} & \textbf{PA = Physical Access / Replay} (Controlled RIRs: $T_{60}$, room volume, distances) & \textbf{Phase 2 Benchmark} for controlled acoustic sweeps. \\
+\textbf{ASVspoof 2021} & LA / \textbf{PA} / DF & \textbf{PA = Physical Access / Replay} (Crowd-sourced unconstrained channels) & \textbf{Stress-testing benchmark} for channel mismatch. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{ASVspoof 2017 Version 2.0: Deep Empirical Audit}
+
+\subsection{Audio Format \& Disjoint Partitioning}
+\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=1pt]
+    \item \textbf{Signal Specifications}: 16-bit Linear PCM, $16,000\text{ Hz}$ mono WAV. Lexically controlled across 10 RedDots phrases (\texttt{S01}--\texttt{S10}).
+    \item \textbf{Partitioning}: 18,030 total trials across 42 male speakers (\texttt{M0001}--\texttt{M0042}).
+    \item \textbf{Zero Speaker Leakage}: $\text{Train (10)} \cap \text{Dev (8)} \cap \text{Eval (24)} = \emptyset$.
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}lccccc@{}}
+\toprule
+\textbf{Split} & \textbf{Total Trials} & \textbf{Genuine} & \textbf{Spoof (Replay)} & \textbf{Speakers} & \textbf{Replay Configs $(E, P, R)$} \\ \midrule
+\textbf{Train} & 3,014 & 1,507 (50.0\%) & 1,507 (50.0\%) & 10 (\texttt{M0001}--\texttt{M0010}) & \textbf{3 configs} (\textbf{1 mic}: Zoom H6) \\
+\textbf{Dev} & 1,710 & 760 (44.4\%) & 950 (55.6\%) & 8 (\texttt{M0011}--\texttt{M0018}) & \textbf{10 configs} (7 mics, 6 rooms) \\
+\textbf{Eval} & 13,306 & 1,298 (9.8\%) & 12,008 (90.2\%) & 24 (\texttt{M0019}--\texttt{M0042}) & \textbf{57 configs} (\textbf{86\% Unseen!}) \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Critical Dataset Hazards \& The ``Single-Mic Shortcut''}
+\begin{tcolorbox}[colframe=secondary, title=Scientific Hazard: Single-Microphone Training Shortcut]
+\small
+\textbf{Empirical Finding:} \textbf{100\% of spoofed training audio} was recorded using device \texttt{R01} (Zoom H6 handy recorder), and \textbf{77.5\%} comes from a single room (\texttt{E21}).
+\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=1pt]
+    \item Genuine speech was recorded on consumer smartphones in the RedDots project.
+    \item A deep neural network can easily achieve near-zero training error simply by learning the frequency response or noise floor of the Zoom H6 recorder rather than replay acoustics.
+    \item \textbf{Generalization Gap:} 49 of the 57 evaluation configurations (86\%) are completely unseen in training, causing naive models to degrade significantly on Eval.
+\end{itemize}
+\end{tcolorbox}
+
+\section{Physical Signal Model of Replay Attacks}
+The physical transmission path of acoustic replay involves a double-channel convolution:
+
+\begin{equation}
+x_{\text{replay}}(t) = \Big( \big( s(t) * h_{\text{mic1}}(t) + n_1(t) \big) * h_{\text{spk}}(t) * h_{\text{room}}(t) \Big) * h_{\text{mic2}}(t) + n_2(t)
+\end{equation}
+
+In the frequency domain ($X(f) = \mathcal{F}\{x(t)\}$):
+\begin{equation}
+X_{\text{replay}}(f) = S(f) \cdot \underbrace{H_{\text{mic1}}(f)}_{\text{Source Mic}} \cdot \underbrace{H_{\text{spk}}(f)}_{\text{Loudspeaker}} \cdot \underbrace{H_{\text{room}}(f)}_{\text{Acoustic Room}} \cdot \underbrace{H_{\text{mic2}}(f)}_{\text{Attacker Mic}} + N_{\text{composite}}(f)
+\end{equation}
+
+\textbf{Physical Artifacts to Measure:}
+\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=1pt]
+    \item \textbf{Loudspeaker Distortion ($H_{\text{spk}}$)}: Non-linear harmonic distortion, high-frequency roll-off ($\ge 4\text{ kHz}$).
+    \item \textbf{Room Reverberation ($H_{\text{room}}$)}: Room impulse response tail filling phonetic pauses with reverberant energy.
+    \item \textbf{Noise Floor Elevation ($N_{\text{composite}}$)}: Additive combination of original ambient noise and replay room noise.
+\end{enumerate}
+
+\section{Baseline Architectures \& Explainability Framework}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Category} & \textbf{Method / Model} & \textbf{Technical Implementation \& Role} \\ \midrule
+\textbf{Baselines} & \textbf{CQCC-GMM} & Constant Q Cepstral Coefficients with geometrically spaced frequency bins + GMM classifier (Official ASVspoof baseline). \\
+ & \textbf{LCNN (Light-CNN)} & Max-Feature-Map (MFM) activation on 2D linear/Mel-spectrograms for noise-robust feature selection. \\
+ & \textbf{WavLM} & Pre-trained Self-Supervised foundation model fine-tuned for spoof detection and speaker verification embeddings. \\ \midrule
+\textbf{Explainability} & \textbf{Grad-CAM / LayerCAM} & Computes gradients of spoof class score w.r.t. convolutional feature maps, projecting salient time-frequency regions on spectrograms. \\
+ & \textbf{Frequency Occlusion} & Systematically zeroing sub-bands (0--2 kHz, 2--4 kHz, 4--8 kHz) to quantify EER degradation and verify the upper-spectrum hypothesis. \\
+ & \textbf{SHAP Attribution} & Game-theoretic Shapley values over acoustic features (spectral centroid, roll-off, spectral slope, CQCC static/delta bins). \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{7th Semester Implementation Plan \& Milestones}
+
+\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=2pt, label=\textbf{Phase \arabic*:}]
+    \item \textbf{Baseline Implementation (Weeks 1--3)}: Implement CQCC feature extraction and LCNN / WavLM classifiers on ASVspoof 2017 V2; establish benchmark EER on Dev and Eval splits.
+    \item \textbf{Acoustic Explainability Pipeline (Weeks 4--6)}: Implement 2D Spectrogram Grad-CAM and Sub-band Frequency Occlusion; extract SHAP summary plots on spectral features.
+    \item \textbf{Shortcut vs. Replay Verification (Weeks 7--8)}: Evaluate models across individual recording devices (\texttt{R01} vs \texttt{R02}--\texttt{R25}); prove whether saliency maps correlate with physical replay or microphone bias.
+    \item \textbf{Cross-Challenge Generalization (Weeks 9--10)}: Test trained models on ASVspoof 2019 PA to evaluate robustness across calibrated $T_{60}$ room acoustics and physical distances.
+\end{enumerate}
+
+\end{document}
