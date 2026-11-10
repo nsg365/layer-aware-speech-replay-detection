@@ -25,9 +25,17 @@ codebase_wavelm/     everything after that
   speaker_stats.py          genuine / replayed clips per speaker (2017 V2, 2019 PA, ReMASC)
   sasv_eval.py              speaker verification with replays (pretrained ECAPA ASV + replay detector)
   plot_score_distributions.py   genuine vs replay score histograms per detector and test set
+  phase0_2017_breakdown.py  bootstrap EER intervals, paired tests, 2017 V2 Eval EER per playback device /
+                            environment / recorder code (from the per-clip score files)
+  phase0_playback_subsets.py    playback-device count vs identity in the diversity ablation
+  phase0_remasc_composition.py  ReMASC Eval composition, EER with and without the TTS speaker (server)
+  export_sasv_trials.py     SASV enrolment and trial lists (written to protocols/sasv/)
+  run_phase0_server.sh      Phase 0 jobs that need the lab server (scores, ReMASC metadata, playback reruns)
   scripts/                  feature caching and ReMASC preparation (streamed from the archive)
   run_*.sh                  runners for each experiment group
 outputs/             result JSON files, per-clip CM scores, training logs, figures
+results/runs.jsonl   every run, one line per test set (scripts/collect_runs.py); paper tables come from here
+protocols/sasv/      SASV trial lists
 reports/             weekly progress reports (LaTeX) and figures
 papers/              reference papers
 protocol_V2/         ASVspoof 2017 V2 protocol files

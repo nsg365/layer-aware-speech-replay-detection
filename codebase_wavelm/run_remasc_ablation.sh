@@ -22,6 +22,7 @@
 #   PER_CLASS=900 ./codebase_wavelm/run_remasc_ablation.sh playback 2>&1 | tee outputs/logs/remasc_abl_playback.out
 # Options (environment): PER_CLASS (required for playback/recorder/env; 1507 for size),
 #   SEEDS ("0"; "0 1 2" for size), MAX_COMBOS (5 subsets per subset size),
+#   SUBSETS_OVERRIDE (train exactly these subsets, space-separated, e.g. "1,2 1,2,3,4"),
 #   IDS (values to vary, e.g. IDS=1,2,3,4 for playback leaves out the vehicle speaker, which only
 #   exists in the vehicle environment).
 # ==============================================================================
@@ -68,8 +69,13 @@ else
         exit 1
     fi
     SEEDS="${SEEDS:-0}"
-    mapfile -t SUBSETS < <(python "${SCRIPT_DIR}/remasc_ablation_plan.py" --remasc_dir "${REMASC_DIR}" \
-                              --combos "${AXIS}" --max_combos "${MAX_COMBOS}" ${IDS:+--ids "${IDS}"})
+    if [ -n "${SUBSETS_OVERRIDE:-}" ]; then
+        # Space-separated subsets, e.g. SUBSETS_OVERRIDE="1,2 1 4 1,2,3,4"
+        read -r -a SUBSETS <<< "${SUBSETS_OVERRIDE}"
+    else
+        mapfile -t SUBSETS < <(python "${SCRIPT_DIR}/remasc_ablation_plan.py" --remasc_dir "${REMASC_DIR}" \
+                                  --combos "${AXIS}" --max_combos "${MAX_COMBOS}" ${IDS:+--ids "${IDS}"})
+    fi
 fi
 
 OUT_JSON="outputs/ecapa_remasc_ablation.json"

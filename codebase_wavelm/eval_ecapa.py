@@ -19,6 +19,32 @@ from train_ecapa import get_device, parse_layers, WaveformDataset, score, remasc
 from eval import evaluate_eer
 
 
+def pa2021_audio_dir(root):
+    """The flac folder of the extracted 2021 PA eval parts."""
+    for d, _, files in os.walk(root):
+        if any(f.endswith(".flac") for f in files[:50]):
+            return d
+    raise FileNotFoundError(f"no .flac files under {root}")
+
+
+def pa2021_items(root, subset):
+    """
+    (trial id, label 1 = bona fide) from keys/PA/CM/trial_metadata.txt, whose columns are
+    speaker, trial, ASV room, ASV mic, distance, attacker room, attacker mic, replay device,
+    attacker distance, key, trim, subset.
+    """
+    path = os.path.join(root, "keys", "PA", "CM", "trial_metadata.txt")
+    items = []
+    with open(path) as f:
+        for line in f:
+            p = line.split()
+            if len(p) >= 12 and p[11] == subset:
+                items.append((p[1], 1 if p[9] == "bonafide" else 0))
+    if not items:
+        raise ValueError(f"no trials with subset '{subset}' in {path}")
+    return items
+
+
 def main():
     parser = argparse.ArgumentParser(description="Evaluate trained ECAPA checkpoints on extra test sets")
     parser.add_argument("--checkpoints", nargs="+", required=True)
@@ -31,6 +57,10 @@ def main():
     parser.add_argument("--audio_2017_dev", default=None, help="2017 V2 dev wav directory (optional)")
     parser.add_argument("--protocol_2017_dev", default=None)
     parser.add_argument("--pa2019_dir", default=None, help="ASVspoof2019_PA/PA directory (tests 2019 PA dev)")
+    parser.add_argument("--pa2021_dir", default=None,
+                        help="ASVspoof 2021 PA root (download_asvspoof2021_pa.sh DEST: audio + keys/)")
+    parser.add_argument("--pa2021_subsets", default="hidden",
+                        help="Comma-separated values of the metadata's subset column to test (eval, progress, hidden)")
     parser.add_argument("--scores_dir", default=None, help="Also save per-clip scores here")
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--num_workers", type=int, default=8)
@@ -52,8 +82,12 @@ def main():
         proto = os.path.join(args.pa2019_dir, "ASVspoof2019_PA_cm_protocols", "ASVspoof2019.PA.cm.dev.trl.txt")
         tests.append(("2019_dev", "2019 dev", os.path.join(args.pa2019_dir, "ASVspoof2019_PA_dev", "flac"),
                       [(e.file_id, e.label) for e in parse_protocol(proto)], "flac"))
+    if args.pa2021_dir:
+        for subset in args.pa2021_subsets.split(","):
+            tests.append((f"2021pa_{subset}", f"2021 PA {subset}", pa2021_audio_dir(args.pa2021_dir),
+                          pa2021_items(args.pa2021_dir, subset), "flac"))
     if not tests:
-        parser.error("Give --remasc_dir, --audio_2017 with --protocol_2017, and/or --pa2019_dir")
+        parser.error("Give --remasc_dir, --audio_2017 with --protocol_2017, --pa2019_dir and/or --pa2021_dir")
 
     device = get_device()
     nw = 0 if device.type == "mps" else args.num_workers
