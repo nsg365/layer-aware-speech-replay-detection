@@ -34,15 +34,15 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Work in whichever directory holds outputs/cqt_cache (next to the code, or the
+# Work in whichever directory holds outputs/checkpoints (next to the code, or the
 # repo root one level up). Override with WORK_DIR=/path if needed.
 if [ -z "${WORK_DIR:-}" ]; then
-    if [ -d "${SCRIPT_DIR}/outputs/cqt_cache" ]; then
+    if [ -d "${SCRIPT_DIR}/outputs/checkpoints" ]; then
         WORK_DIR="${SCRIPT_DIR}"
-    elif [ -d "${SCRIPT_DIR}/../outputs/cqt_cache" ]; then
+    elif [ -d "${SCRIPT_DIR}/../outputs" ]; then
         WORK_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
     else
-        echo "ERROR: Could not find outputs/cqt_cache next to or above ${SCRIPT_DIR}. Set WORK_DIR."
+        echo "ERROR: Could not find outputs/ next to or above ${SCRIPT_DIR}. Set WORK_DIR."
         exit 1
     fi
 fi
@@ -83,23 +83,11 @@ fi
 TRAIN_PROTO="${DATA_ROOT}/ASVspoof2019_PA_cm_protocols/ASVspoof2019.PA.cm.train.trn.txt"
 DEV_PROTO="${DATA_ROOT}/ASVspoof2019_PA_cm_protocols/ASVspoof2019.PA.cm.dev.trl.txt"
 
-CQT_TRAIN="outputs/cqt_cache/train"
-CQT_DEV="outputs/cqt_cache/dev"
-CQT_2017="outputs/cqt_cache/2017_eval"
-WAVLM_TRAIN="outputs/wavlm_cache/train"
-WAVLM_DEV="outputs/wavlm_cache/dev"
-WAVLM_2017="outputs/wavlm_cache/2017_eval"
 LOG_DIR="outputs/logs"
 CHECKPOINT_DIR="outputs/checkpoints"
 
 mkdir -p "${LOG_DIR}" "${CHECKPOINT_DIR}"
 
-for d in "${CQT_TRAIN}" "${CQT_DEV}" "${CQT_2017}" "${WAVLM_TRAIN}" "${WAVLM_DEV}" "${WAVLM_2017}"; do
-    if [ ! -d "$d" ] || [ -z "$(ls -A "$d" 2>/dev/null)" ]; then
-        echo "ERROR: Required feature cache directory is missing or empty: $d"
-        exit 1
-    fi
-done
 
 # ── Locate raw audio ─────────────────────────────────────────
 TRAIN_AUDIO="${DATA_ROOT}/ASVspoof2019_PA_train/flac"
