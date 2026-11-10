@@ -27,21 +27,22 @@ def pa2021_audio_dir(root):
     raise FileNotFoundError(f"no .flac files under {root}")
 
 
-def pa2021_items(root, subset):
+def pa2021_items(root, spec):
     """
-    (trial id, label 1 = bona fide) from keys/PA/CM/trial_metadata.txt, whose columns are
-    speaker, trial, ASV room, ASV mic, distance, attacker room, attacker mic, replay device,
-    attacker distance, key, trim, subset.
+    (trial id, label 1 = bona fide) for spec 'subset' or 'subset:trim|notrim' from
+    keys/PA/CM/trial_metadata.txt, whose columns are speaker, trial, ASV room, ASV mic, distance,
+    attacker room, attacker mic, replay device, attacker distance, key, trim, subset.
     """
+    subset, _, trim = spec.partition(":")
     path = os.path.join(root, "keys", "PA", "CM", "trial_metadata.txt")
     items = []
     with open(path) as f:
         for line in f:
             p = line.split()
-            if len(p) >= 12 and p[11] == subset:
+            if len(p) >= 12 and p[11] == subset and (not trim or p[10] == trim):
                 items.append((p[1], 1 if p[9] == "bonafide" else 0))
     if not items:
-        raise ValueError(f"no trials with subset '{subset}' in {path}")
+        raise ValueError(f"no trials for '{spec}' in {path}")
     return items
 
 
@@ -59,8 +60,9 @@ def main():
     parser.add_argument("--pa2019_dir", default=None, help="ASVspoof2019_PA/PA directory (tests 2019 PA dev)")
     parser.add_argument("--pa2021_dir", default=None,
                         help="ASVspoof 2021 PA root (download_asvspoof2021_pa.sh DEST: audio + keys/)")
-    parser.add_argument("--pa2021_subsets", default="hidden",
-                        help="Comma-separated values of the metadata's subset column to test (eval, progress, hidden)")
+    parser.add_argument("--pa2021_subsets", default="hidden:trim,hidden:notrim",
+                        help="Comma-separated subset[:trim|notrim] of the metadata (eval, progress, hidden). The "
+                             "official README calls hidden:trim real-replayed and hidden:notrim simulated")
     parser.add_argument("--scores_dir", default=None, help="Also save per-clip scores here")
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--num_workers", type=int, default=8)
@@ -83,9 +85,9 @@ def main():
         tests.append(("2019_dev", "2019 dev", os.path.join(args.pa2019_dir, "ASVspoof2019_PA_dev", "flac"),
                       [(e.file_id, e.label) for e in parse_protocol(proto)], "flac"))
     if args.pa2021_dir:
-        for subset in args.pa2021_subsets.split(","):
-            tests.append((f"2021pa_{subset}", f"2021 PA {subset}", pa2021_audio_dir(args.pa2021_dir),
-                          pa2021_items(args.pa2021_dir, subset), "flac"))
+        for spec in args.pa2021_subsets.split(","):
+            tests.append((f"2021pa_{spec.replace(':', '_')}", f"2021 PA {spec}", pa2021_audio_dir(args.pa2021_dir),
+                          pa2021_items(args.pa2021_dir, spec), "flac"))
     if not tests:
         parser.error("Give --remasc_dir, --audio_2017 with --protocol_2017, --pa2019_dir and/or --pa2021_dir")
 

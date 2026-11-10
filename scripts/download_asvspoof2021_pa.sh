@@ -9,6 +9,7 @@
 #
 # Usage, inside tmux/screen on the lab server (it takes hours):
 #   DEST=/path/with/space ./scripts/download_asvspoof2021_pa.sh 2>&1 | tee download_2021pa.log
+#   PARALLEL=7 DEST=... ./scripts/download_asvspoof2021_pa.sh ...   (all parts at once; needs ~95 GB free)
 # DEST defaults to ./ASVspoof2021_PA. Result:
 #   DEST/ASVspoof2021_PA_eval/flac/*.flac   audio
 #   DEST/keys/PA/...                        keys and metadata (CM/trial_metadata.txt)
@@ -17,13 +18,14 @@ set -euo pipefail
 
 DEST="${DEST:-$(pwd)/ASVspoof2021_PA}"
 NEED_GB=60
+[ "${PARALLEL:-1}" -gt 1 ] && NEED_GB=95   # all archives on disk at once
 mkdir -p "${DEST}"
 cd "${DEST}"
 
 FREE_GB=$(df -Pk . | awk 'NR==2 {print int($4 / 1024 / 1024)}')
 echo "Destination: ${DEST} | free: ${FREE_GB} GB"
 if [ "${FREE_GB}" -lt "${NEED_GB}" ] && [ ! -f .parts_done_06 ]; then
-    echo "ERROR: need about ${NEED_GB} GB free here (45 GB audio + one 7 GB part in flight). Set DEST elsewhere."
+    echo "ERROR: need about ${NEED_GB} GB free here. Set DEST elsewhere."
     exit 1
 fi
 
@@ -53,13 +55,31 @@ PARTS=(
     "05 01b1a1986bd0a33cb9e659c44c1afeef"
     "06 59c33780f525e3b324cd0f8a4ecf08cb"
 )
+fetch() {  # part number; resumes a partial file
+    local f="ASVspoof2021_PA_eval_part$1.tar.gz"
+    wget -c --progress=dot:giga --tries=20 --retry-connrefused --waitretry=30 -O "${f}" \
+        "https://zenodo.org/records/4834716/files/${f}?download=1"
+}
+
+# PARALLEL=N downloads up to N missing parts at once first (Zenodo limits the speed per connection).
+# All archives are then on disk together (about 45 GB more at the peak, 90 GB in total).
+if [ "${PARALLEL:-1}" -gt 1 ]; then
+    todo=()
+    for p in "${PARTS[@]}"; do
+        read -r n _ <<< "${p}"
+        [ -f ".parts_done_${n}" ] || todo+=("${n}")
+    done
+    echo "=== downloading parts ${todo[*]:-none}, ${PARALLEL} at a time"
+    export -f fetch
+    printf '%s\n' "${todo[@]}" | xargs -P "${PARALLEL}" -I{} bash -c 'fetch {} && echo "part {}: downloaded"'
+fi
+
 for p in "${PARTS[@]}"; do
     read -r n md5 <<< "${p}"
     f="ASVspoof2021_PA_eval_part${n}.tar.gz"
     if [ -f ".parts_done_${n}" ]; then echo "part ${n}: done, skipping"; continue; fi
     echo "=== part ${n}"
-    wget -c --tries=20 --retry-connrefused --waitretry=30 -O "${f}" \
-        "https://zenodo.org/records/4834716/files/${f}?download=1"
+    fetch "${n}"
     check_md5 "${f}" "${md5}"
     tar -xzf "${f}"
     touch ".parts_done_${n}"
