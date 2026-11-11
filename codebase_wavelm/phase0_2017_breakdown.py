@@ -19,16 +19,18 @@ import numpy as np
 
 from evaluation.bootstrap import read_scores, eer, eer_ci, paired_test
 
-# Seed-0 run of each training corpus; ReMASC also has seeds 1 and 2.
+# All seeds of each training corpus, seed 0 first (paired tests use seed 0). Seeds without a score
+# file for a test set are skipped (the 2021 PA subsets have seed 0 only).
+B = "ecapa_sb_wavlm_L0-4_c512_trim40"
 MODELS = collections.OrderedDict([
-    ("2019 PA", ["ecapa_sb_wavlm_L0-4_c512_trim40"]),
-    ("2017 V2 train", ["train2017_ecapa_sb_wavlm_L0-4_c512_trim40"]),
-    ("ReMASC Core", ["trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40",
-                     "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1",
-                     "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2"]),
+    ("2019 PA", [B] + [f"{B}_seed{i}" for i in range(1, 5)]),
+    ("2017 V2 train", [f"train2017_{B}"] + [f"train2017_{B}_seed{i}" for i in (1, 2)]),
+    ("ReMASC Core", [f"trainremasc_{B}"] + [f"trainremasc_{B}_seed{i}" for i in (1, 2)]),
+    ("ReMASC size-matched", [f"trainremasc_{B}_n1507"] + [f"trainremasc_{B}_n1507_seed{i}" for i in (1, 2)]),
 ])
-TEST_SETS = ("2017_eval", "remasc_eval", "2019_dev")
-PAIRS = (("ReMASC Core", "2017 V2 train"), ("ReMASC Core", "2019 PA"), ("2017 V2 train", "2019 PA"))
+TEST_SETS = ("2017_eval", "remasc_eval", "2019_dev", "2021pa_hidden_trim", "2021pa_hidden_notrim")
+PAIRS = (("ReMASC Core", "2017 V2 train"), ("ReMASC Core", "2019 PA"), ("2017 V2 train", "2019 PA"),
+         ("ReMASC size-matched", "2017 V2 train"))
 FACTORS = (("playback", 5), ("env", 4), ("recorder", 6))  # protocol column of each code
 
 
@@ -63,13 +65,20 @@ def main():
     summary, seed0 = {}, {}
     for test in TEST_SETS:
         for name, runs in MODELS.items():
+            runs = [r for r in runs if os.path.exists(os.path.join(args.scores_dir, f"{r}__{test}.txt"))]
+            if not runs:
+                continue
             per_run = [load(args.scores_dir, r, test) for r in runs]
             ids, labels = per_run[0][0], per_run[0][1]
             assert all((p[0] == ids).all() for p in per_run), f"clip lists differ for {name} on {test}"
             entry = {"runs": {}}
+            eers = []
             for r, (_, _, s) in zip(runs, per_run):
                 e, lo, hi = eer_ci(labels, s, args.n_boot)
                 entry["runs"][r] = {"eer": round(e, 2), "ci95": [round(lo, 2), round(hi, 2)]}
+                eers.append(e)
+            entry["seed_mean"], entry["seed_sd"] = round(float(np.mean(eers)), 2), \
+                round(float(np.std(eers, ddof=1)), 2) if len(eers) > 1 else None
             if len(runs) > 1:
                 e, lo, hi = eer_ci(labels, np.mean([p[2] for p in per_run], axis=0), args.n_boot)
                 entry["score_average"] = {"eer": round(e, 2), "ci95": [round(lo, 2), round(hi, 2)]}
@@ -83,6 +92,8 @@ def main():
     paired = {}
     for test in TEST_SETS:
         for a, b in PAIRS:
+            if (test, a) not in seed0 or (test, b) not in seed0:
+                continue
             ids_a, labels, s_a = seed0[(test, a)]
             ids_b, _, s_b = seed0[(test, b)]
             assert (ids_a == ids_b).all()

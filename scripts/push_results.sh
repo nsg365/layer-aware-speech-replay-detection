@@ -5,7 +5,7 @@
 #   ./scripts/push_results.sh
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-for p in outputs/*.json outputs/logs outputs/cm_scores outputs/phase0 protocols results; do
+for p in outputs/*.json outputs/logs outputs/cm_scores outputs/cm_scores_logit outputs/phase0 protocols results; do
     if [ -e "$p" ]; then git add -- "$p"; fi   # one at a time: a missing path would make git add skip all
 done
 if git diff --cached --quiet; then

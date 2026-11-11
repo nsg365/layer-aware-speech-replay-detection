@@ -109,8 +109,12 @@ def extract(extractor, wav, device):
         return extractor(wav)
 
 
-def score(extractor, model, loader, device, desc):
-    """Bonafide scores and labels; for bi-resolution models also mean cos(e1, e2) and branch-1 attention."""
+def score(extractor, model, loader, device, desc, logits=False):
+    """
+    Bonafide scores and labels; for bi-resolution models also mean cos(e1, e2) and branch-1 attention.
+    Scores are the softmax probability of the bonafide class, or with logits=True its log-odds (logit
+    difference), which ranks clips the same way but does not saturate at 0 or 1, so scores do not tie.
+    """
     model.eval()
     bires = isinstance(model, WavLMBiResECAPA)
     scores, labels, cos_sum, alpha_sum, n = [], [], 0.0, 0.0, 0
@@ -123,7 +127,7 @@ def score(extractor, model, loader, device, desc):
                 alpha_sum += alpha[:, 0].sum().item()
             else:
                 out = model(feats)
-            scores.extend(torch.softmax(out, dim=1)[:, 1].cpu().numpy())
+            scores.extend((out[:, 1] - out[:, 0] if logits else torch.softmax(out, dim=1)[:, 1]).cpu().numpy())
             labels.extend(np.asarray(y))
             n += wav.size(0)
     diag = {"cos_e1_e2": cos_sum / n, "attn_branch1": alpha_sum / n} if bires else {}

@@ -7,6 +7,9 @@
 #              lists (0.3); CPU only, needs only meta.csv and outputs/cm_scores
 #   playback   the playback-device pair never trained (ATH-AD700X + iPod Touch, no Sony speaker)
 #              with 3 seeds, and seeds 1-2 for the k=1 and k=4 cells (0.4); about 13 runs
+#   logits     the scores step plus both 2021 PA hidden subsets for every main-table checkpoint, scored
+#              with log-odds instead of probabilities (outputs/cm_scores_logit/): the 2017-trained models
+#              give many clips a probability of exactly 1.0, so their EER is not defined on probabilities
 #   pa2021     ASVspoof 2021 PA (0.7, inference only): the seed-0 model of each training corpus on the
 #              two hidden subsets (real-replayed trimmed, simulated untrimmed; 67k trials each).
 #              PA2021_ALL=1 adds the other seeds; PA2021_EVAL=1 runs the seed-0 models on the full eval
@@ -17,6 +20,7 @@
 #   ./codebase_wavelm/run_phase0_server.sh remasc   2>&1 | tee outputs/logs/phase0_remasc.out
 #   ./codebase_wavelm/run_phase0_server.sh playback 2>&1 | tee outputs/logs/phase0_playback.out
 #   ./codebase_wavelm/run_phase0_server.sh pa2021   2>&1 | tee outputs/logs/phase0_pa2021.out
+#   ./codebase_wavelm/run_phase0_server.sh logits   2>&1 | tee outputs/logs/phase0_logits.out
 # Then copy back: outputs/cm_scores/, outputs/phase0/, protocols/sasv/, outputs/ecapa_remasc_ablation.json,
 # outputs/ecapa_crosseval.json, outputs/ecapa_2021pa.json.
 # Paths: REMASC_DIR, AUDIO_2017, AUDIO_2017_DEV, PA2019_DIR, PA2021_DIR (defaults: next to the repo or in ~/nihar_sagar).
@@ -24,7 +28,7 @@
 set -euo pipefail
 
 STEP="${1:-}"
-case "${STEP}" in scores|remasc|playback|pa2021) ;; *) echo "Usage: $0 scores|remasc|playback|pa2021"; exit 1 ;; esac
+case "${STEP}" in scores|remasc|playback|pa2021|logits) ;; *) echo "Usage: $0 scores|remasc|playback|pa2021|logits"; exit 1 ;; esac
 if [ "${CONDA_DEFAULT_ENV:-}" != "nihar_sagar" ]; then
     echo "ERROR: Activate the nihar_sagar Conda environment first (conda activate nihar_sagar)."
     exit 1
@@ -103,4 +107,13 @@ if [ "${STEP}" = "pa2021" ]; then
                           "outputs/checkpoints/trainremasc_${B}_best.pt" --num_workers "${NUM_WORKERS}" \
             --scores_dir outputs/cm_scores --out_json outputs/ecapa_2021pa.json
     fi
+fi
+
+if [ "${STEP}" = "logits" ]; then
+    main_checkpoints
+    python "${SCRIPT_DIR}/eval_ecapa.py" --checkpoints "${CKPTS[@]}" --logits --remasc_dir "${REMASC_DIR}" --remasc_core_dev \
+        --audio_2017 "${AUDIO_2017}" --protocol_2017 "${PROTO_2017}" \
+        --audio_2017_dev "${AUDIO_2017_DEV}" --protocol_2017_dev "${PROTO_2017_DEV}" \
+        --pa2019_dir "${PA2019_DIR}" ${PA2021_DIR:+--pa2021_dir "${PA2021_DIR}" --pa2021_subsets hidden:trim,hidden:notrim} \
+        --num_workers "${NUM_WORKERS}" --scores_dir outputs/cm_scores_logit --out_json outputs/ecapa_logit.json
 fi

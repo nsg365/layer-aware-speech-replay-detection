@@ -64,6 +64,8 @@ def main():
                         help="Comma-separated subset[:trim|notrim] of the metadata (eval, progress, hidden). The "
                              "official README calls hidden:trim real-replayed and hidden:notrim simulated")
     parser.add_argument("--scores_dir", default=None, help="Also save per-clip scores here")
+    parser.add_argument("--logits", action="store_true",
+                        help="Score with the bonafide log-odds instead of the probability (no saturation ties)")
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--num_workers", type=int, default=8)
     parser.add_argument("--out_json", default="outputs/ecapa_crosseval.json")
@@ -116,7 +118,7 @@ def main():
             ds = WaveformDataset(audio, items, ext, a.get("max_len", 64000), random_crop=False,
                                  trim_db=a.get("trim_db", 0))
             loader = DataLoader(ds, batch_size=args.batch_size, shuffle=False, num_workers=nw)
-            scores, labels, _ = score(extractor, model, loader, device, f"{name} | {label}")
+            scores, labels, _ = score(extractor, model, loader, device, f"{name} | {label}", logits=args.logits)
             entry[f"eer_{key}"] = round(evaluate_eer(scores, labels)[0] * 100.0, 2)
             if args.scores_dir:
                 os.makedirs(args.scores_dir, exist_ok=True)

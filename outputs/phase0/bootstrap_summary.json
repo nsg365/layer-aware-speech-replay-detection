@@ -10,7 +10,44 @@
               33.75,
               36.91
             ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+            "eer": 37.37,
+            "ci95": [
+              35.75,
+              38.54
+            ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+            "eer": 32.97,
+            "ci95": [
+              31.59,
+              34.65
+            ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed3": {
+            "eer": 33.3,
+            "ci95": [
+              31.81,
+              34.67
+            ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed4": {
+            "eer": 32.66,
+            "ci95": [
+              31.04,
+              34.3
+            ]
           }
+        },
+        "seed_mean": 34.32,
+        "seed_sd": 1.99,
+        "score_average": {
+          "eer": 32.97,
+          "ci95": [
+            31.59,
+            34.74
+          ]
         },
         "n_genuine": 1298,
         "n_replay": 12008
@@ -23,7 +60,30 @@
               25.21,
               26.8
             ]
+          },
+          "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+            "eer": 25.89,
+            "ci95": [
+              25.04,
+              26.65
+            ]
+          },
+          "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+            "eer": 29.26,
+            "ci95": [
+              28.44,
+              30.03
+            ]
           }
+        },
+        "seed_mean": 27.06,
+        "seed_sd": 1.9,
+        "score_average": {
+          "eer": 22.2,
+          "ci95": [
+            21.49,
+            23.04
+          ]
         },
         "n_genuine": 1298,
         "n_replay": 12008
@@ -52,11 +112,49 @@
             ]
           }
         },
+        "seed_mean": 15.2,
+        "seed_sd": 0.3,
         "score_average": {
           "eer": 14.55,
           "ci95": [
             13.63,
             15.5
+          ]
+        },
+        "n_genuine": 1298,
+        "n_replay": 12008
+      },
+      "ReMASC size-matched": {
+        "runs": {
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_n1507": {
+            "eer": 17.18,
+            "ci95": [
+              16.1,
+              18.12
+            ]
+          },
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_n1507_seed1": {
+            "eer": 15.8,
+            "ci95": [
+              15.01,
+              16.72
+            ]
+          },
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_n1507_seed2": {
+            "eer": 15.48,
+            "ci95": [
+              14.48,
+              16.57
+            ]
+          }
+        },
+        "seed_mean": 16.16,
+        "seed_sd": 0.9,
+        "score_average": {
+          "eer": 14.95,
+          "ci95": [
+            14.1,
+            15.79
           ]
         },
         "n_genuine": 1298,
@@ -72,7 +170,44 @@
               38.2,
               40.46
             ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+            "eer": 34.37,
+            "ci95": [
+              33.38,
+              35.45
+            ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+            "eer": 38.77,
+            "ci95": [
+              37.73,
+              39.85
+            ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed3": {
+            "eer": 36.5,
+            "ci95": [
+              35.37,
+              37.77
+            ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed4": {
+            "eer": 38.1,
+            "ci95": [
+              36.97,
+              39.23
+            ]
           }
+        },
+        "seed_mean": 37.4,
+        "seed_sd": 1.98,
+        "score_average": {
+          "eer": 36.64,
+          "ci95": [
+            35.5,
+            38.15
+          ]
         },
         "n_genuine": 2118,
         "n_replay": 14162
@@ -85,7 +220,30 @@
               34.89,
               37.39
             ]
+          },
+          "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+            "eer": 37.3,
+            "ci95": [
+              36.21,
+              38.48
+            ]
+          },
+          "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+            "eer": 39.55,
+            "ci95": [
+              38.24,
+              40.6
+            ]
           }
+        },
+        "seed_mean": 37.64,
+        "seed_sd": 1.77,
+        "score_average": {
+          "eer": 37.87,
+          "ci95": [
+            36.64,
+            39.14
+          ]
         },
         "n_genuine": 2118,
         "n_replay": 14162
@@ -114,11 +272,49 @@
             ]
           }
         },
+        "seed_mean": 14.47,
+        "seed_sd": 0.49,
         "score_average": {
           "eer": 14.21,
           "ci95": [
             13.27,
             15.15
+          ]
+        },
+        "n_genuine": 2118,
+        "n_replay": 14162
+      },
+      "ReMASC size-matched": {
+        "runs": {
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_n1507": {
+            "eer": 21.25,
+            "ci95": [
+              20.26,
+              22.38
+            ]
+          },
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_n1507_seed1": {
+            "eer": 16.02,
+            "ci95": [
+              15.11,
+              17.14
+            ]
+          },
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_n1507_seed2": {
+            "eer": 22.23,
+            "ci95": [
+              21.25,
+              23.24
+            ]
+          }
+        },
+        "seed_mean": 19.83,
+        "seed_sd": 3.34,
+        "score_average": {
+          "eer": 17.42,
+          "ci95": [
+            16.53,
+            18.27
           ]
         },
         "n_genuine": 2118,
@@ -134,7 +330,44 @@
               12.22,
               13.02
             ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+            "eer": 12.39,
+            "ci95": [
+              12.03,
+              12.83
+            ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+            "eer": 12.5,
+            "ci95": [
+              12.07,
+              13.02
+            ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed3": {
+            "eer": 12.02,
+            "ci95": [
+              11.59,
+              12.39
+            ]
+          },
+          "ecapa_sb_wavlm_L0-4_c512_trim40_seed4": {
+            "eer": 12.57,
+            "ci95": [
+              12.15,
+              12.97
+            ]
           }
+        },
+        "seed_mean": 12.42,
+        "seed_sd": 0.24,
+        "score_average": {
+          "eer": 11.89,
+          "ci95": [
+            11.46,
+            12.24
+          ]
         },
         "n_genuine": 5400,
         "n_replay": 24300
@@ -147,7 +380,30 @@
               28.89,
               30.21
             ]
+          },
+          "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+            "eer": 32.7,
+            "ci95": [
+              32.05,
+              33.39
+            ]
+          },
+          "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+            "eer": 33.5,
+            "ci95": [
+              32.86,
+              34.13
+            ]
           }
+        },
+        "seed_mean": 31.91,
+        "seed_sd": 2.1,
+        "score_average": {
+          "eer": 31.46,
+          "ci95": [
+            30.81,
+            32.09
+          ]
         },
         "n_genuine": 5400,
         "n_replay": 24300
@@ -176,6 +432,8 @@
             ]
           }
         },
+        "seed_mean": 34.91,
+        "seed_sd": 0.91,
         "score_average": {
           "eer": 34.59,
           "ci95": [
@@ -185,6 +443,136 @@
         },
         "n_genuine": 5400,
         "n_replay": 24300
+      },
+      "ReMASC size-matched": {
+        "runs": {
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_n1507": {
+            "eer": 34.07,
+            "ci95": [
+              33.35,
+              34.8
+            ]
+          },
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_n1507_seed1": {
+            "eer": 34.14,
+            "ci95": [
+              33.43,
+              34.96
+            ]
+          },
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_n1507_seed2": {
+            "eer": 32.42,
+            "ci95": [
+              31.79,
+              33.28
+            ]
+          }
+        },
+        "seed_mean": 33.55,
+        "seed_sd": 0.97,
+        "score_average": {
+          "eer": 32.98,
+          "ci95": [
+            32.28,
+            33.72
+          ]
+        },
+        "n_genuine": 5400,
+        "n_replay": 24300
+      }
+    },
+    "2021pa_hidden_trim": {
+      "2019 PA": {
+        "runs": {
+          "ecapa_sb_wavlm_L0-4_c512_trim40": {
+            "eer": 46.74,
+            "ci95": [
+              46.26,
+              47.29
+            ]
+          }
+        },
+        "seed_mean": 46.74,
+        "seed_sd": null,
+        "n_genuine": 9045,
+        "n_replay": 58320
+      },
+      "2017 V2 train": {
+        "runs": {
+          "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+            "eer": 29.18,
+            "ci95": [
+              28.66,
+              29.73
+            ]
+          }
+        },
+        "seed_mean": 29.18,
+        "seed_sd": null,
+        "n_genuine": 9045,
+        "n_replay": 58320
+      },
+      "ReMASC Core": {
+        "runs": {
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+            "eer": 24.73,
+            "ci95": [
+              24.16,
+              25.43
+            ]
+          }
+        },
+        "seed_mean": 24.73,
+        "seed_sd": null,
+        "n_genuine": 9045,
+        "n_replay": 58320
+      }
+    },
+    "2021pa_hidden_notrim": {
+      "2019 PA": {
+        "runs": {
+          "ecapa_sb_wavlm_L0-4_c512_trim40": {
+            "eer": 50.81,
+            "ci95": [
+              50.27,
+              51.31
+            ]
+          }
+        },
+        "seed_mean": 50.81,
+        "seed_sd": null,
+        "n_genuine": 9045,
+        "n_replay": 58320
+      },
+      "2017 V2 train": {
+        "runs": {
+          "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+            "eer": 26.4,
+            "ci95": [
+              25.8,
+              26.84
+            ]
+          }
+        },
+        "seed_mean": 26.4,
+        "seed_sd": null,
+        "n_genuine": 9045,
+        "n_replay": 58320
+      },
+      "ReMASC Core": {
+        "runs": {
+          "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+            "eer": 23.55,
+            "ci95": [
+              23.03,
+              24.08
+            ]
+          }
+        },
+        "seed_mean": 23.55,
+        "seed_sd": null,
+        "n_genuine": 9045,
+        "n_replay": 58320
       }
     }
   },
@@ -213,6 +601,14 @@
       ],
       "p": 0.001
     },
+    "2017_eval: ReMASC size-matched - 2017 V2 train": {
+      "diff": -8.85,
+      "ci95": [
+        -10.1,
+        -7.71
+      ],
+      "p": 0.001
+    },
     "remasc_eval: ReMASC Core - 2017 V2 train": {
       "diff": -21.43,
       "ci95": [
@@ -237,6 +633,14 @@
       ],
       "p": 0.001
     },
+    "remasc_eval: ReMASC size-matched - 2017 V2 train": {
+      "diff": -14.82,
+      "ci95": [
+        -16.15,
+        -13.41
+      ],
+      "p": 0.001
+    },
     "2019_dev: ReMASC Core - 2017 V2 train": {
       "diff": 5.27,
       "ci95": [
@@ -258,6 +662,62 @@
       "ci95": [
         16.22,
         17.61
+      ],
+      "p": 0.001
+    },
+    "2019_dev: ReMASC size-matched - 2017 V2 train": {
+      "diff": 4.55,
+      "ci95": [
+        3.72,
+        5.35
+      ],
+      "p": 0.001
+    },
+    "2021pa_hidden_trim: ReMASC Core - 2017 V2 train": {
+      "diff": -4.45,
+      "ci95": [
+        -4.95,
+        -3.81
+      ],
+      "p": 0.001
+    },
+    "2021pa_hidden_trim: ReMASC Core - 2019 PA": {
+      "diff": -22.01,
+      "ci95": [
+        -22.74,
+        -21.18
+      ],
+      "p": 0.001
+    },
+    "2021pa_hidden_trim: 2017 V2 train - 2019 PA": {
+      "diff": -17.57,
+      "ci95": [
+        -18.3,
+        -16.83
+      ],
+      "p": 0.001
+    },
+    "2021pa_hidden_notrim: ReMASC Core - 2017 V2 train": {
+      "diff": -2.85,
+      "ci95": [
+        -3.31,
+        -2.13
+      ],
+      "p": 0.001
+    },
+    "2021pa_hidden_notrim: ReMASC Core - 2019 PA": {
+      "diff": -27.26,
+      "ci95": [
+        -28.08,
+        -26.44
+      ],
+      "p": 0.001
+    },
+    "2021pa_hidden_notrim: 2017 V2 train - 2019 PA": {
+      "diff": -24.41,
+      "ci95": [
+        -25.22,
+        -23.71
       ],
       "p": 0.001
     }
