@@ -7,9 +7,10 @@
 #              lists (0.3); CPU only, needs only meta.csv and outputs/cm_scores
 #   playback   the playback-device pair never trained (ATH-AD700X + iPod Touch, no Sony speaker)
 #              with 3 seeds, and seeds 1-2 for the k=1 and k=4 cells (0.4); about 13 runs
-#   pa2021     ASVspoof 2021 PA (0.7, inference only): every main-table checkpoint on the two hidden
-#              subsets (real-replayed trimmed, simulated untrimmed; 67k trials each), and the seed-0
-#              model of each training corpus on the full eval subset (721k trials)
+#   pa2021     ASVspoof 2021 PA (0.7, inference only): the seed-0 model of each training corpus on the
+#              two hidden subsets (real-replayed trimmed, simulated untrimmed; 67k trials each).
+#              PA2021_ALL=1 adds the other seeds; PA2021_EVAL=1 runs the seed-0 models on the full eval
+#              subset (721k trials, roughly 10x the time of the hidden subsets)
 #
 # Usage (from the repo root on the lab server, nihar_sagar env active):
 #   ./codebase_wavelm/run_phase0_server.sh scores   2>&1 | tee outputs/logs/phase0_scores.out
@@ -39,8 +40,10 @@ AUDIO_2017="${AUDIO_2017:-$(find_dir "${ROOT}/ASVspoof2017_V2_eval" "${ROOT}/../
 AUDIO_2017_DEV="${AUDIO_2017_DEV:-$(find_dir "${ROOT}/ASVspoof2017_V2_dev" "${ROOT}/../ASVspoof2017_V2_dev" "${HOME}/nihar_sagar/ASVspoof2017_V2_dev")}"
 PA2019_DIR="${PA2019_DIR:-$(find_dir "${ROOT}/ASVspoof2019_PA/PA" "${ROOT}/../ASVspoof2019_PA/PA" "${HOME}/nihar_sagar/ASVspoof2019_PA/PA")}"
 PA2021_DIR="${PA2021_DIR:-$(find_dir "${ROOT}/../ASVspoof2021_PA" "${ROOT}/ASVspoof2021_PA" "${HOME}/nihar_sagar/ASVspoof2021_PA")}"
-PROTO_2017="${ROOT}/protocol_V2/ASVspoof2017_V2_eval.trl.txt"
-PROTO_2017_DEV="${ROOT}/protocol_V2/ASVspoof2017_V2_dev.trl.txt"
+PROTO_DIR="${PROTO_DIR:-$(find_dir "${ROOT}/protocol_V2" "${ROOT}/../protocol_V2" "${HOME}/nihar_sagar/protocol_V2")}"
+PROTO_2017="${PROTO_DIR}/ASVspoof2017_V2_eval.trl.txt"
+PROTO_2017_DEV="${PROTO_DIR}/ASVspoof2017_V2_dev.trl.txt"
+NUM_WORKERS="${NUM_WORKERS:-8}"
 echo "ReMASC: ${REMASC_DIR:-not found} | 2017 eval: ${AUDIO_2017:-not found} | 2019 PA: ${PA2019_DIR:-not found}"
 cd "${ROOT}"
 export PYTHONPATH="${SCRIPT_DIR}${PYTHONPATH:+:${PYTHONPATH}}"
@@ -62,7 +65,8 @@ if [ "${STEP}" = "scores" ]; then
     python "${SCRIPT_DIR}/eval_ecapa.py" --checkpoints "${CKPTS[@]}" --remasc_dir "${REMASC_DIR}" --remasc_core_dev \
         --audio_2017 "${AUDIO_2017}" --protocol_2017 "${PROTO_2017}" \
         --audio_2017_dev "${AUDIO_2017_DEV}" --protocol_2017_dev "${PROTO_2017_DEV}" \
-        --pa2019_dir "${PA2019_DIR}" --scores_dir outputs/cm_scores --out_json outputs/ecapa_crosseval.json
+        --pa2019_dir "${PA2019_DIR}" --num_workers "${NUM_WORKERS}" --scores_dir outputs/cm_scores \
+        --out_json outputs/ecapa_crosseval.json
 fi
 
 if [ "${STEP}" = "remasc" ]; then
@@ -82,11 +86,21 @@ if [ "${STEP}" = "pa2021" ]; then
     [ -n "${PA2021_DIR}" ] && [ -f "${PA2021_DIR}/keys/PA/CM/trial_metadata.txt" ] || {
         echo "ERROR: ASVspoof 2021 PA not found (set PA2021_DIR to the download_asvspoof2021_pa.sh DEST)"; exit 1; }
     # Own JSON, so it can run next to the scores step without both rewriting ecapa_crosseval.json
-    main_checkpoints
-    python "${SCRIPT_DIR}/eval_ecapa.py" --checkpoints "${CKPTS[@]}" --no_remasc_eval --pa2021_dir "${PA2021_DIR}" \
-        --pa2021_subsets hidden:trim,hidden:notrim --scores_dir outputs/cm_scores --out_json outputs/ecapa_2021pa.json
-    python "${SCRIPT_DIR}/eval_ecapa.py" --no_remasc_eval --pa2021_dir "${PA2021_DIR}" --pa2021_subsets eval \
-        --checkpoints "outputs/checkpoints/${B}_best.pt" "outputs/checkpoints/train2017_${B}_best.pt" \
-                      "outputs/checkpoints/trainremasc_${B}_best.pt" \
+    SEED0=("outputs/checkpoints/${B}_best.pt" "outputs/checkpoints/train2017_${B}_best.pt"
+           "outputs/checkpoints/trainremasc_${B}_best.pt")
+    if [ "${PA2021_ALL:-0}" = "1" ]; then
+        main_checkpoints
+        REST=()
+        for c in "${CKPTS[@]}"; do [[ " ${SEED0[*]} " == *" ${c} "* ]] || REST+=("${c}"); done
+        SEED0=("${REST[@]}")
+    fi
+    python "${SCRIPT_DIR}/eval_ecapa.py" --checkpoints "${SEED0[@]}" --no_remasc_eval --pa2021_dir "${PA2021_DIR}" \
+        --pa2021_subsets hidden:trim,hidden:notrim --num_workers "${NUM_WORKERS}" \
         --scores_dir outputs/cm_scores --out_json outputs/ecapa_2021pa.json
+    if [ "${PA2021_EVAL:-0}" = "1" ]; then
+        python "${SCRIPT_DIR}/eval_ecapa.py" --no_remasc_eval --pa2021_dir "${PA2021_DIR}" --pa2021_subsets eval \
+            --checkpoints "outputs/checkpoints/${B}_best.pt" "outputs/checkpoints/train2017_${B}_best.pt" \
+                          "outputs/checkpoints/trainremasc_${B}_best.pt" --num_workers "${NUM_WORKERS}" \
+            --scores_dir outputs/cm_scores --out_json outputs/ecapa_2021pa.json
+    fi
 fi
