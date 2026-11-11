@@ -1,0 +1,723 @@
+{
+  "composition": {
+    "core": {
+      "speaker": {
+        "2": {
+          "genuine": 87,
+          "replayed": 153
+        },
+        "3": {
+          "genuine": 90,
+          "replayed": 158
+        },
+        "4": {
+          "genuine": 92,
+          "replayed": 105
+        },
+        "5": {
+          "genuine": 90,
+          "replayed": 142
+        },
+        "6": {
+          "genuine": 85,
+          "replayed": 143
+        },
+        "7": {
+          "genuine": 85,
+          "replayed": 168
+        },
+        "8": {
+          "genuine": 91,
+          "replayed": 96
+        },
+        "9": {
+          "genuine": 45,
+          "replayed": 158
+        },
+        "10": {
+          "genuine": 42,
+          "replayed": 136
+        },
+        "14": {
+          "genuine": 123,
+          "replayed": 552
+        },
+        "15": {
+          "genuine": 120,
+          "replayed": 624
+        },
+        "16": {
+          "genuine": 96,
+          "replayed": 488
+        },
+        "17": {
+          "genuine": 114,
+          "replayed": 540
+        },
+        "18": {
+          "genuine": 114,
+          "replayed": 0
+        },
+        "19": {
+          "genuine": 117,
+          "replayed": 570
+        },
+        "20": {
+          "genuine": 121,
+          "replayed": 624
+        },
+        "21": {
+          "genuine": 120,
+          "replayed": 429
+        },
+        "22": {
+          "genuine": 118,
+          "replayed": 549
+        },
+        "23": {
+          "genuine": 123,
+          "replayed": 322
+        },
+        "24": {
+          "genuine": 123,
+          "replayed": 270
+        },
+        "25": {
+          "genuine": 120,
+          "replayed": 544
+        },
+        "26": {
+          "genuine": 120,
+          "replayed": 830
+        },
+        "27": {
+          "genuine": 123,
+          "replayed": 902
+        },
+        "28": {
+          "genuine": 126,
+          "replayed": 948
+        },
+        "29": {
+          "genuine": 123,
+          "replayed": 899
+        },
+        "30": {
+          "genuine": 120,
+          "replayed": 815
+        },
+        "32": {
+          "genuine": 240,
+          "replayed": 940
+        },
+        "35": {
+          "genuine": 117,
+          "replayed": 153
+        },
+        "37": {
+          "genuine": 118,
+          "replayed": 308
+        },
+        "38": {
+          "genuine": 121,
+          "replayed": 324
+        },
+        "39": {
+          "genuine": 120,
+          "replayed": 157
+        },
+        "40": {
+          "genuine": 111,
+          "replayed": 112
+        },
+        "41": {
+          "genuine": 119,
+          "replayed": 158
+        },
+        "43": {
+          "genuine": 382,
+          "replayed": 565
+        },
+        "45": {
+          "genuine": 392,
+          "replayed": 522
+        },
+        "46": {
+          "genuine": 374,
+          "replayed": 566
+        },
+        "47": {
+          "genuine": 394,
+          "replayed": 521
+        },
+        "48": {
+          "genuine": 384,
+          "replayed": 580
+        },
+        "49": {
+          "genuine": 387,
+          "replayed": 609
+        },
+        "50": {
+          "genuine": 344,
+          "replayed": 495
+        }
+      },
+      "env": {
+        "1": {
+          "genuine": 707,
+          "replayed": 1259
+        },
+        "2": {
+          "genuine": 2141,
+          "replayed": 8784
+        },
+        "3": {
+          "genuine": 826,
+          "replayed": 3311
+        },
+        "4": {
+          "genuine": 2657,
+          "replayed": 3821
+        }
+      },
+      "playback": {
+        "1": {
+          "genuine": 0,
+          "replayed": 1779
+        },
+        "2": {
+          "genuine": 0,
+          "replayed": 1854
+        },
+        "3": {
+          "genuine": 0,
+          "replayed": 6386
+        },
+        "4": {
+          "genuine": 0,
+          "replayed": 5929
+        },
+        "5": {
+          "genuine": 0,
+          "replayed": 1227
+        },
+        "-1": {
+          "genuine": 6331,
+          "replayed": 0
+        }
+      },
+      "recorder": {
+        "1": {
+          "genuine": 1077,
+          "replayed": 4280
+        },
+        "2": {
+          "genuine": 1853,
+          "replayed": 4273
+        },
+        "3": {
+          "genuine": 1591,
+          "replayed": 4271
+        },
+        "4": {
+          "genuine": 1810,
+          "replayed": 4351
+        }
+      }
+    },
+    "eval": {
+      "speaker": {
+        "0": {
+          "genuine": 0,
+          "replayed": 8856
+        },
+        "1": {
+          "genuine": 476,
+          "replayed": 994
+        },
+        "11": {
+          "genuine": 445,
+          "replayed": 1071
+        },
+        "12": {
+          "genuine": 48,
+          "replayed": 174
+        },
+        "13": {
+          "genuine": 123,
+          "replayed": 520
+        },
+        "31": {
+          "genuine": 119,
+          "replayed": 861
+        },
+        "33": {
+          "genuine": 120,
+          "replayed": 276
+        },
+        "34": {
+          "genuine": 117,
+          "replayed": 555
+        },
+        "36": {
+          "genuine": 121,
+          "replayed": 157
+        },
+        "42": {
+          "genuine": 159,
+          "replayed": 221
+        },
+        "44": {
+          "genuine": 390,
+          "replayed": 477
+        }
+      },
+      "env": {
+        "1": {
+          "genuine": 184,
+          "replayed": 3837
+        },
+        "2": {
+          "genuine": 479,
+          "replayed": 2296
+        },
+        "3": {
+          "genuine": 280,
+          "replayed": 4908
+        },
+        "4": {
+          "genuine": 1175,
+          "replayed": 3121
+        }
+      },
+      "playback": {
+        "1": {
+          "genuine": 0,
+          "replayed": 1856
+        },
+        "2": {
+          "genuine": 0,
+          "replayed": 3071
+        },
+        "3": {
+          "genuine": 0,
+          "replayed": 4339
+        },
+        "4": {
+          "genuine": 0,
+          "replayed": 4217
+        },
+        "5": {
+          "genuine": 0,
+          "replayed": 679
+        },
+        "-1": {
+          "genuine": 2118,
+          "replayed": 0
+        }
+      },
+      "recorder": {
+        "1": {
+          "genuine": 396,
+          "replayed": 2593
+        },
+        "2": {
+          "genuine": 599,
+          "replayed": 3939
+        },
+        "3": {
+          "genuine": 568,
+          "replayed": 3670
+        },
+        "4": {
+          "genuine": 555,
+          "replayed": 3960
+        }
+      }
+    }
+  },
+  "tts_speaker": "0",
+  "eer": {
+    "ecapa_sb_wavlm_L0-4_c512_trim40": {
+      "all": {
+        "eer": 39.23,
+        "ci95": [
+          38.19,
+          40.46
+        ],
+        "n_genuine": 2118,
+        "n_replay": 14162
+      },
+      "without TTS speaker": {
+        "eer": 33.37,
+        "ci95": [
+          32.15,
+          34.65
+        ],
+        "n_genuine": 2118,
+        "n_replay": 5306
+      },
+      "TTS replays only": {
+        "eer": 42.69,
+        "ci95": [
+          41.55,
+          43.91
+        ],
+        "n_genuine": 2118,
+        "n_replay": 8856
+      },
+      "playback ATH-AD700X headphones": {
+        "eer": 32.21,
+        "ci95": [
+          30.7,
+          33.67
+        ],
+        "n_replay": 1856
+      },
+      "playback iPod Touch": {
+        "eer": 33.43,
+        "ci95": [
+          32.05,
+          34.88
+        ],
+        "n_replay": 3071
+      },
+      "playback Sony SRS-X11": {
+        "eer": 45.7,
+        "ci95": [
+          44.34,
+          46.97
+        ],
+        "n_replay": 4339
+      },
+      "playback Sony SRS-X5": {
+        "eer": 39.05,
+        "ci95": [
+          37.67,
+          40.32
+        ],
+        "n_replay": 4217
+      },
+      "playback vehicle speaker": {
+        "eer": 49.07,
+        "ci95": [
+          47.27,
+          51.67
+        ],
+        "n_replay": 679
+      },
+      "held-out Core speakers": {
+        "eer": 34.43,
+        "ci95": [
+          32.7,
+          36.27
+        ]
+      }
+    },
+    "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+      "all": {
+        "eer": 36.07,
+        "ci95": [
+          34.84,
+          37.3
+        ],
+        "n_genuine": 2118,
+        "n_replay": 14162
+      },
+      "without TTS speaker": {
+        "eer": 32.06,
+        "ci95": [
+          30.73,
+          33.28
+        ],
+        "n_genuine": 2118,
+        "n_replay": 5306
+      },
+      "TTS replays only": {
+        "eer": 38.76,
+        "ci95": [
+          37.34,
+          39.99
+        ],
+        "n_genuine": 2118,
+        "n_replay": 8856
+      },
+      "playback ATH-AD700X headphones": {
+        "eer": 30.4,
+        "ci95": [
+          29.09,
+          31.96
+        ],
+        "n_replay": 1856
+      },
+      "playback iPod Touch": {
+        "eer": 42.26,
+        "ci95": [
+          41.03,
+          43.81
+        ],
+        "n_replay": 3071
+      },
+      "playback Sony SRS-X11": {
+        "eer": 37.96,
+        "ci95": [
+          36.64,
+          39.28
+        ],
+        "n_replay": 4339
+      },
+      "playback Sony SRS-X5": {
+        "eer": 32.49,
+        "ci95": [
+          31.17,
+          33.95
+        ],
+        "n_replay": 4217
+      },
+      "playback vehicle speaker": {
+        "eer": 36.34,
+        "ci95": [
+          34.44,
+          38.17
+        ],
+        "n_replay": 679
+      },
+      "held-out Core speakers": {
+        "eer": 38.37,
+        "ci95": [
+          36.79,
+          40.02
+        ]
+      }
+    },
+    "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+      "all": {
+        "eer": 14.64,
+        "ci95": [
+          13.99,
+          15.68
+        ],
+        "n_genuine": 2118,
+        "n_replay": 14162
+      },
+      "without TTS speaker": {
+        "eer": 10.57,
+        "ci95": [
+          9.83,
+          11.42
+        ],
+        "n_genuine": 2118,
+        "n_replay": 5306
+      },
+      "TTS replays only": {
+        "eer": 16.48,
+        "ci95": [
+          15.48,
+          17.76
+        ],
+        "n_genuine": 2118,
+        "n_replay": 8856
+      },
+      "playback ATH-AD700X headphones": {
+        "eer": 16.38,
+        "ci95": [
+          15.15,
+          17.56
+        ],
+        "n_replay": 1856
+      },
+      "playback iPod Touch": {
+        "eer": 17.61,
+        "ci95": [
+          16.48,
+          18.69
+        ],
+        "n_replay": 3071
+      },
+      "playback Sony SRS-X11": {
+        "eer": 13.07,
+        "ci95": [
+          12.0,
+          13.92
+        ],
+        "n_replay": 4339
+      },
+      "playback Sony SRS-X5": {
+        "eer": 13.18,
+        "ci95": [
+          12.14,
+          14.11
+        ],
+        "n_replay": 4217
+      },
+      "playback vehicle speaker": {
+        "eer": 14.13,
+        "ci95": [
+          12.8,
+          15.48
+        ],
+        "n_replay": 679
+      },
+      "held-out Core speakers": {
+        "eer": 6.02,
+        "ci95": [
+          5.06,
+          6.88
+        ]
+      }
+    },
+    "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+      "all": {
+        "eer": 14.86,
+        "ci95": [
+          14.02,
+          15.82
+        ],
+        "n_genuine": 2118,
+        "n_replay": 14162
+      },
+      "without TTS speaker": {
+        "eer": 7.99,
+        "ci95": [
+          7.32,
+          8.77
+        ],
+        "n_genuine": 2118,
+        "n_replay": 5306
+      },
+      "TTS replays only": {
+        "eer": 17.9,
+        "ci95": [
+          16.9,
+          18.84
+        ],
+        "n_genuine": 2118,
+        "n_replay": 8856
+      },
+      "playback ATH-AD700X headphones": {
+        "eer": 15.63,
+        "ci95": [
+          14.44,
+          16.66
+        ],
+        "n_replay": 1856
+      },
+      "playback iPod Touch": {
+        "eer": 20.72,
+        "ci95": [
+          19.5,
+          21.76
+        ],
+        "n_replay": 3071
+      },
+      "playback Sony SRS-X11": {
+        "eer": 13.13,
+        "ci95": [
+          12.19,
+          14.02
+        ],
+        "n_replay": 4339
+      },
+      "playback Sony SRS-X5": {
+        "eer": 12.61,
+        "ci95": [
+          11.66,
+          13.59
+        ],
+        "n_replay": 4217
+      },
+      "playback vehicle speaker": {
+        "eer": 10.76,
+        "ci95": [
+          9.43,
+          12.23
+        ],
+        "n_replay": 679
+      },
+      "held-out Core speakers": {
+        "eer": 4.71,
+        "ci95": [
+          4.0,
+          5.33
+        ]
+      }
+    },
+    "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+      "all": {
+        "eer": 13.92,
+        "ci95": [
+          12.98,
+          14.6
+        ],
+        "n_genuine": 2118,
+        "n_replay": 14162
+      },
+      "without TTS speaker": {
+        "eer": 7.6,
+        "ci95": [
+          6.98,
+          8.26
+        ],
+        "n_genuine": 2118,
+        "n_replay": 5306
+      },
+      "TTS replays only": {
+        "eer": 16.29,
+        "ci95": [
+          15.44,
+          17.33
+        ],
+        "n_genuine": 2118,
+        "n_replay": 8856
+      },
+      "playback ATH-AD700X headphones": {
+        "eer": 13.36,
+        "ci95": [
+          12.18,
+          14.39
+        ],
+        "n_replay": 1856
+      },
+      "playback iPod Touch": {
+        "eer": 20.29,
+        "ci95": [
+          19.08,
+          21.43
+        ],
+        "n_replay": 3071
+      },
+      "playback Sony SRS-X11": {
+        "eer": 11.76,
+        "ci95": [
+          10.9,
+          12.67
+        ],
+        "n_replay": 4339
+      },
+      "playback Sony SRS-X5": {
+        "eer": 10.67,
+        "ci95": [
+          9.88,
+          11.57
+        ],
+        "n_replay": 4217
+      },
+      "playback vehicle speaker": {
+        "eer": 11.02,
+        "ci95": [
+          9.72,
+          12.37
+        ],
+        "n_replay": 679
+      },
+      "held-out Core speakers": {
+        "eer": 4.54,
+        "ci95": [
+          3.92,
+          5.22
+        ]
+      }
+    }
+  }
+}
