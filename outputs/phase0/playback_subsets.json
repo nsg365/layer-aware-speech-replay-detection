@@ -12,12 +12,52 @@
     },
     {
       "subset": [
+        "1"
+      ],
+      "k": 1,
+      "seed": 1,
+      "eer_2017_eval": 39.54,
+      "eer_remasc_eval": 34.85,
+      "eer_core_dev": 19.83
+    },
+    {
+      "subset": [
+        "1"
+      ],
+      "k": 1,
+      "seed": 2,
+      "eer_2017_eval": 41.16,
+      "eer_remasc_eval": 34.75,
+      "eer_core_dev": 14.65
+    },
+    {
+      "subset": [
         "2"
       ],
       "k": 1,
       "seed": 0,
       "eer_2017_eval": 40.05,
       "eer_remasc_eval": 28.47,
+      "eer_core_dev": null
+    },
+    {
+      "subset": [
+        "2"
+      ],
+      "k": 1,
+      "seed": 1,
+      "eer_2017_eval": 60.95,
+      "eer_remasc_eval": 29.51,
+      "eer_core_dev": null
+    },
+    {
+      "subset": [
+        "2"
+      ],
+      "k": 1,
+      "seed": 2,
+      "eer_2017_eval": 41.75,
+      "eer_remasc_eval": 27.76,
       "eer_core_dev": null
     },
     {
@@ -32,6 +72,26 @@
     },
     {
       "subset": [
+        "3"
+      ],
+      "k": 1,
+      "seed": 1,
+      "eer_2017_eval": 25.79,
+      "eer_remasc_eval": 33.1,
+      "eer_core_dev": 3.98
+    },
+    {
+      "subset": [
+        "3"
+      ],
+      "k": 1,
+      "seed": 2,
+      "eer_2017_eval": 26.04,
+      "eer_remasc_eval": 27.95,
+      "eer_core_dev": 4.57
+    },
+    {
+      "subset": [
         "4"
       ],
       "k": 1,
@@ -39,6 +99,59 @@
       "eer_2017_eval": 21.03,
       "eer_remasc_eval": 23.42,
       "eer_core_dev": 8.7
+    },
+    {
+      "subset": [
+        "4"
+      ],
+      "k": 1,
+      "seed": 1,
+      "eer_2017_eval": 16.72,
+      "eer_remasc_eval": 21.3,
+      "eer_core_dev": 9.05
+    },
+    {
+      "subset": [
+        "4"
+      ],
+      "k": 1,
+      "seed": 2,
+      "eer_2017_eval": 18.01,
+      "eer_remasc_eval": 23.28,
+      "eer_core_dev": 9.25
+    },
+    {
+      "subset": [
+        "1",
+        "2"
+      ],
+      "k": 2,
+      "seed": 0,
+      "eer_2017_eval": 35.98,
+      "eer_remasc_eval": 31.16,
+      "eer_core_dev": 7.24
+    },
+    {
+      "subset": [
+        "1",
+        "2"
+      ],
+      "k": 2,
+      "seed": 1,
+      "eer_2017_eval": 32.88,
+      "eer_remasc_eval": 31.31,
+      "eer_core_dev": 5.6
+    },
+    {
+      "subset": [
+        "1",
+        "2"
+      ],
+      "k": 2,
+      "seed": 2,
+      "eer_2017_eval": 38.83,
+      "eer_remasc_eval": 30.42,
+      "eer_core_dev": 6.38
     },
     {
       "subset": [
@@ -155,59 +268,80 @@
       "eer_2017_eval": 16.58,
       "eer_remasc_eval": 16.9,
       "eer_core_dev": 11.16
+    },
+    {
+      "subset": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "k": 4,
+      "seed": 1,
+      "eer_2017_eval": 16.71,
+      "eer_remasc_eval": 17.15,
+      "eer_core_dev": 11.4
+    },
+    {
+      "subset": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "k": 4,
+      "seed": 2,
+      "eer_2017_eval": 16.1,
+      "eer_remasc_eval": 18.89,
+      "eer_core_dev": 12.89
     }
   ],
-  "never_trained": [
-    [
-      "1",
-      "2"
-    ]
-  ],
+  "never_trained": [],
   "regressions": {
     "count": {
       "coef": {
-        "intercept": 35.22,
-        "k": -6.32
+        "intercept": 39.04,
+        "k": -6.54
       },
       "se": {
-        "intercept": 4.87,
-        "k": 2.09
+        "intercept": 4.27,
+        "k": 1.96
       },
-      "r2": 0.433,
-      "adj_r2": 0.386,
-      "n": 14
+      "r2": 0.308,
+      "adj_r2": 0.281,
+      "n": 27
     },
     "identity": {
       "coef": {
-        "intercept": 35.85,
-        "ATH-AD700X headphones": -1.86,
-        "iPod Touch": -4.53,
-        "Sony SRS-X11": -6.92,
-        "Sony SRS-X5": -12.31
+        "intercept": 38.22,
+        "ATH-AD700X headphones": -1.16,
+        "iPod Touch": 0.73,
+        "Sony SRS-X11": -9.78,
+        "Sony SRS-X5": -16.23
       },
       "se": {
-        "intercept": 4.67,
-        "ATH-AD700X headphones": 3.69,
-        "iPod Touch": 3.69,
-        "Sony SRS-X11": 3.74,
-        "Sony SRS-X5": 3.74
+        "intercept": 3.12,
+        "ATH-AD700X headphones": 2.93,
+        "iPod Touch": 2.93,
+        "Sony SRS-X11": 2.94,
+        "Sony SRS-X5": 2.94
       },
-      "r2": 0.612,
-      "adj_r2": 0.439,
-      "n": 14
+      "r2": 0.675,
+      "adj_r2": 0.616,
+      "n": 27
     },
     "sony": {
       "coef": {
-        "intercept": 41.48,
-        "any Sony kept": -23.12
+        "intercept": 41.56,
+        "any Sony kept": -22.69
       },
       "se": {
-        "intercept": 2.63,
-        "any Sony kept": 2.84
+        "intercept": 1.86,
+        "any Sony kept": 2.28
       },
-      "r2": 0.847,
-      "adj_r2": 0.834,
-      "n": 14
+      "r2": 0.798,
+      "adj_r2": 0.79,
+      "n": 27
     }
   }
 }
