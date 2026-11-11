@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{graphicx}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+% Two-line table header cell
+\newcommand{\hd}[1]{\begin{tabular}[c]{@{}c@{}}#1\end{tabular}}
+\setlength{\emergencystretch}{2em}
+
+\title{\textbf{BTP Progress Report: Weekly Update}\\[0.3em]
+\large Speech Replay Attack Detection: Towards Spoofing-Aware Speaker Verification}
+\author{\textbf{Nihar Sagar} \\}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report examines \emph{why} training on ReMASC transfers to other replay corpora, and checks that the result holds. (i) \textbf{Playback devices:} what matters is the \emph{type} of playback device, not the number. Trained only on headphone and iPod replays, the detector stays at 35.90\% EER on 2017 V2 Eval; with a single Sony portable loudspeaker it reaches 18.59\%, close to the 16.46\% of all four devices. (ii) \textbf{Remaining errors:} on 2017 V2 Eval the ReMASC-trained detector is near chance only on replays made without a loudspeaker (line output) or through headphones; without these 1,331 replays its EER is 11.32\% instead of 15.41\%. (iii) \textbf{A third test corpus:} on the real-replay subset of ASVspoof 2021 PA, the same ranking holds: 2019 PA training 45.88\%, 2017 V2 training 29.40\%, ReMASC training 25.74\%. (iv) \textbf{Statistics:} all results now carry bootstrap 95\% confidence intervals, and every main comparison is significant in a paired test ($p \le 0.001$). (v) \textbf{Scoring correction:} the 2017 V2-trained detector outputs a probability of exactly 1.0 for most genuine clips, which makes its EER ill-defined; with log-odds scores its 2017 V2 Eval EER is $21.54 \pm 2.42$\% rather than the 23.18\% reported earlier. ReMASC training remains clearly better.
+\end{abstract}
+
+\section{Items from the Last Report}
+\begin{table}[ht]
+\centering
+\small
+\caption{Next steps listed in the last report}
+\label{tab:status}
+\begin{tabular}{p{6.4cm}p{5.6cm}}
+\toprule
+\textbf{Item} & \textbf{Status} \\
+\midrule
+Which playback devices drive transfer & Done (Section~\ref{sec:playback}) \\
+Another unseen test set & Done: ASVspoof 2021 PA (Section~\ref{sec:pa2021}) \\
+Combined ReMASC + 2017 training & Not started (Section~\ref{sec:next}) \\
+Score-level fusion of ASV and CM & Not started (Section~\ref{sec:next}) \\
+Speaker verification on 2019 PA Eval & Not started \\
+Lab dataset under collection & Waiting for the data \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Scoring Correction and Confidence Intervals}
+\label{sec:stats}
+\paragraph{Log-odds scores.} Until now the score was the softmax probability of the genuine class. The detector trained on 2017 V2 train is almost binary: it gives a probability of \emph{exactly} 1.0 (in floating point) to 82\% of the genuine clips and 26\% of the replays of 2017 V2 Eval. The EER of such tied scores depends on how ties are broken, and different implementations gave between 22\% and 26\% for the same model. All 14 detectors were therefore re-scored with the log-odds of the genuine class (the difference of the two classifier outputs). The log-odds rank clips exactly as the probability does, but keep confident clips apart. Only one number changed: the 2017 V2-trained detector on 2017 V2 Eval, from $23.18 \pm 1.46$\% to $21.54 \pm 2.42$\% (seeds: 22.49, 18.80, 23.34). Every other result is unchanged.
+
+\paragraph{Confidence intervals and paired tests.} Every EER now has a 95\% confidence interval from a stratified bootstrap (1,000 resamples of genuine and replayed clips separately). Two detectors are compared with a \emph{paired} bootstrap on the same test clips, which removes the variation due to the choice of clips (Table~\ref{tab:paired}).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{EER (\%) of the ECAPA-TDNN on WavLM layers 0--4, mean $\pm$ standard deviation over seeds. ASVspoof 2021 PA: Section~\ref{sec:pa2021}.}
+\label{tab:main}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Training data (seeds)} & \textbf{2019 PA Dev} & \textbf{2017 V2 Eval} & \textbf{ReMASC Eval} & \hd{\textbf{2021 PA}\\\textbf{real}} & \hd{\textbf{2021 PA}\\\textbf{simulated}} \\
+\midrule
+2019 PA (5) & \textbf{12.42} $\pm$ 0.24 & 34.32 $\pm$ 1.99 & 37.40 $\pm$ 1.98 & 45.88 $\pm$ 1.38 & 48.69 $\pm$ 1.73 \\
+2017 V2 train (3) & 31.91 $\pm$ 2.11 & 21.54 $\pm$ 2.42 & 37.64 $\pm$ 1.77 & 29.40 $\pm$ 1.50 & 27.82 $\pm$ 2.01 \\
+ReMASC, size-matched (3) & 33.55 $\pm$ 0.97 & 16.16 $\pm$ 0.90 & 19.83 $\pm$ 3.34 & \textbf{25.70} $\pm$ 0.90 & 26.21 $\pm$ 1.92 \\
+ReMASC Core (3) & 34.91 $\pm$ 0.91 & \textbf{15.20} $\pm$ 0.30 & \textbf{14.47} $\pm$ 0.49 & 25.74 $\pm$ 1.25 & \textbf{24.38} $\pm$ 1.01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Paired bootstrap tests on the same clips (seed 0 of each training corpus; difference in EER, pp)}
+\label{tab:paired}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Test set} & \textbf{Comparison} & \textbf{Difference [95\% CI]} & $\boldsymbol{p}$ \\
+\midrule
+2017 V2 Eval & ReMASC Core $-$ 2017 V2 train & $-7.09$ [$-8.32$, $-5.98$] & $\le 0.001$ \\
+ & ReMASC size-matched $-$ 2017 V2 train & $-5.31$ [$-6.48$, $-4.17$] & $\le 0.001$ \\
+ & ReMASC Core $-$ 2019 PA & $-19.88$ [$-21.81$, $-18.27$] & $\le 0.001$ \\
+\midrule
+ReMASC Eval & ReMASC Core $-$ 2017 V2 train & $-21.43$ [$-22.62$, $-20.12$] & $\le 0.001$ \\
+\midrule
+2021 PA real & ReMASC Core $-$ 2017 V2 train & $-4.52$ [$-5.07$, $-3.94$] & $\le 0.001$ \\
+ & ReMASC size-matched $-$ 2017 V2 train & $-2.44$ [$-2.99$, $-1.88$] & $\le 0.001$ \\
+\midrule
+2021 PA simulated & ReMASC Core $-$ 2017 V2 train & $-2.62$ [$-3.17$, $-2.02$] & $\le 0.001$ \\
+ & ReMASC size-matched $-$ 2017 V2 train & $+2.29$ [$+1.72$, $+2.88$] & $\le 0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{ReMASC training is still clearly the best on real replays.} On 2017 V2 Eval it is 6~pp better than training on 2017 V2's own training set (7.1~pp for seed 0, $p \le 0.001$), and 5~pp better at the same training size (3,014 clips).
+    \item \textbf{The ReMASC detector is the most stable across seeds} on 2017 V2 Eval ($\pm 0.30$ against $\pm 2.42$ for 2017 V2 training).
+    \item \textbf{The single exception:} on the simulated 2021 PA subset, the size-matched ReMASC detector is 2.3~pp worse than the 2017 V2 detector; the full ReMASC detector is still 2.6~pp better.
+\end{enumerate}
+
+\section{Which Playback Devices Matter}
+\label{sec:playback}
+ReMASC Core was restricted to subsets of its four multi-environment playback devices, with the same number of clips per class (1,300) for every subset. Each single device, the pair without a Sony speaker and all four devices were trained with three seeds; the other pairs and triples with one seed (27 runs in total). Figure~\ref{fig:diversity} also shows the corresponding sweeps over recorders and environments.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Training on subsets of ReMASC Core playback devices (3 seeds, EER \%)}
+\label{tab:playback}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Playback device(s) in training} & \textbf{2017 V2 Eval} & \textbf{ReMASC Eval} \\
+\midrule
+ATH-AD700X headphones & 41.20 $\pm$ 1.69 & 33.79 $\pm$ 1.74 \\
+iPod Touch & 47.58 $\pm$ 11.61 & 28.58 $\pm$ 0.88 \\
+Sony SRS-X11 portable loudspeaker & 26.17 $\pm$ 0.45 & 30.74 $\pm$ 2.60 \\
+Sony SRS-X5 portable loudspeaker & 18.59 $\pm$ 2.21 & 22.67 $\pm$ 1.19 \\
+Headphones + iPod Touch & 35.90 $\pm$ 2.98 & 30.96 $\pm$ 0.48 \\
+All four & \textbf{16.46} $\pm$ 0.32 & \textbf{17.65} $\pm$ 1.08 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.75\textwidth]{diversity_ablation.png}
+\caption{EER on 2017 V2 Eval when training on ReMASC Core subsets with $k$ playback devices, recorders or environments. Dots: single runs; lines: means. Open circles: playback subsets without either Sony loudspeaker. Dashed lines: training on 2019 PA and on 2017 V2 train.}
+\label{fig:diversity}
+\end{figure}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{The type of playback device matters, not the number.} Headphones alone, the iPod alone and both together stay near chance on 2017 V2 (35.9--47.6\%). Every subset that contains a Sony portable loudspeaker transfers: 18.59\% for the SRS-X5 alone, 12.63--21.41\% for the five pairs with a Sony speaker, and 16.46\% for all four devices.
+    \item \textbf{A regression over the 27 runs confirms it.} Whether a Sony loudspeaker is present explains 80\% of the variance of the 2017 V2 error ($R^2 = 0.80$; it lowers the error by $22.7 \pm 2.3$~pp), the number of devices only 31\% ($R^2 = 0.31$). With the Sony indicator in the model, each additional device lowers the error by a further 2.7~pp.
+    \item \textbf{Recorders and environments matter less} than playback devices (Figure~\ref{fig:diversity}). The rising curve for playback devices in Figure~\ref{fig:diversity} mostly reflects how many subsets of each size contain a Sony loudspeaker.
+\end{enumerate}
+
+\section{Where the ReMASC Detector Still Fails on 2017 V2}
+\label{sec:breakdown}
+2017 V2 Eval contains 23 playback devices. For each, Table~\ref{tab:breakdown} gives the EER of all genuine clips against the replays made with that device (seed 0 of each detector).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{2017 V2 Eval EER (\%) per playback device: all 1,298 genuine clips against that device's replays}
+\label{tab:breakdown}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrccc}
+\toprule
+\textbf{Code} & \textbf{Playback device} & \textbf{Replays} & \textbf{2019 PA} & \textbf{2017 V2} & \textbf{ReMASC} \\
+\midrule
+P13 & Desktop PC line output & 182 & 44.52 & 47.24 & 43.39 \\
+P23 & Focusrite Scarlett 2i2, line output & 183 & 49.17 & 51.38 & 44.82 \\
+P24 & Focusrite Scarlett 2i4, line output & 178 & 48.86 & 51.14 & 43.24 \\
+P05 & Beyerdynamic DT 770 PRO headphones & 454 & 54.85 & 35.90 & 42.25 \\
+P26 & AKG K242HD headset & 334 & 38.04 & 38.00 & 29.35 \\
+\midrule
+P09 & VIFA M10MD-39-08 speaker & 285 & 37.20 & 26.33 & 30.19 \\
+P08 & HP laptop internal speakers & 113 & 41.60 & 13.26 & 22.04 \\
+P25 & Genelec 6010A studio monitor & 346 & 53.47 & 49.44 & 18.79 \\
+P07 & Dynaudio BM5A speaker & 430 & 16.73 & 29.33 & 18.32 \\
+P22 & Behringer Truth B2030A studio monitor & 1,381 & 30.83 & 33.30 & 17.32 \\
+P18 & MacBook Pro internal speakers & 97 & 46.39 & 8.25 & 15.47 \\
+P03 & Genelec 8020C studio monitor & 784 & 34.82 & 23.73 & 12.00 \\
+P04 & Genelec 8020C studio monitor (2 speakers) & 181 & 32.59 & 17.12 & 11.50 \\
+P20 & Samsung GT-I9100 smartphone & 1,341 & 37.82 & 4.93 & 10.46 \\
+P16 & Lenovo Ideatab S6000-H tablet & 183 & 39.78 & 4.89 & 7.52 \\
+P21 & Samsung GT-P6200 tablet & 1,534 & 34.36 & 5.69 & 7.38 \\
+P19 & Altec Lansing Orbit USB portable speaker & 122 & 31.78 & 10.53 & 4.92 \\
+P11 & BQ Aquaris M5 smartphone & 22 & 27.77 & 4.55 & 4.55 \\
+P15 & Edirol MA-15D studio monitor & 1,090 & 33.75 & 32.29 & 3.39 \\
+P14 & Labtec LCS-1050 speakers & 722 & 44.46 & 6.49 & 3.32 \\
+P17 & Logitech S120 multimedia speakers & 184 & 33.14 & 0.66 & 2.67 \\
+P12 & Logitech low-quality speakers & 724 & 31.21 & 0.69 & 0.95 \\
+P10 & Acer netbook internal speakers & 1,138 & 18.88 & 0.16 & 0.53 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{The ReMASC detector is near chance only where no loudspeaker is involved:} the three line-output conditions (43.24--44.82\%) and the two headphone sets (42.25\% and 29.35\%). Without these 1,331 replays its EER is 11.32\% instead of 15.41\%.
+    \item \textbf{This agrees with Section~\ref{sec:playback}:} a replay is genuine speech passed through an extra loudspeaker, room and microphone, and the loudspeaker is usually the most limiting part. A detector trained on loudspeaker replays learns that cue and cannot detect replays that bypass the loudspeaker.
+    \item \textbf{The 2017 V2-trained detector} is excellent on cheap speakers and mobile devices (0.2--6.5\%) but poor on studio monitors (17--49\%), which are rare in its training set. The ReMASC detector is better on most studio monitors.
+\end{enumerate}
+
+\section{Composition of ReMASC Eval}
+\label{sec:remasc}
+ReMASC Eval contains a text-to-speech (TTS) ``speaker'' that has only replayed audio and no genuine clips. It accounts for 8,856 of the 14,162 Eval replays (62.5\%).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{ReMASC Eval EER (\%) with and without the TTS speaker. ReMASC: mean $\pm$ s.d.\ of 3 seeds; others: seed 0.}
+\label{tab:tts}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Replays included} & \textbf{2019 PA} & \textbf{2017 V2} & \textbf{ReMASC} \\
+\midrule
+All (14,162) & 39.23 & 36.07 & 14.47 $\pm$ 0.49 \\
+Without the TTS speaker (5,306) & 33.37 & 32.06 & 8.72 $\pm$ 1.61 \\
+TTS speaker only (8,856) & 42.69 & 38.76 & 16.89 $\pm$ 0.88 \\
+\midrule
+Held-out ReMASC Core speakers & 34.43 & 38.37 & 5.09 $\pm$ 0.81 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Most of the ReMASC Eval error comes from the TTS replays.} Without them the ReMASC detector's error is 8.72\%, close to the 5.09\% on held-out Core speakers.
+    \item \textbf{The other detectors fail on all of ReMASC Eval,} with or without the TTS speaker (32--43\%).
+    \item \textbf{The speaker verification results of the last report are unaffected,} since the TTS speaker has no genuine clips and was already excluded there.
+\end{enumerate}
+
+\section{A Third Test Corpus: ASVspoof 2021 PA}
+\label{sec:pa2021}
+ASVspoof 2021 PA was downloaded (45~GB, 7 parts) with its evaluation keys. Its evaluation set contains two \emph{hidden} subsets of 9,045 genuine and 58,320 replayed clips each, which the organisers describe as real replayed recordings with non-speech removed (\emph{trim}) and simulated recordings (\emph{notrim}). None of our detectors has seen any 2021 data. All 14 detectors were evaluated on both subsets (Table~\ref{tab:main}, last two columns).
+
+\paragraph{Key Insights:}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{The ranking of the training corpora is the same as on 2017 V2 Eval:} 2019 PA training is near chance (45.9\% and 48.7\%), 2017 V2 training is in between (29.4\% and 27.8\%), and ReMASC training is best (25.7\% and 24.4\%).
+    \item \textbf{The 2019 PA detector is near chance on both subsets,} including the simulated one, although it reaches 12.42\% on its own 2019 PA Dev set.
+    \item \textbf{No detector gets below 24\% on 2021 PA.} This corpus is harder than 2017 V2 Eval for all of them, and is a useful second test set for the next experiments.
+\end{enumerate}
+
+\section{Next Steps}
+\label{sec:next}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Other detector architectures} (LCNN, AASIST, CQCC-GMM) trained on the same three corpora, to check that the effect of the training data does not depend on the model.
+    \item \textbf{Simulating more loudspeakers:} since the loudspeaker type drives transfer, augmenting training data with simulated loudspeaker responses may give the benefit of ReMASC's loudspeakers without new recordings.
+    \item \textbf{Combined ReMASC + 2017 V2 training}, evaluated on 2021 PA, which is now available as an unseen test set.
+    \item \textbf{Score-level fusion of ASV and CM} instead of the hard cascade, and the t-DCF as a cost-based metric.
+\end{enumerate}
+
+\end{document}
