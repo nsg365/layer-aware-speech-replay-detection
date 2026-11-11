@@ -28,7 +28,7 @@
 
 \keywords{Replay Attack Detection, Voice Anti-Spoofing, Cross-Corpus Generalisation, Self-Supervised Speech Representations, Dataset Shortcuts, Spoofing-Aware Speaker Verification.}
 
-\abstract{Replay attack detectors trained on the simulated ASVspoof 2019 PA data work well on that data and close to chance on real recordings. We find two shortcuts in the 2019 PA pipeline: zero-padding that encodes utterance length, and longer trailing silence in replayed clips. Removing silence raises the in-domain error of an ECAPA-TDNN on early WavLM layers from 4.85\% to 12.42\% EER without changing its error on ASVspoof 2017 V2. Feature fusion, multi-resolution processing, adversarial training on simulated room labels and mean-teacher adaptation did not lower the 34.3\% EER on 2017 V2 beyond seed variation. Changing the training data did. Trained on the real, device-diverse ReMASC corpus, the model reaches 15.2\% EER on 2017 V2 Eval without any 2017 data, against 23.2\% when trained on 2017 V2 train and 16.2\% at equal training size. Of playback devices, recorders and environments, playback devices matter most: EER falls from 32.7\% with one device to 16.6\% with four. In front of a speaker verification system, the ReMASC-trained detector cuts replay acceptance on 2017 V2 from 90.5\% to 14.9\% and the SASV-EER from 19.2\% to 14.5\%; on ReMASC Eval, by rejecting real users, it raises the SASV-EER from 15.2\% to 17.3\%.}
+\abstract{Replay attack detectors trained on the simulated ASVspoof 2019 PA data work well on that data and close to chance on real recordings. We find two shortcuts in the 2019 PA pipeline: zero-padding that encodes utterance length, and longer trailing silence in replayed clips. Removing silence raises the in-domain error of an ECAPA-TDNN on early WavLM layers from 4.85\% to 12.42\% EER without changing its error on ASVspoof 2017 V2. Feature fusion, multi-resolution processing, adversarial training on simulated room labels and mean-teacher adaptation did not lower the 34.3\% EER on 2017 V2 beyond seed variation. Changing the training data did. Trained on the real ReMASC corpus, the model reaches 15.2\% EER on 2017 V2 Eval without any 2017 data, against 23.2\% when trained on 2017 V2 train and 16.2\% at equal training size. The playback devices matter, not their number: trained on headphone and iPod replays only, it stays at 35.9\%; with one portable loudspeaker, 18.6\%. In front of a speaker verification system, the ReMASC-trained detector cuts replay acceptance on 2017 V2 from 90.5\% to 14.9\% and the SASV-EER from 19.2\% to 14.5\%; on ReMASC Eval, by rejecting real users, it raises the SASV-EER from 15.2\% to 17.3\%.}
 
 \onecolumn \maketitle \normalsize \setcounter{footnote}{0} \vfill
 
@@ -49,8 +49,8 @@ A single cross-corpus number can be misleading, so we test this result from seve
 \noindent Our contributions are:
 \begin{itemize}
     \item Non-speech segments are already known to affect replay detection results \cite{liu2023asvspoof}. We quantify one specific case in the 2019 PA \emph{training} data: replayed clips carry more trailing silence than genuine ones. Removing it accounts for most of the in-domain accuracy of a strong model and leaves its error on 2017 V2 unchanged. We also report a padding artefact in a common CQT pipeline.
-    \item We show, with multiple seeds, that the architectural and adaptation methods we tried, trained on 2019 PA, do not close the gap to real recordings, while training on device-diverse real data does: 15.20 $\pm$ 0.30\% EER on 2017 V2 Eval.
-    \item We separate data quantity from data diversity with a size-matched comparison and a controlled ablation over playback devices, recorders and environments. Playback device diversity has the largest effect.
+    \item We show, with multiple seeds, that the architectural and adaptation methods we tried, trained on 2019 PA, do not close the gap to real recordings, while training on real ReMASC replays does: 15.20 $\pm$ 0.30\% EER on 2017 V2 Eval.
+    \item We separate data quantity from data diversity with a size-matched comparison and a controlled ablation over playback devices, recorders and environments. Playback devices have the largest effect, and what matters is whether real loudspeakers are among them, not how many devices there are.
     \item We evaluate the detectors inside a spoofing-aware speaker verification (SASV) setup on three corpora, with thresholds chosen on held-out data. Only the ReMASC-trained detector improves the complete system on a corpus it has not seen, and even it trades blocked replays for rejected real users on ReMASC Eval.
 \end{itemize}
 
@@ -94,8 +94,9 @@ Corpus & Split & Genuine & Replayed & Env./Play./Rec. \\
  & eval & 1,298 & 12,008 & 24 / 23 / 24 \\
 \midrule
 ReMASC & core & 6,331 & 17,175 & 4 / 5 / 4 \\
-(real) & eval & 2,118 & 14,162 & as core \\
+(real) & eval & 2,118 & 14,162$^{\dagger}$ & as core \\
 \bottomrule
+\multicolumn{5}{l}{\footnotesize $^{\dagger}$ 8,856 of them from one speaker with replayed text-to-speech only}
 \end{tabular}
 \end{table}
 
@@ -103,7 +104,7 @@ ReMASC & core & 6,331 & 17,175 & 4 / 5 / 4 \\
 
 \noindent\textbf{ASVspoof 2017 V2} contains short fixed phrases from 42 male speakers. Its training split is small and narrow: two environments, three playback devices and one recorder, while the evaluation split covers 24 environments, 23 playback devices and 24 recorders, most of them unseen in training.
 
-\noindent\textbf{ReMASC} contains voice commands recorded by four voice-assistant microphone arrays (Google AIY, ReSpeaker 4-mic linear array, ReSpeaker Core v2.0, Amlogic A113X1) in four environments (outdoor, two indoor rooms, a vehicle), with five playback devices (ATH-AD700X headphones, iPod Touch, Sony SRS-X11, Sony SRS-X5 and the vehicle's speaker). Core and Eval have disjoint speakers (40 and 11) and share devices. The corpus is distributed as a single 92~GB archive of multi-channel recordings. We read only the needed files from it through HTTP range requests and keep one channel at 16~kHz (39,786 recordings, about 3.5~GB). We hold out 8 Core speakers for model selection, leaving 18,708 training clips. To our knowledge, ReMASC and 2017 V2 do not share devices: they were recorded in different projects with different recording hardware. 2017 V2 identifies its devices only by codes, so a small overlap cannot be ruled out completely.
+\noindent\textbf{ReMASC} contains voice commands recorded by four voice-assistant microphone arrays (Google AIY, ReSpeaker 4-mic linear array, ReSpeaker Core v2.0, Amlogic A113X1) in four environments (outdoor, two indoor rooms, a vehicle), with five playback devices (ATH-AD700X headphones, iPod Touch, Sony SRS-X11, Sony SRS-X5 and the vehicle's speaker). Core and Eval have disjoint speakers (40 and 11) and share devices. One Eval speaker has no genuine clips; its 8,856 clips are replayed text-to-speech, 62.5\% of all Eval replays. The corpus is distributed as a single 92~GB archive of multi-channel recordings. We read only the needed files from it through HTTP range requests and keep one channel at 16~kHz (39,786 recordings, about 3.5~GB). We hold out 8 Core speakers for model selection, leaving 18,708 training clips. To our knowledge, ReMASC and 2017 V2 do not share devices: they were recorded in different projects with different recording hardware. 2017 V2 identifies its devices only by codes, so a small overlap cannot be ruled out completely.
 
 \subsection{Models}
 
@@ -237,7 +238,7 @@ ReMASC Core (3) & 34.91 & 15.20 $\pm$ 0.30 & 14.47 $\pm$ 0.49 \\
 
 Training on 2017's own training set helps on 2017 (34.3\% $\rightarrow$ 23.2\%), but the model does not transfer to ReMASC. Fine-tuning the 2019 model on as few as 302 2017 clips gives about the same gain as using all of them, and the model reaches 100\% training accuracy by epoch 4. With one recorder and three playback devices, there is little to learn beyond those devices.
 
-The model trained on ReMASC Core reaches 15.20 $\pm$ 0.30\% on 2017 V2 Eval, with no 2017 data used for training, selection or normalisation. That is 19~pp better than training on 2019 PA and 8~pp better than training on 2017 V2 train itself. It is also the most stable result across seeds. The cross-corpus error is close to the in-corpus error on ReMASC Eval (14.47\%), whose speakers are unseen but whose devices are not. Averaging the scores of the three seeds lowers the error slightly, to 14.41\% on 2017 V2 and 14.07\% on ReMASC Eval. For reference, a CQCC-GMM trained and tested within 2017 V2 reaches 11.77\% in our implementation.
+The model trained on ReMASC Core reaches 15.20 $\pm$ 0.30\% on 2017 V2 Eval, with no 2017 data used for training, selection or normalisation. That is 19~pp better than training on 2019 PA and 8~pp better than training on 2017 V2 train itself. It is also the most stable result across seeds. The cross-corpus error is close to the in-corpus error on ReMASC Eval (14.47\%), whose speakers are unseen but whose devices are not. Most of the ReMASC Eval error comes from the text-to-speech speaker: without it the error is 8.72 $\pm$ 1.61\%, against 16.89 $\pm$ 0.88\% for its replays alone and 5.09 $\pm$ 0.81\% on held-out Core speakers. The 2019 PA and 2017 V2 models (seed 0) stay at 33.37\% and 32.06\% without it. Averaging the scores of the three seeds lowers the error slightly, to 14.41\% on 2017 V2 and 14.07\% on ReMASC Eval. For reference, a CQCC-GMM trained and tested within 2017 V2 reaches 11.77\% in our implementation.
 
 Real-to-simulated transfer does not work in either direction: both real-trained models are at 32--35\% on 2019 PA Dev. Simulated and real replays seem to differ in ways that neither side's training data covers.
 
@@ -295,17 +296,17 @@ With the same number of clips, ReMASC still beats 2017's own training set by 7~p
 
 \subsection{Which Diversity Matters?}
 
-\noindent ReMASC differs from 2017 V2 train in playback devices, recorders and environments. To see which of them drives transfer, we restrict ReMASC Core along one factor at a time and leave the others as they are. For playback devices we use the four devices that appear in more than one environment (the vehicle speaker exists only in the vehicle). Within a sweep, every model has the same number of clips per class, the largest number that every subset allows: 1,300 for playback devices, 850 for recorders and 500 for environments. Clips are again class-matched within each (environment, recorder) cell. All subsets are trained for $k=1$ and $k=4$ kept values, and up to five subsets for $k=2,3$, giving 42 runs. Some subsets have no clips from the held-out speakers, so these runs use the final epoch.
+\noindent ReMASC differs from 2017 V2 train in playback devices, recorders and environments. To see which of them drives transfer, we restrict ReMASC Core along one factor at a time and leave the others as they are. For playback devices we use the four devices that appear in more than one environment (the vehicle speaker exists only in the vehicle). Within a sweep, every model has the same number of clips per class, the largest number that every subset allows: 1,300 for playback devices, 850 for recorders and 500 for environments. Clips are again class-matched within each (environment, recorder) cell. All subsets are trained for $k=1$ and $k=4$ kept values, and up to five subsets for $k=2,3$. For playback devices we also train all six pairs, and three seeds for the single devices, the pair without a Sony speaker and all four devices, giving 55 runs. Some subsets have no clips from the held-out speakers, so these runs use the final epoch.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/diversity_ablation.png}
-  \caption{EER on 2017 V2 Eval when training on subsets of ReMASC Core with $k$ playback devices, recorders or environments. Dots are single runs; lines join the means. Dashed lines: the same model trained on 2019 PA and on 2017 V2 train.}
+  \caption{EER on 2017 V2 Eval when training on subsets of ReMASC Core with $k$ playback devices, recorders or environments. Dots are single runs; lines join the means. Open circles: playback subsets without either Sony loudspeaker. Dashed lines: the same model trained on 2019 PA and on 2017 V2 train.}
   \label{fig:diversity}
 \end{figure}
 
 \begin{table}[t]
-\caption{Single playback device against all four (1,300 clips per class; EER \%).}
+\caption{Playback devices in training (1,300 clips per class, 3 seeds; EER \%).}
 \label{tab:playback}
 \centering
 \small
@@ -313,16 +314,17 @@ With the same number of clips, ReMASC still beats 2017's own training set by 7~p
 \toprule
 Playback device(s) & 2017 Eval & ReMASC Eval \\
 \midrule
-ATH-AD700X headphones & 42.91 & 31.78 \\
-iPod Touch & 40.05 & 28.47 \\
-Sony SRS-X11 & 26.67 & 31.17 \\
-Sony SRS-X5 & 21.03 & 23.42 \\
-All four & 16.58 & 16.90 \\
+ATH-AD700X headphones & 41.20 $\pm$ 1.69 & 33.79 $\pm$ 1.74 \\
+iPod Touch & 47.58 $\pm$ 11.61 & 28.58 $\pm$ 0.88 \\
+Sony SRS-X11 & 26.17 $\pm$ 0.45 & 30.74 $\pm$ 2.60 \\
+Sony SRS-X5 & 18.59 $\pm$ 2.21 & 22.67 $\pm$ 1.19 \\
+Headphones + iPod Touch & 35.90 $\pm$ 2.98 & 30.96 $\pm$ 0.48 \\
+All four & 16.46 $\pm$ 0.32 & 17.65 $\pm$ 1.08 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:diversity} and Table~\ref{tab:playback} show the results. Playback devices matter most. With one device the mean 2017 error is 32.66 $\pm$ 10.50\%, with two 17.87 $\pm$ 3.76\% and with three or four about 16.6\%. The headphones-only and iPod-only models are close to chance on 2017: a model trained on one loudspeaker learns that loudspeaker. With two or more devices, every subset but one beats 2017 V2 train, and the remaining one equals it. ReMASC Eval follows the same trend (28.71\% $\rightarrow$ 16.90\%).
+Figure~\ref{fig:diversity} and Table~\ref{tab:playback} show the results. Playback devices matter most, but not through their number. The headphones-only and iPod-only models are close to chance on 2017, and so is the model trained on both of them together (35.90\%). Every subset that contains one of the two Sony portable loudspeakers transfers: 12.63--21.41\% for the five pairs with a Sony speaker, and 18.59\% for the SRS-X5 alone, close to the 16.46\% of all four devices. Across the 27 playback runs, whether a Sony speaker is present explains 80\% of the variance of the 2017 error ($R^2 = 0.80$), the number of devices only 31\%; with the Sony indicator in the model, each additional device lowers the error by 2.7~pp. The averages over subset sizes in Figure~\ref{fig:diversity} therefore mostly reflect how many subsets of each size contain a Sony speaker.
 
 Recorder diversity matters much less. Even a single recorder gives 21.97\% on average, because those subsets still contain all playback devices: all recorders with one playback device give 32.66\%, one recorder with all playback devices gives 21.97\%. This fits the physical picture in which the replay artefact is created mainly by the loudspeaker. Environment diversity also helps (29.99\% $\rightarrow$ 17.50\%), but this sweep is partly confounded with playback devices, since the outdoor environment has no headphone replays and the vehicle is dominated by its own speaker. Across all three sweeps, the spread between subsets shrinks as diversity grows: with few conditions, the result depends heavily on which ones are seen.
 
@@ -402,17 +404,17 @@ On ReMASC Eval, the ReMASC cascade with held-out thresholds (17.31\%) is worse t
 \section{\uppercase{Discussion}}
 \label{sec:discussion}
 
-\noindent\textbf{What the detector learns.} The diversity ablation points to the loudspeaker as the main source of the replay cue that transfers. A model trained on one playback device learns that device and fails elsewhere; two devices already transfer well; recorder diversity adds little on top of playback diversity. This agrees with the physical picture of a replay as genuine speech passed through an extra loudspeaker, room and microphone, of which the loudspeaker is usually the most limited component. It also explains why 2017 V2 train, with three playback devices and one recorder, transfers so poorly to ReMASC, and why simulated replays transfer to neither real corpus: the simulation models rooms and device qualities, but not the variety of real loudspeakers.
+\noindent\textbf{What the detector learns.} The ablation points to the loudspeaker as the main source of the replay cue that transfers. Training on replays through real loudspeakers transfers; training on headphone and iPod replays does not, even when both are combined; recorder diversity adds little on top. The 2017 V2 Eval breakdown by replay configuration agrees. The ReMASC model (seed 0) is near chance only where the replay involves no loudspeaker or a headphone: the three analog line-output conditions (43.24--44.82\%) and the two headphone sets (42.25\% and 29.35\%). Without these 1,331 replays its error is 11.32\% instead of 15.41\%. This agrees with the physical picture of a replay as genuine speech passed through an extra loudspeaker, room and microphone, of which the loudspeaker is usually the most limited component. It also explains why 2017 V2 train, with three playback devices and one recorder, transfers so poorly to ReMASC, and why simulated replays transfer to neither real corpus: the simulation models rooms and device qualities, but not the variety of real loudspeakers.
 
 \noindent\textbf{What this means for training data.} Changing the training data moved the 2017 error by 19~pp; every model or training change we tried moved it by less than the seed variation. For practical replay detection, collecting replays through more loudspeakers looks like a better investment than a new architecture. Simulated data is still useful as an in-domain benchmark, but in-domain numbers should be checked for shortcuts like the two found here.
 
-\noindent\textbf{Limitations.} The diversity ablation uses one seed per subset, and the $k=4$ points are single runs, so only the large trends are reliable; seed variation is about $\pm$1~pp (Table~\ref{tab:size}). The three sweeps use different training sizes, so their absolute values should not be compared. We could not test on 2019 PA Eval or the ASVspoof 2021 PA evaluation data. Device overlap between ReMASC and 2017 V2 cannot be ruled out completely. The SASV evaluation uses a hard cascade and EER-based metrics; score-level fusion of ASV and CM and cost-based metrics such as the t-DCF \cite{kinnunen2018tdcf} are left for future work.
+\noindent\textbf{Limitations.} Outside the playback cells in Table~\ref{tab:playback}, the diversity ablation uses one seed per subset, so only the large trends are reliable. ReMASC has only two loudspeakers of the kind that transfers, so it cannot tell us how the error falls with more of them. The three sweeps use different training sizes, so their absolute values should not be compared. Device overlap between ReMASC and 2017 V2 cannot be ruled out completely. The SASV evaluation uses a hard cascade and EER-based metrics; score-level fusion of ASV and CM and cost-based metrics such as the t-DCF \cite{kinnunen2018tdcf} are left for future work.
 
 % ---------------------------------------------------------------------------------------------
 \section{\uppercase{Conclusions}}
 \label{sec:conclusion}
 
-\noindent Replay detectors trained on simulated ASVspoof 2019 PA data fail on real recordings, and the in-domain numbers that make them look strong are partly due to shortcuts: a padding artefact and longer trailing silence in replayed clips. Removing silence more than doubles the in-domain error of a strong model and leaves its cross-corpus error unchanged. Layer selection, fusion with spectral features, multi-resolution processing, gradient reversal and mean-teacher adaptation do not reliably help. Training the same ECAPA-TDNN on early WavLM layers on the real, device-diverse ReMASC corpus does: 15.20\% EER on ASVspoof 2017 V2 Eval without any 2017 data, better than training on 2017's own training set, and still 16.15\% at the same training size. A controlled ablation attributes most of this to the number of playback devices. In a spoofing-aware speaker verification setup with thresholds fixed on held-out data, the ReMASC-trained detector reduces replay acceptance on 2017 V2 from 90.5\% to 14.9\% and lowers the SASV-EER from 19.20\% to 14.46\%. The 2019 PA detector makes the system worse on both real corpora, and the 2017 V2 detector helps only on 2017 V2. On ReMASC Eval, the ReMASC detector blocks almost all replays but raises the SASV-EER from 15.16\% to 17.31\%, because it rejects real users. Those rejections, on new speakers and devices, are the main remaining problem. Our next steps are to combine ReMASC with other real corpora to add more playback devices, and to test on a newly recorded corpus that none of the training sets share devices with.
+\noindent Replay detectors trained on simulated ASVspoof 2019 PA data fail on real recordings, and the in-domain numbers that make them look strong are partly due to shortcuts: a padding artefact and longer trailing silence in replayed clips. Removing silence more than doubles the in-domain error of a strong model and leaves its cross-corpus error unchanged. Layer selection, fusion with spectral features, multi-resolution processing, gradient reversal and mean-teacher adaptation do not reliably help. Training the same ECAPA-TDNN on early WavLM layers on the real ReMASC corpus does: 15.20\% EER on ASVspoof 2017 V2 Eval without any 2017 data, better than training on 2017's own training set, and still 16.15\% at the same training size. A controlled ablation attributes most of this to replays made through real loudspeakers: headphone and iPod replays do not transfer, even together. In a spoofing-aware speaker verification setup with thresholds fixed on held-out data, the ReMASC-trained detector reduces replay acceptance on 2017 V2 from 90.5\% to 14.9\% and lowers the SASV-EER from 19.20\% to 14.46\%. The 2019 PA detector makes the system worse on both real corpora, and the 2017 V2 detector helps only on 2017 V2. On ReMASC Eval, the ReMASC detector blocks almost all replays but raises the SASV-EER from 15.16\% to 17.31\%, because it rejects real users. Those rejections, on new speakers and devices, are the main remaining problem. Our next steps are to combine ReMASC with other real corpora to add more playback devices, and to test on a newly recorded corpus that none of the training sets share devices with.
 
 % Remove for the anonymous submission; add for the camera-ready version.
 % \section*{\uppercase{Acknowledgements}}
