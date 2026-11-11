@@ -79,12 +79,12 @@ else
 fi
 
 OUT_JSON="outputs/ecapa_remasc_ablation.json"
-# Same outputs/ root as run_ecapa.sh (the directory holding outputs/checkpoints)
+# Same outputs/ root as run_ecapa.sh (the repo root's outputs/, else the one next to the code)
 if [ -z "${WORK_DIR:-}" ]; then
-    if [ -d "${SCRIPT_DIR}/outputs/checkpoints" ]; then
-        WORK_DIR="${SCRIPT_DIR}"
-    else
+    if [ -d "${SCRIPT_DIR}/../outputs" ]; then
         WORK_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+    else
+        WORK_DIR="${SCRIPT_DIR}"
     fi
 fi
 export WORK_DIR

@@ -77,13 +77,13 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Work in whichever directory holds outputs/checkpoints (next to the code, or the
-# repo root one level up). Override with WORK_DIR=/path if needed.
+# Work in the repo root's outputs/ (one level above the code), or outputs/ next to the code
+# if the root has none. Override with WORK_DIR=/path if needed.
 if [ -z "${WORK_DIR:-}" ]; then
-    if [ -d "${SCRIPT_DIR}/outputs/checkpoints" ]; then
-        WORK_DIR="${SCRIPT_DIR}"
-    elif [ -d "${SCRIPT_DIR}/../outputs" ]; then
+    if [ -d "${SCRIPT_DIR}/../outputs" ]; then
         WORK_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+    elif [ -d "${SCRIPT_DIR}/outputs" ]; then
+        WORK_DIR="${SCRIPT_DIR}"
     else
         echo "ERROR: Could not find outputs/ next to or above ${SCRIPT_DIR}. Set WORK_DIR."
         exit 1
