@@ -262,8 +262,8 @@ def stratified_subset(items, fraction, seed):
     return [items[i] for i in sorted(keep)]
 
 
-def main():
-    parser = argparse.ArgumentParser(description="ECAPA-TDNN on early WavLM layers")
+def add_data_args(parser):
+    """Data arguments shared by train_ecapa.py, train_baseline.py and train_gmm.py (see build_splits)."""
     parser.add_argument("--train_audio", required=True, help="2019 PA train flac directory")
     parser.add_argument("--train_proto", required=True)
     parser.add_argument("--dev_audio", required=True, help="2019 PA dev flac directory")
@@ -281,12 +281,98 @@ def main():
     parser.add_argument("--remasc_per_class", type=int, default=0,
                         help="--train_on remasc: sample this many replayed and genuine training clips (0 = all)")
     parser.add_argument("--skip_2019_test", action="store_true", help="Do not test on 2019 PA dev at the end")
-    parser.add_argument("--select_last", action="store_true",
-                        help="Keep the final epoch instead of the best one on the selection set")
     parser.add_argument("--train_audio_2017", default=None, help="2017 V2 train wav directory (--train_on 2017v2)")
     parser.add_argument("--train_proto_2017", default=None)
     parser.add_argument("--dev_audio_2017", default=None, help="2017 V2 dev wav directory (--train_on 2017v2)")
     parser.add_argument("--dev_proto_2017", default=None)
+    parser.add_argument("--trim_db", type=float, default=0,
+                        help="Trim leading/trailing audio more than this many dB below the peak (0 = off, e.g. 40)")
+    parser.add_argument("--max_len", type=int, default=64000, help="Samples per utterance (64000 = 4 s)")
+
+
+def remasc_filter_tag(args, error):
+    """The ReMASC subset filters ({'playback': ids or None, ...}) and their run-name tag, e.g. '_pb13_n1300'."""
+    remasc_filter = {key: set(val.split(",")) if val else None for key, val in
+                     (("playback", args.remasc_playback), ("recorders", args.remasc_recorders),
+                      ("envs", args.remasc_envs))}
+    abl_tag = "".join(f"_{short}{''.join(sorted(remasc_filter[key]))}" for key, short in
+                      (("playback", "pb"), ("recorders", "rec"), ("envs", "env")) if remasc_filter[key])
+    abl_tag += f"_n{args.remasc_per_class}" if args.remasc_per_class else ""
+    if abl_tag and args.train_on != "remasc":
+        error("--remasc_playback/--remasc_recorders/--remasc_envs/--remasc_per_class need --train_on remasc")
+    return remasc_filter, abl_tag
+
+
+def build_splits(args, error, remasc_filter):
+    """
+    Training, selection and test sets for args.train_on (shared with train_baseline.py and
+    train_gmm.py so that every model sees exactly the same clips). Returns a dict with train_items,
+    train_audio, train_ext, sel_name, sel_key, sel_audio, sel_items, sel_ext, final_tests and envs
+    (the 2019 PA environment ids, for the adversary). final_tests entries are
+    (key, name, audio_dir, items, ext).
+    """
+    items_2017 = parse_2017_protocol(args.protocol_2017)
+    items_2019_dev = [(e.file_id, e.label) for e in parse_protocol(args.dev_proto)]
+    remasc_tests = []
+    if args.remasc_dir:
+        remasc_tests = [("remasc_eval", "ReMASC eval", os.path.join(args.remasc_dir, "eval", "wav"),
+                         remasc_items(args.remasc_dir, "eval"), "wav")]
+    if args.train_on == "2019pa":
+        train_entries = parse_protocol(args.train_proto)
+        envs = sorted({e.env_id for e in train_entries})
+        env_index = {env: i for i, env in enumerate(envs)}
+        train_items = [(e.file_id, e.label, env_index[e.env_id]) for e in train_entries]
+        train_audio, train_ext = args.train_audio, "flac"
+        sel_name, sel_key, sel_audio, sel_items, sel_ext = "2019 dev", "2019_dev", args.dev_audio, items_2019_dev, "flac"
+        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav")] + remasc_tests
+    elif args.train_on == "2017v2":
+        for name in ("train_audio_2017", "train_proto_2017", "dev_audio_2017", "dev_proto_2017"):
+            if getattr(args, name) is None:
+                error(f"--train_on 2017v2 needs --{name}")
+        if getattr(args, "adv_env_weight", 0) > 0:
+            error("--adv_env_weight needs 2019 PA environment labels (--train_on 2019pa)")
+        envs = []
+        train_items = parse_2017_protocol(args.train_proto_2017)
+        train_audio, train_ext = args.train_audio_2017, "wav"
+        sel_name, sel_key, sel_audio, sel_ext = "2017 dev", "2017_dev", args.dev_audio_2017, "wav"
+        sel_items = parse_2017_protocol(args.dev_proto_2017)
+        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav"),
+                       ("2019_dev", "2019 dev", args.dev_audio, items_2019_dev, "flac")] + remasc_tests
+    else:
+        if not args.remasc_dir:
+            error("--train_on remasc needs --remasc_dir")
+        if getattr(args, "adv_env_weight", 0) > 0:
+            error("--adv_env_weight needs 2019 PA environment labels (--train_on 2019pa)")
+        envs = []
+        train_speakers, dev_speakers = remasc_core_speakers(args.remasc_dir)
+        print(f"ReMASC core speakers: {len(train_speakers)} train, {len(dev_speakers)} selection {sorted(dev_speakers)}")
+        core_audio = os.path.join(args.remasc_dir, "core", "wav")
+        train_rows = remasc_select(remasc_rows(args.remasc_dir, "core", train_speakers), **remasc_filter)
+        if args.remasc_per_class:
+            try:
+                train_rows = remasc_sample(train_rows, args.remasc_per_class, args.seed)
+            except ValueError as e:
+                error(f"--remasc_per_class {args.remasc_per_class} not possible for this condition: {e}")
+        sel_rows = remasc_select(remasc_rows(args.remasc_dir, "core", dev_speakers), **remasc_filter)
+        print(f"ReMASC training clips: {remasc_summary(train_rows)}")
+        print(f"ReMASC selection clips: {remasc_summary(sel_rows)}")
+        train_items = [remasc_item(r) for r in train_rows]
+        train_audio, train_ext = core_audio, "wav"
+        sel_name, sel_key, sel_audio, sel_ext = "ReMASC core dev", "remasc_core_dev", core_audio, "wav"
+        sel_items = [remasc_item(r) for r in sel_rows]
+        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav")] + remasc_tests
+        if not args.skip_2019_test:
+            final_tests.append(("2019_dev", "2019 dev", args.dev_audio, items_2019_dev, "flac"))
+    return dict(train_items=train_items, train_audio=train_audio, train_ext=train_ext, sel_name=sel_name,
+                sel_key=sel_key, sel_audio=sel_audio, sel_items=sel_items, sel_ext=sel_ext,
+                final_tests=final_tests, envs=envs)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="ECAPA-TDNN on early WavLM layers")
+    add_data_args(parser)
+    parser.add_argument("--select_last", action="store_true",
+                        help="Keep the final epoch instead of the best one on the selection set")
     parser.add_argument("--init_ckpt", default=None, help="Start from this trained checkpoint (fine-tuning)")
     parser.add_argument("--train_fraction", type=float, default=1.0,
                         help="Class-stratified fraction of the training set to use (seeded)")
@@ -300,9 +386,6 @@ def main():
                         help="bires only: frames skipped between selected frames in branch 2 (0 = capacity control)")
     parser.add_argument("--adv_env_weight", type=float, default=0,
                         help="Domain-adversarial weight against the 2019 PA environment label (0 = off, e.g. 0.3)")
-    parser.add_argument("--trim_db", type=float, default=0,
-                        help="Trim leading/trailing audio more than this many dB below the peak (0 = off, e.g. 40)")
-    parser.add_argument("--max_len", type=int, default=64000, help="Samples per utterance (64000 = 4 s)")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=0.001)
@@ -327,14 +410,7 @@ def main():
     data_tag = {"2019pa": "", "2017v2": "train2017_", "remasc": "trainremasc_"}[args.train_on]
     ft_tag = "_ft" if args.init_ckpt else ""
     frac_tag = f"_frac{args.train_fraction:g}" if args.train_fraction < 1.0 else ""
-    remasc_filter = {key: set(val.split(",")) if val else None for key, val in
-                     (("playback", args.remasc_playback), ("recorders", args.remasc_recorders),
-                      ("envs", args.remasc_envs))}
-    abl_tag = "".join(f"_{short}{''.join(sorted(remasc_filter[key]))}" for key, short in
-                      (("playback", "pb"), ("recorders", "rec"), ("envs", "env")) if remasc_filter[key])
-    abl_tag += f"_n{args.remasc_per_class}" if args.remasc_per_class else ""
-    if abl_tag and args.train_on != "remasc":
-        parser.error("--remasc_playback/--remasc_recorders/--remasc_envs/--remasc_per_class need --train_on remasc")
+    remasc_filter, abl_tag = remasc_filter_tag(args, parser.error)
     run_name = (f"{data_tag}ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}"
                 f"{trim_tag}{adv_tag}{ft_tag}{frac_tag}{abl_tag}{args.tag}")
     print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | arch: {args.arch} | skip: {args.skip} | layers: {layers} | channels: {args.channels} | "
@@ -348,58 +424,10 @@ def main():
                           pin_memory=(device.type == "cuda"), drop_last=train,
                           persistent_workers=(nw > 0))
 
-    items_2017 = parse_2017_protocol(args.protocol_2017)
-    items_2019_dev = [(e.file_id, e.label) for e in parse_protocol(args.dev_proto)]
-    remasc_tests = []
-    if args.remasc_dir:
-        remasc_tests = [("remasc_eval", "ReMASC eval", os.path.join(args.remasc_dir, "eval", "wav"),
-                         remasc_items(args.remasc_dir, "eval"), "wav")]
-    if args.train_on == "2019pa":
-        train_entries = parse_protocol(args.train_proto)
-        envs = sorted({e.env_id for e in train_entries})
-        env_index = {env: i for i, env in enumerate(envs)}
-        train_items = [(e.file_id, e.label, env_index[e.env_id]) for e in train_entries]
-        train_audio, train_ext = args.train_audio, "flac"
-        sel_name, sel_key, sel_audio, sel_items, sel_ext = "2019 dev", "2019_dev", args.dev_audio, items_2019_dev, "flac"
-        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav")] + remasc_tests
-    elif args.train_on == "2017v2":
-        for name in ("train_audio_2017", "train_proto_2017", "dev_audio_2017", "dev_proto_2017"):
-            if getattr(args, name) is None:
-                parser.error(f"--train_on 2017v2 needs --{name}")
-        if args.adv_env_weight > 0:
-            parser.error("--adv_env_weight needs 2019 PA environment labels (--train_on 2019pa)")
-        envs = []
-        train_items = parse_2017_protocol(args.train_proto_2017)
-        train_audio, train_ext = args.train_audio_2017, "wav"
-        sel_name, sel_key, sel_audio, sel_ext = "2017 dev", "2017_dev", args.dev_audio_2017, "wav"
-        sel_items = parse_2017_protocol(args.dev_proto_2017)
-        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav"),
-                       ("2019_dev", "2019 dev", args.dev_audio, items_2019_dev, "flac")] + remasc_tests
-    else:
-        if not args.remasc_dir:
-            parser.error("--train_on remasc needs --remasc_dir")
-        if args.adv_env_weight > 0:
-            parser.error("--adv_env_weight needs 2019 PA environment labels (--train_on 2019pa)")
-        envs = []
-        train_speakers, dev_speakers = remasc_core_speakers(args.remasc_dir)
-        print(f"ReMASC core speakers: {len(train_speakers)} train, {len(dev_speakers)} selection {sorted(dev_speakers)}")
-        core_audio = os.path.join(args.remasc_dir, "core", "wav")
-        train_rows = remasc_select(remasc_rows(args.remasc_dir, "core", train_speakers), **remasc_filter)
-        if args.remasc_per_class:
-            try:
-                train_rows = remasc_sample(train_rows, args.remasc_per_class, args.seed)
-            except ValueError as e:
-                parser.error(f"--remasc_per_class {args.remasc_per_class} not possible for this condition: {e}")
-        sel_rows = remasc_select(remasc_rows(args.remasc_dir, "core", dev_speakers), **remasc_filter)
-        print(f"ReMASC training clips: {remasc_summary(train_rows)}")
-        print(f"ReMASC selection clips: {remasc_summary(sel_rows)}")
-        train_items = [remasc_item(r) for r in train_rows]
-        train_audio, train_ext = core_audio, "wav"
-        sel_name, sel_key, sel_audio, sel_ext = "ReMASC core dev", "remasc_core_dev", core_audio, "wav"
-        sel_items = [remasc_item(r) for r in sel_rows]
-        final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav")] + remasc_tests
-        if not args.skip_2019_test:
-            final_tests.append(("2019_dev", "2019 dev", args.dev_audio, items_2019_dev, "flac"))
+    splits = build_splits(args, parser.error, remasc_filter)
+    train_items, train_audio, train_ext, envs = (splits[k] for k in ("train_items", "train_audio", "train_ext", "envs"))
+    sel_name, sel_key, sel_audio, sel_items, sel_ext, final_tests = (
+        splits[k] for k in ("sel_name", "sel_key", "sel_audio", "sel_items", "sel_ext", "final_tests"))
     n_full = len(train_items)
     train_items = stratified_subset(train_items, args.train_fraction, args.seed)
     print(f"Training clips: {len(train_items)} of {n_full} | selection set: {sel_name} ({len(sel_items)} clips)")

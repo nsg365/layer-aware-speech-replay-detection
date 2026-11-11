@@ -18,11 +18,13 @@ OUT = os.path.join(ROOT, "results", "runs.jsonl")
 
 # Result files with one entry per training run and eer_<test> fields
 RUN_FILES = ("ecapa_results.json", "ecapa_2017_results.json", "ecapa_remasc_results.json",
-             "ecapa_remasc_ablation.json", "mean_teacher_results.json", "biresolution_results.json")
+             "ecapa_remasc_ablation.json", "mean_teacher_results.json", "biresolution_results.json",
+             "baselines.json")
 TEST_KEYS = {"eer_2019_dev": "2019_dev", "eer_2017_eval": "2017_eval", "eer_2017_dev": "2017_dev",
-             "eer_remasc_eval": "remasc_eval", "eer_remasc_core_dev": "remasc_core_dev"}
+             "eer_remasc_eval": "remasc_eval", "eer_remasc_core_dev": "remasc_core_dev",
+             "eer_2021pa_hidden_trim": "2021pa_hidden_trim", "eer_2021pa_hidden_notrim": "2021pa_hidden_notrim"}
 # Held-out set each training corpus selects its epoch on
-SELECTION = {"2019pa": "2019_dev", "2017": "2017_dev", "remasc": "remasc_core_dev"}
+SELECTION = {"2019pa": "2019_dev", "2017": "2017_dev", "2017v2": "2017_dev", "remasc": "remasc_core_dev"}
 
 
 def git_hash():
@@ -55,7 +57,8 @@ def main():
             config = {k: v for k, v in r.items() if not k.startswith("eer_") and k not in ("best_epoch", "seed")}
             # The diversity sweeps keep the final epoch (run_remasc_ablation.sh, SELECT_LAST=1)
             factor_sweep = any(r.get(k) for k in ("remasc_playback", "remasc_recorders", "remasc_envs"))
-            selected_on = "final epoch" if factor_sweep else SELECTION.get(train_on)
+            selected_on = ("final epoch" if factor_sweep else "none (GMM)" if r.get("model") == "cqccgmm"
+                           else SELECTION.get(train_on))
             for key, test in TEST_KEYS.items():
                 if key not in r or r[key] is None:
                     continue
