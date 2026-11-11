@@ -1,0 +1,38 @@
+{
+  "ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2021pa_hidden_trim": 46.74,
+    "eer_2021pa_hidden_notrim": 50.81
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2021pa_hidden_trim": 29.18,
+    "eer_2021pa_hidden_notrim": 26.15
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2021pa_hidden_trim": 24.66,
+    "eer_2021pa_hidden_notrim": 23.52
+  }
+}
