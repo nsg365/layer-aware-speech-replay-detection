@@ -18,7 +18,9 @@
 #   ./codebase_wavelm/run_baselines.sh timing 2>&1 | tee outputs/logs/baselines_timing.out
 #   ./codebase_wavelm/run_baselines.sh lcnn   2>&1 | tee outputs/logs/baselines_lcnn.out
 # Environment: SEEDS (default "0 1 2"), CORPORA (default "2017v2 remasc_n1507 remasc 2019pa"),
-# NUM_WORKERS (default 16), TRIM (default 40), EPOCHS (default 10), and the data paths of run_phase0_server.sh.
+# NUM_WORKERS (default 16), TRIM (default 40), EPOCHS (default 10), MIN_SAMPLES (default 360000: at least
+# that many training examples, i.e. ~120 epochs of 2017 V2 train, ~19 of ReMASC Core; 2019 PA keeps 10 epochs;
+# 0 = plain epochs), and the data paths of run_phase0_server.sh.
 # ==============================================================================
 set -euo pipefail
 
@@ -49,6 +51,8 @@ CORPORA="${CORPORA:-2017v2 remasc_n1507 remasc 2019pa}"
 NUM_WORKERS="${NUM_WORKERS:-16}"
 TRIM="${TRIM:-40}"
 EPOCHS="${EPOCHS:-10}"
+MIN_SAMPLES="${MIN_SAMPLES:-360000}"
+MIN_TAG="$([ "${MIN_SAMPLES}" = "0" ] && echo "" || echo "_min$((MIN_SAMPLES / 1000))k")"
 TRIM_TAG="$([ "${TRIM}" = "0" ] && echo "" || echo "_trim${TRIM}")"  # run names, as in the Python scripts
 OUT_JSON=outputs/baselines.json
 echo "ReMASC: ${REMASC_DIR} | 2017: ${DIR_2017} | 2019 PA: ${PA2019_DIR} | 2021 PA: ${PA2021_DIR}"
@@ -102,11 +106,11 @@ if [ "${STEP}" = "lcnn" ] || [ "${STEP}" = "aasist" ]; then
     for corpus in ${CORPORA}; do
         corpus_args "${corpus}"
         for seed in ${SEEDS}; do
-            run="${PREFIX}${STEP}${TRIM_TAG}${SUFFIX}$(seed_tag "${seed}")"
+            run="${PREFIX}${STEP}${TRIM_TAG}${MIN_TAG}${SUFFIX}$(seed_tag "${seed}")"
             if done_run "${run}"; then echo "=== ${run}: done, skipping"; continue; fi
             echo "=== ${run} ($(date '+%F %T'))"
             python "${SCRIPT_DIR}/train_baseline.py" --model "${STEP}" "${DATA_ARGS[@]}" "${CARGS[@]}" \
-                --pa2021_dir "${PA2021_DIR}" --epochs "${EPOCHS}" --seed "${seed}" --tag "$(seed_tag "${seed}")" \
+                --pa2021_dir "${PA2021_DIR}" --epochs "${EPOCHS}" --min_samples "${MIN_SAMPLES}" --seed "${seed}" --tag "$(seed_tag "${seed}")" \
                 --num_workers "${NUM_WORKERS}" --out_json "${OUT_JSON}" --scores_dir outputs/cm_scores_logit
         done
     done

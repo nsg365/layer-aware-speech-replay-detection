@@ -77,6 +77,11 @@ def main():
     parser.add_argument("--pa2021_dir", default=None, help="ASVspoof 2021 PA root: adds the two hidden subsets")
     parser.add_argument("--select_last", action="store_true")
     parser.add_argument("--epochs", type=int, default=10)
+    parser.add_argument("--min_samples", type=int, default=0,
+                        help="Train for at least this many training examples (more epochs on small corpora; "
+                             "models trained from scratch need far more updates than 10 epochs of 3,014 clips)")
+    parser.add_argument("--evals", type=int, default=10,
+                        help="Score the selection set about this many times (every epochs/evals epochs and the last)")
     parser.add_argument("--batch_size", type=int, default=None)
     parser.add_argument("--lr", type=float, default=None)
     parser.add_argument("--weight_decay", type=float, default=None)
@@ -99,7 +104,8 @@ def main():
     remasc_filter, abl_tag = remasc_filter_tag(args, parser.error)
     data_tag = {"2019pa": "", "2017v2": "train2017_", "remasc": "trainremasc_"}[args.train_on]
     trim_tag = f"_trim{args.trim_db:g}" if args.trim_db > 0 else ""
-    run_name = f"{data_tag}{args.model}{trim_tag}{abl_tag}{args.tag}"
+    budget_tag = f"_min{args.min_samples // 1000}k" if args.min_samples else ""
+    run_name = f"{data_tag}{args.model}{trim_tag}{budget_tag}{abl_tag}{args.tag}"
     print(f"Device: {device} | Run: {run_name} | model: {args.model} | train_on: {args.train_on} | "
           f"trim_db: {args.trim_db:g} | epochs: {args.epochs} | batch: {args.batch_size} | lr: {args.lr} | "
           f"weight decay: {args.weight_decay} | seed: {args.seed}")
@@ -126,6 +132,12 @@ def main():
     train_loader = loader(s["train_audio"], train_items, s["train_ext"], train=True)
     model = build_model(args.model).to(device)
     print(f"Trainable parameters: {sum(p.numel() for p in model.parameters()) / 1e6:.3f}M")
+    per_epoch = len(train_loader) * args.batch_size
+    if args.min_samples > per_epoch * args.epochs:
+        args.epochs = int(np.ceil(args.min_samples / per_epoch))
+    eval_every = max(1, round(args.epochs / args.evals))
+    print(f"Epochs: {args.epochs} ({len(train_loader)} steps each, {args.epochs * len(train_loader)} in total) | "
+          f"selection set scored every {eval_every} epoch(s) and after the last")
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs * len(train_loader))
@@ -179,6 +191,11 @@ def main():
             correct += out.argmax(1).eq(y).sum().item()
             total += y.size(0)
             pbar.set_postfix({"loss": f"{loss.item():.4f}"})
+        last = epoch + 1 == args.epochs
+        if (epoch + 1) % eval_every and not last:
+            print(f"Epoch {epoch+1:2d}/{args.epochs:2d} | Train Loss: {running_loss/total:.4f} Acc: {correct/total:.4f}",
+                  flush=True)
+            continue
         if len({it[1] for it in s["sel_items"]}) == 2:
             eer, th = evaluate_eer(*score(model, dev_loader, device, s["sel_name"]))
         else:
@@ -186,7 +203,7 @@ def main():
         eer_pct = eer * 100.0
         print(f"Epoch {epoch+1:2d}/{args.epochs:2d} | Train Loss: {running_loss/total:.4f} Acc: {correct/total:.4f} "
               f"| Val EER: {eer_pct:.2f}%", flush=True)
-        if (epoch + 1 == args.epochs) if args.select_last else (eer_pct < best["eer"]):
+        if last if args.select_last else (eer_pct < best["eer"]):
             best = {"eer": eer_pct, "epoch": epoch + 1}
             torch.save({"epoch": epoch + 1, "model_state_dict": model.state_dict(), "eer": eer, "threshold": th,
                         "args": vars(args)}, ckpt_path)
@@ -213,7 +230,7 @@ def main():
         with open(args.out_json) as f:
             results = json.load(f)
     results[run_name] = {"model": args.model, "train_on": args.train_on, "trim_db": args.trim_db, "seed": args.seed,
-                         "epochs": args.epochs, "batch_size": args.batch_size, "lr": args.lr,
+                         "epochs": args.epochs, "min_samples": args.min_samples, "batch_size": args.batch_size, "lr": args.lr,
                          "weight_decay": args.weight_decay, "max_len": args.max_len, "n_train": len(train_items),
                          "remasc_per_class": args.remasc_per_class, "scores": "log-odds",
                          "best_epoch": best["epoch"], f"eer_{s['sel_key']}": round(best["eer"], 2)}
