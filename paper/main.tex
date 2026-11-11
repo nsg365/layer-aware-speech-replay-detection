@@ -28,7 +28,7 @@
 
 \keywords{Replay Attack Detection, Voice Anti-Spoofing, Cross-Corpus Generalisation, Self-Supervised Speech Representations, Dataset Shortcuts, Spoofing-Aware Speaker Verification.}
 
-\abstract{Replay attack detectors trained on the simulated ASVspoof 2019 PA data work well on that data and close to chance on real recordings. We find two shortcuts in the 2019 PA pipeline: zero-padding that encodes utterance length, and longer trailing silence in replayed clips. Removing silence raises the in-domain error of an ECAPA-TDNN on early WavLM layers from 4.85\% to 12.42\% EER without changing its error on ASVspoof 2017 V2. Feature fusion, multi-resolution processing, adversarial training on simulated room labels and mean-teacher adaptation did not lower the 34.3\% EER on 2017 V2 beyond seed variation. Changing the training data did. Trained on the real ReMASC corpus, the model reaches 15.2\% EER on 2017 V2 Eval without any 2017 data, against 23.2\% when trained on 2017 V2 train and 16.2\% at equal training size. The playback devices matter, not their number: trained on headphone and iPod replays only, it stays at 35.9\%; with one portable loudspeaker, 18.6\%. In front of a speaker verification system, the ReMASC-trained detector cuts replay acceptance on 2017 V2 from 90.5\% to 14.9\% and the SASV-EER from 19.2\% to 14.5\%; on ReMASC Eval, by rejecting real users, it raises the SASV-EER from 15.2\% to 17.3\%.}
+\abstract{Replay attack detectors trained on the simulated ASVspoof 2019 PA data work well on that data and close to chance on real recordings. We find two shortcuts in the 2019 PA pipeline: zero-padding that encodes utterance length, and longer trailing silence in replayed clips. Removing silence raises the in-domain error of an ECAPA-TDNN on early WavLM layers from 4.85\% to 12.42\% EER without changing its error on ASVspoof 2017 V2. Feature fusion, multi-resolution processing, adversarial training on simulated room labels and mean-teacher adaptation did not lower the 34.3\% EER on 2017 V2 beyond seed variation. Changing the training data did. Trained on the real ReMASC corpus, the model reaches 15.2\% EER on 2017 V2 Eval without any 2017 data, against 21.5\% when trained on 2017 V2 train and 16.2\% at equal training size. The playback devices matter, not their number: trained on headphone and iPod replays only, it stays at 35.9\%; with one portable loudspeaker, 18.6\%. In front of a speaker verification system, the ReMASC-trained detector cuts replay acceptance on 2017 V2 from 90.5\% to 14.9\% and the SASV-EER from 19.2\% to 14.5\%; on ReMASC Eval, by rejecting real users, it raises the SASV-EER from 15.2\% to 17.3\%.}
 
 \onecolumn \maketitle \normalsize \setcounter{footnote}{0} \vfill
 
@@ -114,7 +114,7 @@ ReMASC & core & 6,331 & 17,175 & 4 / 5 / 4 \\
 
 \subsection{Protocol}
 
-\noindent The score is the softmax probability of the genuine class and the metric is the equal error rate (EER). The training epoch is always selected on held-out data from the \emph{training} corpus: 2019 PA Dev, 2017 V2 Dev, or the 8 held-out ReMASC Core speakers. No target-corpus data is used for training, selection or normalisation unless stated. Single runs on 2017 V2 Eval varied by up to 4 percentage points (pp) between seeds, so the main results are given as mean $\pm$ standard deviation over 3 to 5 seeds.
+\noindent The score is the log-odds of the genuine class (the difference of the two classifier outputs) and the metric is the equal error rate (EER). The log-odds rank clips as the softmax probability does, but keep confident clips apart: in probabilities, a detector trained on 2017 V2 gives exactly 1.0 to most genuine clips and to a quarter of the replays, and the EER of such tied scores is not well defined. The training epoch is always selected on held-out data from the \emph{training} corpus: 2019 PA Dev, 2017 V2 Dev, or the 8 held-out ReMASC Core speakers. No target-corpus data is used for training, selection or normalisation unless stated. Single runs on 2017 V2 Eval varied by up to 4 percentage points (pp) between seeds, so the main results are given as mean $\pm$ standard deviation over 3 to 5 seeds.
 
 % ---------------------------------------------------------------------------------------------
 \section{\uppercase{Training on Simulated Replay}}
@@ -229,18 +229,20 @@ Mean teacher, unlabelled 2017 (5) & 16.55 $\pm$ 4.39 & 30.23 $\pm$ 7.07 \\
 Training data (seeds) & 2019 Dev & 2017 Eval & ReMASC Eval \\
 \midrule
 2019 PA (5) & 12.42 & 34.32 $\pm$ 1.99 & 37.39 $\pm$ 1.98 \\
-2017 V2 train (3) & 31.91 & 23.18 $\pm$ 1.46 & 37.64 $\pm$ 1.76 \\
+2017 V2 train (3) & 31.91 & 21.54 $\pm$ 2.42 & 37.64 $\pm$ 1.77 \\
 2019 PA, fine-tuned on 2017 (1) & 16.72 & 21.65 & 39.71 \\
 ReMASC Core (3) & 34.91 & 15.20 $\pm$ 0.30 & 14.47 $\pm$ 0.49 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Training on 2017's own training set helps on 2017 (34.3\% $\rightarrow$ 23.2\%), but the model does not transfer to ReMASC. Fine-tuning the 2019 model on as few as 302 2017 clips gives about the same gain as using all of them, and the model reaches 100\% training accuracy by epoch 4. With one recorder and three playback devices, there is little to learn beyond those devices.
+Training on 2017's own training set helps on 2017 (34.3\% $\rightarrow$ 21.5\%), but the model does not transfer to ReMASC. Fine-tuning the 2019 model on as few as 302 2017 clips gives about the same gain as using all of them, and the model reaches 100\% training accuracy by epoch 4. With one recorder and three playback devices, there is little to learn beyond those devices.
 
-The model trained on ReMASC Core reaches 15.20 $\pm$ 0.30\% on 2017 V2 Eval, with no 2017 data used for training, selection or normalisation. That is 19~pp better than training on 2019 PA and 8~pp better than training on 2017 V2 train itself. It is also the most stable result across seeds. The cross-corpus error is close to the in-corpus error on ReMASC Eval (14.47\%), whose speakers are unseen but whose devices are not. Most of the ReMASC Eval error comes from the text-to-speech speaker: without it the error is 8.72 $\pm$ 1.61\%, against 16.89 $\pm$ 0.88\% for its replays alone and 5.09 $\pm$ 0.81\% on held-out Core speakers. The 2019 PA and 2017 V2 models (seed 0) stay at 33.37\% and 32.06\% without it. Averaging the scores of the three seeds lowers the error slightly, to 14.41\% on 2017 V2 and 14.07\% on ReMASC Eval. For reference, a CQCC-GMM trained and tested within 2017 V2 reaches 11.77\% in our implementation.
+The model trained on ReMASC Core reaches 15.20 $\pm$ 0.30\% on 2017 V2 Eval, with no 2017 data used for training, selection or normalisation. That is 19~pp better than training on 2019 PA and 6~pp better than training on 2017 V2 train itself. On the same clips, a paired bootstrap test (seed 0, 1,000 resamples) puts the difference to 2017 V2 train at $-7.1$~pp (95\% CI $[-8.3, -6.0]$, $p \le 0.001$). It is also the most stable result across seeds. The cross-corpus error is close to the in-corpus error on ReMASC Eval (14.47\%), whose speakers are unseen but whose devices are not. Most of the ReMASC Eval error comes from the text-to-speech speaker: without it the error is 8.72 $\pm$ 1.61\%, against 16.89 $\pm$ 0.88\% for its replays alone and 5.09 $\pm$ 0.81\% on held-out Core speakers. The 2019 PA and 2017 V2 models (seed 0) stay at 33.37\% and 32.06\% without it. Averaging the scores of the three seeds lowers the error slightly, to 14.41\% on 2017 V2 and 14.07\% on ReMASC Eval. For reference, a CQCC-GMM trained and tested within 2017 V2 reaches 11.77\% in our implementation.
 
 Real-to-simulated transfer does not work in either direction: both real-trained models are at 32--35\% on 2019 PA Dev. Simulated and real replays seem to differ in ways that neither side's training data covers.
+
+\noindent\textbf{ASVspoof 2021 PA.} As a third test corpus we use the two hidden subsets of the ASVspoof 2021 PA evaluation set (9,045 genuine and 58,320 replayed clips each), which the organisers describe as real replays with non-speech removed (\emph{trim}) and simulated replays (\emph{notrim}) \cite{liu2023asvspoof}. The 2019 PA models are close to chance on both: $45.88 \pm 1.38$\% and $48.69 \pm 1.73$\% EER over five seeds. The ReMASC models are best on both, at $25.74 \pm 1.25$\% and $24.38 \pm 1.01$\%, against $29.40 \pm 1.50$\% and $27.82 \pm 2.01$\% for 2017 V2 train (paired difference for seed 0: $-4.5$~pp and $-2.6$~pp, $p \le 0.001$). The ordering of the three training corpora is the same as on 2017 V2, but no training corpus gets below 24\% here.
 
 \subsection{Is the ReMASC Result an Artefact?}
 
@@ -285,14 +287,14 @@ No property comes close to the model on ReMASC: all stay between 41\% and 50\%, 
 \toprule
 Training data & Clips & 2017 Eval & ReMASC Eval \\
 \midrule
-2017 V2 train & 3,014 & 23.18 $\pm$ 1.46 & 37.64 $\pm$ 1.76 \\
-ReMASC, size-matched & 3,014 & 16.15 $\pm$ 0.90 & 19.83 $\pm$ 3.34 \\
+2017 V2 train & 3,014 & 21.54 $\pm$ 2.42 & 37.64 $\pm$ 1.77 \\
+ReMASC, size-matched & 3,014 & 16.16 $\pm$ 0.90 & 19.83 $\pm$ 3.34 \\
 ReMASC, all & 18,708 & 15.20 $\pm$ 0.30 & 14.47 $\pm$ 0.49 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-With the same number of clips, ReMASC still beats 2017's own training set by 7~pp on 2017 V2 Eval. Six times more ReMASC data adds only about 1~pp on 2017, though it still helps in-corpus. The cross-corpus gain is not a matter of quantity.
+With the same number of clips, ReMASC still beats 2017's own training set by 5~pp on 2017 V2 Eval. Six times more ReMASC data adds only about 1~pp on 2017, though it still helps in-corpus. The cross-corpus gain is not a matter of quantity.
 
 \subsection{Which Diversity Matters?}
 

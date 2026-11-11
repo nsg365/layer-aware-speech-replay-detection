@@ -1,7 +1,7 @@
 """
 Collect every logged run into results/runs.jsonl, one line per (run, test set): config, seed, training
 corpus, selected epoch, EER, and the bootstrap 95% interval where the per-clip scores exist
-(outputs/phase0/bootstrap_summary.json). Paper tables are generated from this file
+(outputs/phase0_logit/bootstrap_summary.json, log-odds scores). Paper tables are generated from this file
 (scripts/make_tables.py), never typed by hand.
 
 Rerun after copying new result JSONs from the server; the file is rewritten each time. Runs written
@@ -39,9 +39,11 @@ def load(name):
 
 def main():
     crosseval = load("ecapa_crosseval.json")   # ReMASC Eval EERs of the 2019 PA runs, evaluated later
-    boot = load(os.path.join("phase0", "bootstrap_summary.json")).get("eer", {})
-    ci = {(run, test): v["ci95"] for test, models in boot.items() for m in models.values()
-          for run, v in m["runs"].items()}
+    boot = load(os.path.join("phase0_logit", "bootstrap_summary.json")).get("eer", {})
+    # Re-scored EERs from the log-odds score files override the EER logged at training time, which was
+    # computed on softmax probabilities and is ill-defined when many clips tie at 1.0
+    rescored = {(run, test): v for test, models in boot.items() for m in models.values()
+                for run, v in m["runs"].items()}
 
     lines = []
     for fname in RUN_FILES:
@@ -60,8 +62,16 @@ def main():
                 lines.append({"run": run, "source": f"outputs/{fname}", "git_hash": None, "backfilled": True,
                               "train_corpus": train_on, "test_corpus": test, "seed": r.get("seed", 0),
                               "epoch_selected": r.get("best_epoch"), "selected_on": selected_on,
-                              "eer": r[key], "eer_ci95": ci.get((run, test)), "min_tdcf": None,
+                              "eer": rescored.get((run, test), {}).get("eer", r[key]), "eer_logged": r[key],
+                              "eer_ci95": rescored.get((run, test), {}).get("ci95"), "min_tdcf": None,
                               "config": config})
+    # Test sets that exist only as re-scored files (e.g. the 2021 PA hidden subsets)
+    have = {(l["run"], l["test_corpus"]) for l in lines}
+    first = {l["run"]: l for l in lines}
+    for (run, test), v in rescored.items():
+        if (run, test) not in have and run in first:
+            lines.append({**first[run], "source": "outputs/phase0_logit/bootstrap_summary.json", "test_corpus": test,
+                          "eer": v["eer"], "eer_logged": None, "eer_ci95": v["ci95"]})
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
