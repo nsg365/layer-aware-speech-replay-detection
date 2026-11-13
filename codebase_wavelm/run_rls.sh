@@ -12,7 +12,8 @@
 #           final epoch kept (no real replay used for selection either)
 #   C       B with K = 1, 2, 4, 8, 16, 64, 256 fixed simulated loudspeakers (dose-response; K = 0, a new
 #           loudspeaker per clip, is B itself)
-#   D       B with only some components: linear, nonlinear, linear+nonlinear (all three is B)
+#   D       B with only some components: hop (second room/microphone only, no loudspeaker: the control),
+#           linear, nonlinear, linear+nonlinear (all three is B)
 #   E       ReMASC Core + one pseudo-replay per genuine clip               (does it add to real devices?)
 # Finished runs (already in outputs/rls_results.json with their 2021 PA results) are skipped.
 #
@@ -103,7 +104,8 @@ case "${STEP}" in
     A) run "" "_rlsadd" --train_on 2019pa --rls add --epochs "${EPOCHS}" ;;
     B) run "" "_rlsonly" "${SIM[@]}" ;;
     C) for k in ${KS}; do run "" "_rlsonly_K${k}" "${SIM[@]}" --rls_devices "${k}"; done ;;
-    D) run "" "_rlsonly_lin" "${SIM[@]}" --rls_parts linear
+    D) run "" "_rlsonly_hop" "${SIM[@]}" --rls_parts hop  # control: second room/microphone, no loudspeaker
+       run "" "_rlsonly_lin" "${SIM[@]}" --rls_parts linear
        run "" "_rlsonly_non" "${SIM[@]}" --rls_parts nonlinear
        run "" "_rlsonly_linnon" "${SIM[@]}" --rls_parts linear,nonlinear ;;
     E) run "trainremasc_" "_rlsadd" --train_on remasc --rls add --epochs "${EPOCHS}" ;;
