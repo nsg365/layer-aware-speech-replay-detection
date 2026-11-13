@@ -28,6 +28,14 @@ trailing silence for spoofs; 2017 V2 clips have almost none).
 against the 27 simulated 2019 PA environments: an environment classifier on the embedding,
 whose reversed gradient (ramped from 0 to W) pushes the embedding to drop room information.
 
+--rls add|only enables Random Loudspeaker Simulation (augment/rls.py): genuine training clips are
+turned into pseudo-replays on the GPU by random simulated loudspeakers. 'add' adds --rls_ratio x (number
+of genuine clips) pseudo-replays to the training set; 'only' trains on the genuine clips and as many
+pseudo-replays, without any real replay (use --select_last to keep real replays out of model selection
+too). --rls_devices K samples from a fixed bank of K loudspeakers (0 = a new one per clip), --rls_parts
+picks the simulated components, and --rls_channel is the probability that any training clip also goes
+through a random room/microphone channel (the control that keeps filtering itself from marking a class).
+
 --timing_batches N trains N batches only, reports the measured time per batch and the
 projected epoch time, and exits without saving anything.
 """
@@ -48,6 +56,7 @@ from eval_cross_dataset import parse_2017_protocol
 from utils.audio import load_wav
 from models.ecapa import WavLMEarlyLayers, WavLMECAPA, WavLMBiResECAPA
 from models.adversarial import DomainAdversary, grl_coefficient
+from augment.rls import RandomLoudspeakers, PARTS as RLS_PARTS
 from eval import evaluate_eer
 
 
@@ -73,7 +82,8 @@ MIN_TRIMMED = 8000  # keep a clip untrimmed if trimming would leave under 0.5 s
 class WaveformDataset(Dataset):
     """
     Fixed-length waveforms: optionally silence-trimmed at both ends, then repeat-padded if short
-    or cropped if long (random offset when training).
+    or cropped if long (random offset when training). Items are (file_id, label[, env[, extra...]]);
+    extra fields (e.g. the RLS pseudo-replay flag) are passed through after env.
     """
     def __init__(self, audio_dir, items, ext, max_len=64000, random_crop=False, trim_db=0):
         self.audio_dir, self.items, self.ext = audio_dir, items, ext
@@ -100,7 +110,22 @@ class WaveformDataset(Dataset):
         elif len(y) > self.max_len:
             start = np.random.randint(0, len(y) - self.max_len + 1) if self.random_crop else 0
             y = y[start:start + self.max_len]
-        return torch.from_numpy(np.ascontiguousarray(y, dtype=np.float32)), label, env
+        return (torch.from_numpy(np.ascontiguousarray(y, dtype=np.float32)), label, env) + tuple(self.items[idx][3:])
+
+
+def add_pseudo_replays(items, mode, ratio, seed):
+    """
+    RLS training items (file_id, label, env, pseudo): the original items ('add') or only the genuine ones
+    ('only'), plus round(ratio x genuine) copies of genuine clips labelled replayed (0) with pseudo=True.
+    """
+    base = [(it[0], it[1], it[2] if len(it) > 2 else -1, False) for it in items]
+    genuine = [b for b in base if b[1] == 1]
+    if mode == "only":
+        base = genuine
+    rng = np.random.default_rng(seed)
+    n = int(round(ratio * len(genuine)))
+    idx = np.concatenate([rng.permutation(len(genuine)) for _ in range(int(np.ceil(n / len(genuine))))])[:n]
+    return base + [(genuine[i][0], 0, genuine[i][2], True) for i in sorted(idx)]
 
 
 def extract(extractor, wav, device):
@@ -386,6 +411,15 @@ def main():
                         help="bires only: frames skipped between selected frames in branch 2 (0 = capacity control)")
     parser.add_argument("--adv_env_weight", type=float, default=0,
                         help="Domain-adversarial weight against the 2019 PA environment label (0 = off, e.g. 0.3)")
+    parser.add_argument("--rls", default="none", choices=["none", "add", "only"],
+                        help="Random Loudspeaker Simulation: add pseudo-replays, or train on genuine + pseudo-replays only")
+    parser.add_argument("--rls_ratio", type=float, default=1.0, help="Pseudo-replays per genuine training clip")
+    parser.add_argument("--rls_devices", type=int, default=0,
+                        help="Number of simulated loudspeakers (fixed bank from the seed; 0 = a new one per clip)")
+    parser.add_argument("--rls_parts", default=",".join(RLS_PARTS),
+                        help=f"Simulated components, a subset of {','.join(RLS_PARTS)}")
+    parser.add_argument("--rls_channel", type=float, default=0.5,
+                        help="Probability that any training clip goes through a random room/microphone channel")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=0.001)
@@ -394,6 +428,9 @@ def main():
     parser.add_argument("--num_workers", type=int, default=8)
     parser.add_argument("--timing_batches", type=int, default=0, help="Measure speed on N batches and exit")
     parser.add_argument("--tag", default="")
+    parser.add_argument("--pa2021_dir", default=None, help="ASVspoof 2021 PA root: adds the two hidden subsets as tests")
+    parser.add_argument("--scores_dir", default=None,
+                        help="Write per-clip log-odds scores of the final tests here as <run>__<test>.txt")
     parser.add_argument("--save_dir", default="outputs/checkpoints")
     parser.add_argument("--out_json", default="outputs/ecapa_results.json")
     args = parser.parse_args()
@@ -411,8 +448,15 @@ def main():
     ft_tag = "_ft" if args.init_ckpt else ""
     frac_tag = f"_frac{args.train_fraction:g}" if args.train_fraction < 1.0 else ""
     remasc_filter, abl_tag = remasc_filter_tag(args, parser.error)
+    rls_parts = tuple(p for p in args.rls_parts.split(",") if p)
+    rls_tag = ""
+    if args.rls != "none":
+        rls_tag = (f"_rls{args.rls}" + (f"{args.rls_ratio:g}" if args.rls_ratio != 1.0 else "")
+                   + (f"_K{args.rls_devices}" if args.rls_devices else "")
+                   + ("" if set(rls_parts) == set(RLS_PARTS) else "_" + "".join(p[:3] for p in rls_parts))
+                   + (f"_ch{args.rls_channel:g}" if args.rls_channel != 0.5 else ""))
     run_name = (f"{data_tag}ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}"
-                f"{trim_tag}{adv_tag}{ft_tag}{frac_tag}{abl_tag}{args.tag}")
+                f"{trim_tag}{adv_tag}{ft_tag}{frac_tag}{abl_tag}{rls_tag}{args.tag}")
     print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | arch: {args.arch} | skip: {args.skip} | layers: {layers} | channels: {args.channels} | "
           f"train_on: {args.train_on} | fraction: {args.train_fraction:g} | init: {args.init_ckpt} | "
           f"trim_db: {args.trim_db:g} | adv_env_weight: {args.adv_env_weight:g} | max_len: {args.max_len} | batch: {args.batch_size} | lr: {args.lr} | seed: {args.seed}")
@@ -428,10 +472,34 @@ def main():
     train_items, train_audio, train_ext, envs = (splits[k] for k in ("train_items", "train_audio", "train_ext", "envs"))
     sel_name, sel_key, sel_audio, sel_items, sel_ext, final_tests = (
         splits[k] for k in ("sel_name", "sel_key", "sel_audio", "sel_items", "sel_ext", "final_tests"))
+    if args.pa2021_dir:
+        from eval_ecapa import pa2021_audio_dir, pa2021_items
+        audio_2021 = pa2021_audio_dir(args.pa2021_dir)
+        final_tests = list(final_tests) + [(f"2021pa_{spec.replace(':', '_')}", f"2021 PA {spec}", audio_2021,
+                                            pa2021_items(args.pa2021_dir, spec), "flac")
+                                           for spec in ("hidden:trim", "hidden:notrim")]
     n_full = len(train_items)
     train_items = stratified_subset(train_items, args.train_fraction, args.seed)
     print(f"Training clips: {len(train_items)} of {n_full} | selection set: {sel_name} ({len(sel_items)} clips)")
+    rls = None
+    if args.rls != "none":
+        try:
+            rls = RandomLoudspeakers(args.rls_devices, rls_parts, args.rls_channel, args.seed, device)
+        except ValueError as e:
+            parser.error(f"--rls_parts: {e}")
+        train_items = add_pseudo_replays(train_items, args.rls, args.rls_ratio, args.seed)
+        n_pseudo = sum(it[3] for it in train_items)
+        n_gen = sum(it[1] == 1 for it in train_items)
+        print(f"{rls.describe()} | training items: {n_gen} genuine, {len(train_items) - n_gen - n_pseudo} real replays, "
+              f"{n_pseudo} pseudo-replays")
     train_loader = loader(train_audio, train_items, train_ext, train=True)
+
+    def prepare(batch):
+        """Training batch on the device, with pseudo-replays and channels simulated when RLS is on."""
+        wav, y, env = batch[0].to(device, non_blocking=True), batch[1].to(device), batch[2]
+        if rls is not None:
+            wav = rls(wav, batch[3].to(device))
+        return wav, y, env
 
     extractor = WavLMEarlyLayers(layers).to(device)
     if args.arch == "bires":
@@ -465,10 +533,10 @@ def main():
         model.train()
         times, warmup = [], 3
         t_prev = time.time()
-        for i, (wav, y, _) in enumerate(train_loader):
+        for i, batch in enumerate(train_loader):
             if i >= args.timing_batches + warmup:
                 break
-            wav, y = wav.to(device, non_blocking=True), y.to(device)
+            wav, y, _ = prepare(batch)
             optimizer.zero_grad()
             loss = criterion(model(extract(extractor, wav, device)), y)
             loss.backward()
@@ -504,8 +572,8 @@ def main():
             adversary.train()
         running_loss, correct, total, env_correct = 0.0, 0, 0, 0
         pbar = tqdm(train_loader, desc=f"Epoch {epoch+1}", leave=False)
-        for wav, y, env in pbar:
-            wav, y = wav.to(device, non_blocking=True), y.to(device)
+        for batch in pbar:
+            wav, y, env = prepare(batch)
             optimizer.zero_grad()
             feats = extract(extractor, wav, device)
             if adversary is not None:
@@ -528,10 +596,10 @@ def main():
             pbar.set_postfix({"loss": f"{loss.item():.4f}"})
         env_acc = 100.0 * env_correct / total if adversary is not None else None
 
-        if len({it[1] for it in sel_items}) == 2:
+        if len({it[1] for it in sel_items}) == 2 and (not args.select_last or epoch + 1 == args.epochs):
             scores, labels, diag = score(extractor, model, dev_loader, device, sel_name)
             eer, th = evaluate_eer(scores, labels)
-        else:  # e.g. a ReMASC device none of the held-out speakers was replayed with
+        else:  # --select_last before the last epoch, or e.g. a ReMASC device no held-out speaker was replayed with
             diag, eer, th = {}, float("nan"), float("nan")
         eer_pct = eer * 100.0
         weights = torch.softmax(model.layer_weights.detach(), dim=0).cpu().numpy()
@@ -551,8 +619,14 @@ def main():
     model.load_state_dict(torch.load(ckpt_path, map_location=device, weights_only=False)["model_state_dict"])
     final_eers, diag_17 = {}, {}
     for key, name, audio, items, ext in final_tests:
-        scores, labels, diag = score(extractor, model, loader(audio, items, ext), device, name)
+        scores, labels, diag = score(extractor, model, loader(audio, items, ext), device, name,
+                                     logits=args.scores_dir is not None)
         final_eers[key] = evaluate_eer(scores, labels)[0] * 100.0
+        if args.scores_dir:
+            os.makedirs(args.scores_dir, exist_ok=True)
+            with open(os.path.join(args.scores_dir, f"{run_name}__{key}.txt"), "w") as f:
+                for (file_id, *_), lab, sc in zip(items, labels, scores):
+                    f.write(f"{file_id} {int(lab)} {sc:.6f}\n")
         if key == "2017_eval":
             diag_17 = diag
     eer_17 = final_eers["2017_eval"]
@@ -588,6 +662,10 @@ def main():
     if args.train_on != "2019pa":
         results[run_name].update({"train_on": args.train_on, "train_fraction": args.train_fraction,
                                   "n_train": len(train_items), "init_ckpt": args.init_ckpt, "lr": args.lr})
+    if rls is not None:
+        results[run_name].update({"rls": args.rls, "rls_ratio": args.rls_ratio, "rls_devices": args.rls_devices,
+                                  "rls_parts": list(rls_parts), "rls_channel": args.rls_channel,
+                                  "select_last": args.select_last, "n_train_items": len(train_items)})
     if args.train_on == "remasc":
         results[run_name].update({f"remasc_{key}": sorted(val) if val else "all" for key, val in remasc_filter.items()})
         results[run_name]["remasc_per_class"] = args.remasc_per_class

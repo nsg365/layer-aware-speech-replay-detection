@@ -1,0 +1,199 @@
+"""
+Random Loudspeaker Simulation (RLS): pseudo-replays made from genuine speech by a random parametric
+loudspeaker, for training replay detectors on more playback devices than any real corpus has.
+
+A simulated loudspeaker has
+  - a linear response: Butterworth bass roll-off (cutoff LogUniform(80, 500) Hz, order 2 or 4), treble
+    roll-off (cutoff Uniform(4, 7.8) kHz, order 1 or 2) and 2-5 peaking resonances (centre
+    LogUniform(200, 6000) Hz, gain Uniform(-12, 12) dB, Q LogUniform(1, 5)), applied as a
+    minimum-phase filter;
+  - a nonlinearity: soft clipping tanh(g x) / tanh(g), g LogUniform(1, 10), or a polynomial
+    x + a2 x^2 + a3 x^3 with |a2|, |a3| < 0.3, after a random playback gain.
+A pseudo-replay is genuine speech through the loudspeaker, then (part 'hop') through a second room
+and microphone: a synthetic room impulse response, a mild random microphone response and noise at
+Uniform(20, 45) dB SNR.
+
+Control: the same room/microphone/noise channel is also applied to any training clip, of either class,
+with probability p_channel, so that filtering by itself does not reveal the class; only the loudspeaker
+separates pseudo-replays from the clips they were made from. Every processed clip is scaled back to its
+original RMS, so level does not reveal it either.
+
+Everything runs on batches of fixed-length waveforms on the GPU (B, L), float32, 16 kHz.
+"""
+import math
+import torch
+
+SR = 16000
+PARTS = ("linear", "nonlinear", "hop")
+MAX_PEAKS = 5
+RIR_LEN = 8000  # 0.5 s
+
+
+def _log_uniform(n, lo, hi, gen, device):
+    return torch.exp(torch.empty(n, device=device).uniform_(math.log(lo), math.log(hi), generator=gen))
+
+
+def _uniform(n, lo, hi, gen, device):
+    return torch.empty(n, device=device).uniform_(lo, hi, generator=gen)
+
+
+def _choice(n, values, gen, device):
+    idx = torch.randint(len(values), (n,), generator=gen, device=device)
+    return torch.tensor(values, dtype=torch.float32, device=device)[idx]
+
+
+def sample_loudspeakers(n, gen, device="cpu"):
+    """Parameters of n random loudspeakers, as a dict of tensors with first dimension n."""
+    n_peaks = torch.randint(2, MAX_PEAKS + 1, (n,), generator=gen, device=device)
+    active = torch.arange(MAX_PEAKS, device=device)[None, :] < n_peaks[:, None]
+    return {
+        "hp_fc": _log_uniform(n, 80, 500, gen, device), "hp_order": _choice(n, [2, 4], gen, device),
+        "lp_fc": _uniform(n, 4000, 7800, gen, device), "lp_order": _choice(n, [1, 2], gen, device),
+        "pk_f0": _log_uniform(n * MAX_PEAKS, 200, 6000, gen, device).view(n, MAX_PEAKS),
+        "pk_gain": _uniform(n * MAX_PEAKS, -12, 12, gen, device).view(n, MAX_PEAKS) * active,
+        "pk_q": _log_uniform(n * MAX_PEAKS, 1, 5, gen, device).view(n, MAX_PEAKS),
+        "nl_soft": torch.rand(n, generator=gen, device=device) < 0.5,
+        "nl_g": _log_uniform(n, 1, 10, gen, device),
+        "nl_a2": _uniform(n, -0.3, 0.3, gen, device), "nl_a3": _uniform(n, -0.3, 0.3, gen, device),
+    }
+
+
+def sample_microphones(n, gen, device="cpu"):
+    """Mild random microphone responses: bass roll-off 20-120 Hz and 1-2 peaks of at most +-4 dB."""
+    n_peaks = torch.randint(1, 3, (n,), generator=gen, device=device)
+    active = torch.arange(MAX_PEAKS, device=device)[None, :] < n_peaks[:, None]
+    return {
+        "hp_fc": _log_uniform(n, 20, 120, gen, device), "hp_order": torch.full((n,), 2.0, device=device),
+        "lp_fc": _uniform(n, 6500, 7900, gen, device), "lp_order": torch.full((n,), 1.0, device=device),
+        "pk_f0": _log_uniform(n * MAX_PEAKS, 300, 6000, gen, device).view(n, MAX_PEAKS),
+        "pk_gain": _uniform(n * MAX_PEAKS, -4, 4, gen, device).view(n, MAX_PEAKS) * active,
+        "pk_q": _log_uniform(n * MAX_PEAKS, 0.7, 2, gen, device).view(n, MAX_PEAKS),
+    }
+
+
+def index_params(params, idx):
+    return {k: v[idx] for k, v in params.items()}
+
+
+def log_magnitude(params, n_fft, sr=SR):
+    """Natural-log magnitude response (B, n_fft // 2 + 1) of the linear part of the given devices."""
+    device = params["hp_fc"].device
+    f = torch.linspace(0, sr / 2, n_fft // 2 + 1, device=device).clamp(min=1.0)[None, :]
+    logmag = (-0.5 * torch.log1p((params["hp_fc"][:, None] / f) ** (2 * params["hp_order"][:, None]))
+              - 0.5 * torch.log1p((f / params["lp_fc"][:, None]) ** (2 * params["lp_order"][:, None])))
+    # RBJ peaking biquads evaluated on the unit circle
+    z1 = torch.exp(-1j * 2 * math.pi * f / sr)[:, None, :]  # (1, 1, F)
+    A = (10 ** (params["pk_gain"] / 40))[..., None]
+    w0 = (2 * math.pi * params["pk_f0"] / sr)[..., None]
+    alpha = torch.sin(w0) / (2 * params["pk_q"][..., None])
+    cw = torch.cos(w0)
+    num = (1 + alpha * A) - 2 * cw * z1 + (1 - alpha * A) * z1 ** 2
+    den = (1 + alpha / A) - 2 * cw * z1 + (1 - alpha / A) * z1 ** 2
+    logmag = logmag + torch.log((num / den).abs().clamp(min=1e-6)).sum(dim=1)
+    return logmag.clamp(min=math.log(1e-6))
+
+
+def minimum_phase(logmag, n_fft):
+    """Minimum-phase complex spectrum with the given log magnitude (real-cepstrum folding)."""
+    c = torch.fft.irfft(logmag, n=n_fft)
+    fold = torch.zeros(n_fft, device=logmag.device)
+    fold[0] = 1
+    fold[1:n_fft // 2] = 2
+    fold[n_fft // 2] = 1
+    return torch.exp(torch.fft.rfft(c * fold, n=n_fft))
+
+
+def apply_response(x, params, pad=4096):
+    """Filter waveforms (B, L) with the minimum-phase linear responses of the given devices."""
+    L = x.shape[1]
+    n_fft = 2 * ((L + pad + 1) // 2)
+    H = minimum_phase(log_magnitude(params, n_fft), n_fft)
+    return torch.fft.irfft(torch.fft.rfft(x, n=n_fft) * H, n=n_fft)[:, :L]
+
+
+def apply_nonlinearity(x, params, gen):
+    """Random playback gain, then soft clipping or a polynomial (per device), back to the input peak."""
+    peak = x.abs().amax(dim=1, keepdim=True).clamp(min=1e-6)
+    u = x / peak * _uniform(x.shape[0], 0.5, 1.0, gen, x.device)[:, None]
+    g = params["nl_g"][:, None]
+    soft = torch.tanh(g * u) / torch.tanh(g)
+    poly = u + params["nl_a2"][:, None] * u ** 2 + params["nl_a3"][:, None] * u ** 3
+    poly = poly - poly.mean(dim=1, keepdim=True)  # the x^2 term adds a DC offset
+    return torch.where(params["nl_soft"][:, None], soft, poly) * peak
+
+
+def synthetic_rir(n, gen, device="cpu", sr=SR):
+    """Room impulse responses (n, RIR_LEN): direct path, then exponentially decaying noise from 2-5 ms,
+    RT60 Uniform(0.15, 0.7) s, direct-to-reverberant ratio Uniform(0, 12) dB."""
+    t = torch.arange(RIR_LEN, device=device)[None, :] / sr
+    rt60 = _uniform(n, 0.15, 0.7, gen, device)[:, None]
+    onset = _uniform(n, 0.002, 0.005, gen, device)[:, None]
+    tail = torch.randn(n, RIR_LEN, generator=gen, device=device) * torch.exp(-6.9078 * t / rt60) * (t >= onset)
+    drr = 10 ** (_uniform(n, 0, 12, gen, device)[:, None] / 10)
+    tail = tail / tail.pow(2).sum(dim=1, keepdim=True).sqrt().clamp(min=1e-8) / drr.sqrt()
+    tail[:, 0] = 1.0
+    return tail
+
+
+def apply_channel(x, gen):
+    """Second room and microphone: synthetic RIR, mild microphone response, noise at 20-45 dB SNR."""
+    B, L = x.shape
+    rir = synthetic_rir(B, gen, x.device)
+    n_fft = 2 * ((L + RIR_LEN + 1) // 2)
+    y = torch.fft.irfft(torch.fft.rfft(x, n=n_fft) * torch.fft.rfft(rir, n=n_fft), n=n_fft)[:, :L]
+    y = apply_response(y, sample_microphones(B, gen, x.device))
+    snr = 10 ** (_uniform(B, 20, 45, gen, x.device)[:, None] / 10)
+    power = y.pow(2).mean(dim=1, keepdim=True)
+    return y + torch.randn(B, L, generator=gen, device=x.device) * (power / snr).sqrt()
+
+
+def _match_rms(y, x):
+    return y * (x.pow(2).mean(dim=1, keepdim=True).sqrt() / y.pow(2).mean(dim=1, keepdim=True).sqrt().clamp(min=1e-8))
+
+
+class RandomLoudspeakers:
+    """
+    Turns genuine clips into pseudo-replays. n_devices = 0 draws a new loudspeaker for every clip; otherwise
+    a fixed bank of n_devices loudspeakers (drawn once from the seed) is sampled from. parts is a subset of
+    ('linear', 'nonlinear', 'hop'). p_channel is the probability that any training clip, genuine, replayed
+    or pseudo-replayed, also goes through a random room/microphone channel (the control).
+    """
+    def __init__(self, n_devices=0, parts=PARTS, p_channel=0.5, seed=0, device="cpu"):
+        unknown = set(parts) - set(PARTS)
+        if unknown or not parts:
+            raise ValueError(f"parts must be a non-empty subset of {PARTS}, got {parts}")
+        self.n_devices, self.parts, self.p_channel, self.device = n_devices, tuple(parts), p_channel, device
+        self.gen = torch.Generator(device=device)
+        self.gen.manual_seed(seed)
+        self.bank = sample_loudspeakers(n_devices, self.gen, device) if n_devices > 0 else None
+
+    def loudspeakers(self, n):
+        if self.bank is None:
+            return sample_loudspeakers(n, self.gen, self.device)
+        return index_params(self.bank, torch.randint(self.n_devices, (n,), generator=self.gen, device=self.device))
+
+    def pseudo_replay(self, x):
+        params = self.loudspeakers(x.shape[0])
+        y = x
+        if "nonlinear" in self.parts:
+            y = apply_nonlinearity(y, params, self.gen)
+        if "linear" in self.parts:
+            y = apply_response(y, params)
+        if "hop" in self.parts:
+            y = apply_channel(y, self.gen)
+        return _match_rms(y, x)
+
+    @torch.no_grad()
+    def __call__(self, wav, pseudo):
+        """wav (B, L) on self.device; pseudo (B,) bool marks the clips to turn into pseudo-replays."""
+        wav = wav.float().clone()
+        if pseudo.any():
+            wav[pseudo] = self.pseudo_replay(wav[pseudo])
+        chan = torch.rand(wav.shape[0], generator=self.gen, device=self.device) < self.p_channel
+        if chan.any():
+            wav[chan] = _match_rms(apply_channel(wav[chan], self.gen), wav[chan])
+        return wav
+
+    def describe(self):
+        return (f"RLS: {'a new loudspeaker per clip' if self.n_devices == 0 else f'{self.n_devices} loudspeakers'}"
+                f" | parts {'+'.join(self.parts)} | room/microphone channel on {100 * self.p_channel:.0f}% of all clips")
