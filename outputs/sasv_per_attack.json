@@ -1,0 +1,410 @@
+{
+  "asv_threshold": 0.356652,
+  "cm_frr_percent": 10,
+  "2017_eval": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 1058,
+        "asv_alone": 99.43,
+        "2019 PA": 89.45,
+        "2017 V2 train": 89.45,
+        "ReMASC Core": 89.6,
+        "RLS (simulation only)": 89.7
+      },
+      {
+        "group": "Studio monitors",
+        "trials": 4497,
+        "asv_alone": 98.69,
+        "2019 PA": 71.34,
+        "2017 V2 train": 61.92,
+        "ReMASC Core": 24.31,
+        "RLS (simulation only)": 23.28
+      },
+      {
+        "group": "PC / multimedia speakers",
+        "trials": 1752,
+        "asv_alone": 97.09,
+        "2019 PA": 71.12,
+        "2017 V2 train": 1.26,
+        "ReMASC Core": 0.29,
+        "RLS (simulation only)": 5.78
+      },
+      {
+        "group": "Laptop / tablet / phone speakers",
+        "trials": 4428,
+        "asv_alone": 77.37,
+        "2019 PA": 54.7,
+        "2017 V2 train": 1.75,
+        "ReMASC Core": 3.58,
+        "RLS (simulation only)": 7.76
+      },
+      {
+        "group": "Headphones",
+        "trials": 788,
+        "asv_alone": 97.08,
+        "2019 PA": 83.21,
+        "2017 V2 train": 73.05,
+        "ReMASC Core": 73.56,
+        "RLS (simulation only)": 50.85
+      },
+      {
+        "group": "Line output (no loudspeaker)",
+        "trials": 543,
+        "asv_alone": 99.45,
+        "2019 PA": 87.23,
+        "2017 V2 train": 93.12,
+        "ReMASC Core": 84.35,
+        "RLS (simulation only)": 82.5
+      },
+      {
+        "group": "P03 Genelec 8020C studio monitor",
+        "trials": 784,
+        "asv_alone": 98.09,
+        "2019 PA": 66.84,
+        "2017 V2 train": 42.98,
+        "ReMASC Core": 15.31,
+        "RLS (simulation only)": 44.35
+      },
+      {
+        "group": "P04 Genelec 8020C studio monitor (2 speakers)",
+        "trials": 181,
+        "asv_alone": 98.34,
+        "2019 PA": 62.25,
+        "2017 V2 train": 27.07,
+        "ReMASC Core": 14.18,
+        "RLS (simulation only)": 47.33
+      },
+      {
+        "group": "P05 Beyerdynamic DT 770 PRO headphones",
+        "trials": 454,
+        "asv_alone": 96.26,
+        "2019 PA": 92.14,
+        "2017 V2 train": 71.22,
+        "ReMASC Core": 77.68,
+        "RLS (simulation only)": 57.05
+      },
+      {
+        "group": "P07 Dynaudio BM5A speaker",
+        "trials": 430,
+        "asv_alone": 98.14,
+        "2019 PA": 34.42,
+        "2017 V2 train": 57.83,
+        "ReMASC Core": 37.05,
+        "RLS (simulation only)": 23.64
+      },
+      {
+        "group": "P08 HP Laptop internal speakers",
+        "trials": 113,
+        "asv_alone": 79.65,
+        "2019 PA": 77.58,
+        "2017 V2 train": 15.93,
+        "ReMASC Core": 31.27,
+        "RLS (simulation only)": 33.92
+      },
+      {
+        "group": "P09 VIFA M10MD-39-08 speaker",
+        "trials": 285,
+        "asv_alone": 99.3,
+        "2019 PA": 85.15,
+        "2017 V2 train": 56.49,
+        "ReMASC Core": 56.02,
+        "RLS (simulation only)": 30.88
+      },
+      {
+        "group": "P10 ACER netbook internal speakers",
+        "trials": 1138,
+        "asv_alone": 85.59,
+        "2019 PA": 32.75,
+        "2017 V2 train": 0.0,
+        "ReMASC Core": 0.0,
+        "RLS (simulation only)": 0.21
+      },
+      {
+        "group": "P11 BQ Aquaris M5 smartphone",
+        "trials": 22,
+        "asv_alone": 95.45,
+        "2019 PA": 48.48,
+        "2017 V2 train": 0.0,
+        "ReMASC Core": 1.52,
+        "RLS (simulation only)": 0.0
+      },
+      {
+        "group": "P12 Logitech low quality speakers",
+        "trials": 724,
+        "asv_alone": 96.41,
+        "2019 PA": 59.71,
+        "2017 V2 train": 0.0,
+        "ReMASC Core": 0.0,
+        "RLS (simulation only)": 0.97
+      },
+      {
+        "group": "P13 Desktop PC line output",
+        "trials": 182,
+        "asv_alone": 99.45,
+        "2019 PA": 81.68,
+        "2017 V2 train": 92.67,
+        "ReMASC Core": 83.7,
+        "RLS (simulation only)": 90.84
+      },
+      {
+        "group": "P14 Labtec LCS-1050 speakers",
+        "trials": 722,
+        "asv_alone": 97.78,
+        "2019 PA": 85.23,
+        "2017 V2 train": 1.94,
+        "ReMASC Core": 0.42,
+        "RLS (simulation only)": 11.82
+      },
+      {
+        "group": "P15 Edirol MA-15D studio monitor",
+        "trials": 1090,
+        "asv_alone": 98.81,
+        "2019 PA": 78.56,
+        "2017 V2 train": 66.15,
+        "ReMASC Core": 0.15,
+        "RLS (simulation only)": 18.81
+      },
+      {
+        "group": "P16 Lenovo Ideatab S6000-H tablet",
+        "trials": 183,
+        "asv_alone": 87.98,
+        "2019 PA": 83.61,
+        "2017 V2 train": 1.82,
+        "ReMASC Core": 2.19,
+        "RLS (simulation only)": 12.57
+      },
+      {
+        "group": "P17 Logitech S120 multimedia speakers",
+        "trials": 184,
+        "asv_alone": 97.28,
+        "2019 PA": 65.22,
+        "2017 V2 train": 0.0,
+        "ReMASC Core": 0.36,
+        "RLS (simulation only)": 4.53
+      },
+      {
+        "group": "P18 MacBook pro internal speakers",
+        "trials": 97,
+        "asv_alone": 82.47,
+        "2019 PA": 82.47,
+        "2017 V2 train": 2.06,
+        "ReMASC Core": 7.56,
+        "RLS (simulation only)": 11.34
+      },
+      {
+        "group": "P19 Altec lansing Orbit USB iML227 portable speaker",
+        "trials": 122,
+        "asv_alone": 96.72,
+        "2019 PA": 64.21,
+        "2017 V2 train": 6.56,
+        "ReMASC Core": 1.09,
+        "RLS (simulation only)": 0.55
+      },
+      {
+        "group": "P20 Samsung GT-I9100 smartphone",
+        "trials": 1341,
+        "asv_alone": 69.95,
+        "2019 PA": 59.23,
+        "2017 V2 train": 0.82,
+        "ReMASC Core": 4.92,
+        "RLS (simulation only)": 9.45
+      },
+      {
+        "group": "P21 Samsung GT-P6200 tablet",
+        "trials": 1534,
+        "asv_alone": 75.75,
+        "2019 PA": 60.23,
+        "2017 V2 train": 2.82,
+        "ReMASC Core": 2.96,
+        "RLS (simulation only)": 9.28
+      },
+      {
+        "group": "P22 Behringer Truth B2030A studio monitor",
+        "trials": 1381,
+        "asv_alone": 98.99,
+        "2019 PA": 71.59,
+        "2017 V2 train": 69.06,
+        "ReMASC Core": 36.95,
+        "RLS (simulation only)": 15.66
+      },
+      {
+        "group": "P23 Focusrite Scarlett 2i2 audio interface line output",
+        "trials": 183,
+        "asv_alone": 99.45,
+        "2019 PA": 89.62,
+        "2017 V2 train": 93.62,
+        "ReMASC Core": 86.34,
+        "RLS (simulation only)": 85.79
+      },
+      {
+        "group": "P24 Focusrite Scarlett 2i4 audio interface line output",
+        "trials": 178,
+        "asv_alone": 99.44,
+        "2019 PA": 90.45,
+        "2017 V2 train": 93.07,
+        "ReMASC Core": 82.96,
+        "RLS (simulation only)": 70.6
+      },
+      {
+        "group": "P25 Genelec 6010A studio monitor",
+        "trials": 346,
+        "asv_alone": 98.84,
+        "2019 PA": 97.01,
+        "2017 V2 train": 90.75,
+        "ReMASC Core": 33.72,
+        "RLS (simulation only)": 0.77
+      },
+      {
+        "group": "P26 AKG K242HD Headset",
+        "trials": 334,
+        "asv_alone": 98.2,
+        "2019 PA": 71.06,
+        "2017 V2 train": 75.55,
+        "ReMASC Core": 67.96,
+        "RLS (simulation only)": 42.42
+      },
+      {
+        "group": "All replays",
+        "trials": 12008,
+        "asv_alone": 90.52,
+        "2019 PA": 66.67,
+        "2017 V2 train": 33.02,
+        "ReMASC Core": 19.11,
+        "RLS (simulation only)": 19.49
+      }
+    ]
+  },
+  "2019_dev": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 0
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2700,
+        "asv_alone": 95.7,
+        "2019 PA": 86.22,
+        "2017 V2 train": 86.86,
+        "ReMASC Core": 86.44
+      },
+      {
+        "group": "AA (recorded close, high-quality loudspeaker)",
+        "trials": 3572,
+        "asv_alone": 84.41,
+        "2019 PA": 50.79,
+        "2017 V2 train": 75.52,
+        "ReMASC Core": 76.32
+      },
+      {
+        "group": "AB (recorded close, medium-quality loudspeaker)",
+        "trials": 3572,
+        "asv_alone": 82.78,
+        "2019 PA": 5.83,
+        "2017 V2 train": 53.57,
+        "ReMASC Core": 69.25
+      },
+      {
+        "group": "AC (recorded close, low-quality loudspeaker)",
+        "trials": 3572,
+        "asv_alone": 76.09,
+        "2019 PA": 2.55,
+        "2017 V2 train": 32.08,
+        "ReMASC Core": 62.31
+      },
+      {
+        "group": "BA (recorded medium, high-quality loudspeaker)",
+        "trials": 1928,
+        "asv_alone": 74.48,
+        "2019 PA": 20.7,
+        "2017 V2 train": 61.05,
+        "ReMASC Core": 58.33
+      },
+      {
+        "group": "BB (recorded medium, medium-quality loudspeaker)",
+        "trials": 1928,
+        "asv_alone": 72.56,
+        "2019 PA": 2.4,
+        "2017 V2 train": 43.98,
+        "ReMASC Core": 56.28
+      },
+      {
+        "group": "BC (recorded medium, low-quality loudspeaker)",
+        "trials": 1928,
+        "asv_alone": 64.68,
+        "2019 PA": 0.8,
+        "2017 V2 train": 24.05,
+        "ReMASC Core": 50.81
+      },
+      {
+        "group": "CA (recorded far, high-quality loudspeaker)",
+        "trials": 2600,
+        "asv_alone": 69.15,
+        "2019 PA": 11.47,
+        "2017 V2 train": 55.14,
+        "ReMASC Core": 51.13
+      },
+      {
+        "group": "CB (recorded far, medium-quality loudspeaker)",
+        "trials": 2600,
+        "asv_alone": 66.08,
+        "2019 PA": 2.17,
+        "2017 V2 train": 38.13,
+        "ReMASC Core": 50.22
+      },
+      {
+        "group": "CC (recorded far, low-quality loudspeaker)",
+        "trials": 2600,
+        "asv_alone": 57.08,
+        "2019 PA": 0.73,
+        "2017 V2 train": 19.33,
+        "ReMASC Core": 43.32
+      },
+      {
+        "group": "All replays",
+        "trials": 24300,
+        "asv_alone": 73.14,
+        "2019 PA": 12.13,
+        "2017 V2 train": 45.98,
+        "ReMASC Core": 59.16
+      }
+    ]
+  },
+  "remasc_eval": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2018,
+        "asv_alone": 88.16,
+        "2019 PA": 80.91,
+        "2017 V2 train": 78.91,
+        "ReMASC Core": 81.95,
+        "RLS (simulation only)": 81.78
+      },
+      {
+        "group": "All replays",
+        "trials": 5306,
+        "asv_alone": 73.56,
+        "2019 PA": 51.68,
+        "2017 V2 train": 54.29,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 56.73
+      }
+    ]
+  }
+}
