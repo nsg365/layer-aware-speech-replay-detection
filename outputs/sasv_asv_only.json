@@ -1,0 +1,100 @@
+{
+  "enrol": 10,
+  "seed": 0,
+  "remasc_core_dev": {
+    "models": 8,
+    "trials": {
+      "target": 1067,
+      "spoof": 3651,
+      "nontarget": 8029
+    },
+    "asv_only": {
+      "sv_eer": 7.05,
+      "spf_eer": 43.13,
+      "sasv_eer": 22.4,
+      "target_accepted": 92.97,
+      "nontarget_accepted": 7.06,
+      "spoof_accepted": 86.22
+    },
+    "cascade": {}
+  },
+  "calibration": {
+    "asv_threshold": 0.356652,
+    "cm_thresholds": {}
+  },
+  "remasc_eval": {
+    "models": 10,
+    "trials": {
+      "target": 2018,
+      "spoof": 5306,
+      "nontarget": 19062
+    },
+    "asv_only": {
+      "sv_eer": 5.14,
+      "spf_eer": 39.79,
+      "sasv_eer": 15.16,
+      "target_accepted": 94.85,
+      "nontarget_accepted": 5.13,
+      "spoof_accepted": 83.62
+    },
+    "cascade": {},
+    "asv_only_calibrated": {
+      "sv_eer": 5.14,
+      "spf_eer": 39.79,
+      "sasv_eer": 15.16,
+      "target_accepted": 88.16,
+      "nontarget_accepted": 0.31,
+      "spoof_accepted": 73.56
+    }
+  },
+  "2017_eval": {
+    "models": 17,
+    "trials": {
+      "target": 1058,
+      "spoof": 12008,
+      "nontarget": 20838
+    },
+    "asv_only": {
+      "sv_eer": 0.77,
+      "spf_eer": 35.77,
+      "sasv_eer": 19.2,
+      "target_accepted": 99.24,
+      "nontarget_accepted": 0.78,
+      "spoof_accepted": 89.03
+    },
+    "cascade": {},
+    "asv_only_calibrated": {
+      "sv_eer": 0.77,
+      "spf_eer": 35.77,
+      "sasv_eer": 19.2,
+      "target_accepted": 99.43,
+      "nontarget_accepted": 1.7,
+      "spoof_accepted": 90.52
+    }
+  },
+  "2019_dev": {
+    "models": 270,
+    "trials": {
+      "target": 2700,
+      "nontarget": 14040,
+      "spoof": 24300
+    },
+    "asv_only": {
+      "sv_eer": 3.66,
+      "spf_eer": 35.55,
+      "sasv_eer": 27.15,
+      "target_accepted": 96.33,
+      "nontarget_accepted": 3.65,
+      "spoof_accepted": 74.27
+    },
+    "cascade": {},
+    "asv_only_calibrated": {
+      "sv_eer": 3.66,
+      "spf_eer": 35.55,
+      "sasv_eer": 27.15,
+      "target_accepted": 95.7,
+      "nontarget_accepted": 3.12,
+      "spoof_accepted": 73.14
+    }
+  }
+}
