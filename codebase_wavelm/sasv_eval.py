@@ -31,6 +31,7 @@ bound, since it uses the test labels).
        there ("dev EER") and the threshold that rejects 5% of its genuine clips there ("dev 5% FRR").
 
 Speaker embeddings are cached in outputs/spk_emb/, so reruns with other CMs take seconds.
+--trial_scores_dir writes every trial's ASV score, for per-attack analyses combined with CM score files.
 """
 import os
 import json
@@ -237,6 +238,11 @@ def run(name, key, clips, enrolment, trials, args, device, results, calib=None):
     centroids = {m: c / np.linalg.norm(c) for m, c in centroids.items()}
     asv = np.array([float(centroids[m] @ emb[f]) for m, f, _ in trials])
     kinds = np.array([k for _, _, k in trials])
+    if args.trial_scores_dir:
+        os.makedirs(args.trial_scores_dir, exist_ok=True)
+        with open(os.path.join(args.trial_scores_dir, f"{key}.txt"), "w") as f:
+            for (m, fid, kind), s in zip(trials, asv):
+                f.write(f"{m} {fid} {kind} {s:.6f}\n")
     counts = collections.Counter(kinds)
     print(f"\n=== {name}: {len(enrolment)} enrolled models | trials: {counts['target']} target, "
           f"{counts['nontarget']} non-target, {counts['spoof']} spoof")
@@ -296,6 +302,8 @@ def main():
     parser.add_argument("--batch_size", type=int, default=32)
     parser.add_argument("--num_workers", type=int, default=8)
     parser.add_argument("--out_json", default="outputs/sasv_results.json")
+    parser.add_argument("--trial_scores_dir", default=None,
+                        help="Write per-trial ASV scores here as <test>.txt (model, clip, kind, cosine score)")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
