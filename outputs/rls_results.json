@@ -1,0 +1,128 @@
+{
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 30,
+    "eer_2019_dev": 31.4,
+    "eer_2017_eval": 14.79,
+    "layer_weights": {
+      "layer_0": 0.2568,
+      "layer_1": 0.2967,
+      "layer_2": 0.16,
+      "layer_3": 0.1469,
+      "layer_4": 0.1395
+    },
+    "eer_remasc_eval": 35.26,
+    "eer_2021pa_hidden_trim": 40.09,
+    "eer_2021pa_hidden_notrim": 38.63,
+    "rls": "only",
+    "rls_ratio": 1.0,
+    "rls_devices": 0,
+    "rls_parts": [
+      "linear",
+      "nonlinear",
+      "hop"
+    ],
+    "rls_channel": 0.5,
+    "select_last": true,
+    "n_train_items": 10800
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 30,
+    "eer_2019_dev": 31.58,
+    "eer_2017_eval": 16.02,
+    "layer_weights": {
+      "layer_0": 0.2665,
+      "layer_1": 0.2823,
+      "layer_2": 0.1599,
+      "layer_3": 0.1486,
+      "layer_4": 0.1427
+    },
+    "eer_remasc_eval": 35.55,
+    "eer_2021pa_hidden_trim": 41.26,
+    "eer_2021pa_hidden_notrim": 40.5,
+    "rls": "only",
+    "rls_ratio": 1.0,
+    "rls_devices": 0,
+    "rls_parts": [
+      "linear",
+      "nonlinear",
+      "hop"
+    ],
+    "rls_channel": 0.5,
+    "select_last": true,
+    "n_train_items": 10800
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 30,
+    "eer_2019_dev": 30.87,
+    "eer_2017_eval": 15.42,
+    "layer_weights": {
+      "layer_0": 0.2479,
+      "layer_1": 0.3044,
+      "layer_2": 0.1617,
+      "layer_3": 0.1455,
+      "layer_4": 0.1403
+    },
+    "eer_remasc_eval": 32.72,
+    "eer_2021pa_hidden_trim": 36.95,
+    "eer_2021pa_hidden_notrim": 39.08,
+    "rls": "only",
+    "rls_ratio": 1.0,
+    "rls_devices": 0,
+    "rls_parts": [
+      "linear",
+      "nonlinear",
+      "hop"
+    ],
+    "rls_channel": 0.5,
+    "select_last": true,
+    "n_train_items": 10800
+  }
+}
