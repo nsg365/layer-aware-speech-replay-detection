@@ -57,6 +57,7 @@ from utils.audio import load_wav
 from models.ecapa import WavLMEarlyLayers, WavLMECAPA, WavLMBiResECAPA
 from models.adversarial import DomainAdversary, grl_coefficient
 from augment.rls import RandomLoudspeakers, PARTS as RLS_PARTS
+from augment.rawboost import RawBoostLnL
 from eval import evaluate_eer
 
 
@@ -420,6 +421,10 @@ def main():
                         help=f"Simulated components, a subset of {','.join(RLS_PARTS)}")
     parser.add_argument("--rls_channel", type=float, default=0.5,
                         help="Probability that any training clip goes through a random room/microphone channel")
+    parser.add_argument("--rls_model", default="loudspeaker", choices=["loudspeaker", "rawboost"],
+                        help="Pseudo-replay generator: the simulated loudspeaker, or RawBoost algorithm 1 (baseline)")
+    parser.add_argument("--rawboost_aug", type=float, default=0,
+                        help="Probability of RawBoost algorithm 1 on any training clip, as plain augmentation (0 = off)")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=0.001)
@@ -454,7 +459,10 @@ def main():
         rls_tag = (f"_rls{args.rls}" + (f"{args.rls_ratio:g}" if args.rls_ratio != 1.0 else "")
                    + (f"_K{args.rls_devices}" if args.rls_devices else "")
                    + ("" if set(rls_parts) == set(RLS_PARTS) else "_" + "".join(p[:3] for p in rls_parts))
-                   + (f"_ch{args.rls_channel:g}" if args.rls_channel != 0.5 else ""))
+                   + (f"_ch{args.rls_channel:g}" if args.rls_channel != 0.5 else "")
+                   + ("_rawboost" if args.rls_model == "rawboost" else ""))
+    if args.rawboost_aug > 0:
+        rls_tag += "_rawboostaug" + (f"{args.rawboost_aug:g}" if args.rawboost_aug != 1 else "")
     run_name = (f"{data_tag}ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}"
                 f"{trim_tag}{adv_tag}{ft_tag}{frac_tag}{abl_tag}{rls_tag}{args.tag}")
     print(f"Device: {device} | Run: {run_name} | backend: {args.backend} | arch: {args.arch} | skip: {args.skip} | layers: {layers} | channels: {args.channels} | "
@@ -484,7 +492,7 @@ def main():
     rls = None
     if args.rls != "none":
         try:
-            rls = RandomLoudspeakers(args.rls_devices, rls_parts, args.rls_channel, args.seed, device)
+            rls = RandomLoudspeakers(args.rls_devices, rls_parts, args.rls_channel, args.seed, device, args.rls_model)
         except ValueError as e:
             parser.error(f"--rls_parts: {e}")
         train_items = add_pseudo_replays(train_items, args.rls, args.rls_ratio, args.seed)
@@ -492,6 +500,9 @@ def main():
         n_gen = sum(it[1] == 1 for it in train_items)
         print(f"{rls.describe()} | training items: {n_gen} genuine, {len(train_items) - n_gen - n_pseudo} real replays, "
               f"{n_pseudo} pseudo-replays")
+    rawboost = RawBoostLnL(args.seed + 1000, device) if args.rawboost_aug > 0 else None
+    if rawboost is not None:
+        print(f"Augmentation: {rawboost.describe()} on {100 * args.rawboost_aug:g}% of training clips")
     train_loader = loader(train_audio, train_items, train_ext, train=True)
 
     def prepare(batch):
@@ -499,6 +510,11 @@ def main():
         wav, y, env = batch[0].to(device, non_blocking=True), batch[1].to(device), batch[2]
         if rls is not None:
             wav = rls(wav, batch[3].to(device))
+        if rawboost is not None:
+            wav = wav.float()
+            aug = torch.rand(wav.shape[0], device=device) < args.rawboost_aug
+            if aug.any():
+                wav[aug] = rawboost(wav[aug])
         return wav, y, env
 
     extractor = WavLMEarlyLayers(layers).to(device)
@@ -665,6 +681,7 @@ def main():
     if rls is not None:
         results[run_name].update({"rls": args.rls, "rls_ratio": args.rls_ratio, "rls_devices": args.rls_devices,
                                   "rls_parts": list(rls_parts), "rls_channel": args.rls_channel,
+                                  "rls_model": args.rls_model, "rawboost_aug": args.rawboost_aug,
                                   "select_last": args.select_last, "n_train_items": len(train_items)})
     if args.train_on == "remasc":
         results[run_name].update({f"remasc_{key}": sorted(val) if val else "all" for key, val in remasc_filter.items()})

@@ -23,6 +23,8 @@ Everything runs on batches of fixed-length waveforms on the GPU (B, L), float32,
 import math
 import torch
 
+from augment.rawboost import RawBoostLnL
+
 SR = 16000
 PARTS = ("linear", "nonlinear", "hop")
 MAX_PEAKS = 5
@@ -156,9 +158,10 @@ class RandomLoudspeakers:
     Turns genuine clips into pseudo-replays. n_devices = 0 draws a new loudspeaker for every clip; otherwise
     a fixed bank of n_devices loudspeakers (drawn once from the seed) is sampled from. parts is a subset of
     ('linear', 'nonlinear', 'hop'). p_channel is the probability that any training clip, genuine, replayed
-    or pseudo-replayed, also goes through a random room/microphone channel (the control).
+    or pseudo-replayed, also goes through a random room/microphone channel (the control). model='rawboost'
+    replaces the loudspeaker (all parts) by RawBoost algorithm 1, the baseline with the same channel control.
     """
-    def __init__(self, n_devices=0, parts=PARTS, p_channel=0.5, seed=0, device="cpu"):
+    def __init__(self, n_devices=0, parts=PARTS, p_channel=0.5, seed=0, device="cpu", model="loudspeaker"):
         unknown = set(parts) - set(PARTS)
         if unknown or not parts:
             raise ValueError(f"parts must be a non-empty subset of {PARTS}, got {parts}")
@@ -166,6 +169,8 @@ class RandomLoudspeakers:
         self.gen = torch.Generator(device=device)
         self.gen.manual_seed(seed)
         self.bank = sample_loudspeakers(n_devices, self.gen, device) if n_devices > 0 else None
+        self.model = model
+        self.rawboost = RawBoostLnL(seed, device) if model == "rawboost" else None
 
     def loudspeakers(self, n):
         if self.bank is None:
@@ -173,6 +178,8 @@ class RandomLoudspeakers:
         return index_params(self.bank, torch.randint(self.n_devices, (n,), generator=self.gen, device=self.device))
 
     def pseudo_replay(self, x):
+        if self.rawboost is not None:
+            return self.rawboost(x)
         params = self.loudspeakers(x.shape[0])
         y = x
         if "nonlinear" in self.parts:
@@ -195,5 +202,7 @@ class RandomLoudspeakers:
         return wav
 
     def describe(self):
+        if self.rawboost is not None:
+            return f"Pseudo-replays: {self.rawboost.describe()} | room/microphone channel on {100 * self.p_channel:.0f}% of all clips"
         return (f"RLS: {'a new loudspeaker per clip' if self.n_devices == 0 else f'{self.n_devices} loudspeakers'}"
                 f" | parts {'+'.join(self.parts)} | room/microphone channel on {100 * self.p_channel:.0f}% of all clips")
