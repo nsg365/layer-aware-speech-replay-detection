@@ -1,0 +1,38 @@
+{
+  "enrol": 10,
+  "seed": 0,
+  "2021pa_hidden_trim": {
+    "models": 67,
+    "trials": {
+      "target": 8375,
+      "spoof": 58320,
+      "nontarget": 596970
+    },
+    "asv_only": {
+      "sv_eer": 0.58,
+      "spf_eer": 41.41,
+      "sasv_eer": 7.41,
+      "target_accepted": 99.41,
+      "nontarget_accepted": 0.58,
+      "spoof_accepted": 97.27
+    },
+    "cascade": {}
+  },
+  "2021pa_hidden_notrim": {
+    "models": 67,
+    "trials": {
+      "target": 8375,
+      "spoof": 58320,
+      "nontarget": 596970
+    },
+    "asv_only": {
+      "sv_eer": 0.34,
+      "spf_eer": 39.89,
+      "sasv_eer": 7.08,
+      "target_accepted": 99.65,
+      "nontarget_accepted": 0.34,
+      "spoof_accepted": 97.48
+    },
+    "cascade": {}
+  }
+}
