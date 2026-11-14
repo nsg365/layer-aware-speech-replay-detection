@@ -351,6 +351,15 @@ def build_splits(args, error, remasc_filter):
         train_audio, train_ext = args.train_audio, "flac"
         sel_name, sel_key, sel_audio, sel_items, sel_ext = "2019 dev", "2019_dev", args.dev_audio, items_2019_dev, "flac"
         final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav")] + remasc_tests
+        for attr, name in (("train_subset", "train_items"), ("sel_subset", "sel_items")):
+            path = getattr(args, attr, None)
+            if path:  # keep only the listed clips (revision P6: silence-matched or random control subsets)
+                keep = {l.strip() for l in open(path) if l.strip()}
+                if name == "train_items":
+                    train_items = [it for it in train_items if it[0] in keep]
+                else:
+                    sel_items = [it for it in sel_items if it[0] in keep]
+                    sel_name = f"2019 dev subset ({os.path.basename(path)})"
     elif args.train_on == "2017v2":
         for name in ("train_audio_2017", "train_proto_2017", "dev_audio_2017", "dev_proto_2017"):
             if getattr(args, name) is None:
@@ -423,7 +432,7 @@ def main():
     parser.add_argument("--rls_devices", type=int, default=0,
                         help="Number of simulated loudspeakers (fixed bank from the seed; 0 = a new one per clip)")
     parser.add_argument("--rls_parts", default=",".join(RLS_PARTS),
-                        help=f"Simulated components, a subset of {','.join(RLS_PARTS)}")
+                        help=f"Simulated components, a subset of {','.join(RLS_PARTS)}, or linear sub-components bass,treble,peaks,highpass")
     parser.add_argument("--rls_channel", type=float, default=0.5,
                         help="Probability that any training clip goes through a random room/microphone channel")
     parser.add_argument("--rls_model", default="loudspeaker", choices=["loudspeaker", "rawboost"],
@@ -431,6 +440,8 @@ def main():
     parser.add_argument("--rawboost_aug", type=float, default=0,
                         help="Probability of RawBoost algorithm 1 on any training clip, as plain augmentation (0 = off)")
     parser.add_argument("--epochs", type=int, default=10)
+    parser.add_argument("--train_subset", default=None, help="--train_on 2019pa: train only on the clip ids in this file")
+    parser.add_argument("--sel_subset", default=None, help="--train_on 2019pa: select only on the clip ids in this file")
     parser.add_argument("--select_every", type=int, default=1,
                         help="Score the selection set every N epochs (and after the last), e.g. for long runs")
     parser.add_argument("--train_2017_with_dev", action="store_true",

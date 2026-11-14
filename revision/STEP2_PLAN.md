@@ -83,14 +83,24 @@ checked by reproducing a step B batch bit-for-bit.
 
 ### P6: silence equalisation on 2019 PA (≈ 1.7 GPU h, plus code)
 
-- Equalise the leading and trailing silence durations between classes without removing audio. For each
-  clip, pad with its own edge noise (circularly repeated low-energy frames), so that the per-class
-  distributions of leading and trailing silence match. Matching is by quantile, within each 2019 PA
-  environment.
-- Train 3 seeds on equalised 2019 PA (10 epochs, selection on equalised 2019 PA Dev).
-- Compare four settings: untrimmed (exists, 3 seeds), equalised (new), trimmed (exists, 5 seeds), and
-  cross-corpus.
-- The exact equalisation procedure is written down before any result is seen.
+**Protocol changed 2026-11-14, before any P6 run or result.** The first version padded each clip with
+its own edge noise until the per-class silence distributions matched. That was dropped. In 2019 PA the
+replays have the longer trailing silence, so genuine clips would receive most of the padding, and the
+padding itself would become a new genuine-predicting cue.
+
+**New protocol** (`revision/p6/silence_subsets.py`; no audio is modified):
+- **Silence-matched subset.** Leading and trailing silence are measured exactly as the 40 dB trim
+  would cut them. Within each 2019 PA environment, clips are binned by (leading, trailing) silence in
+  0.1 s bins, with values over 1.5 s pooled. Every bin keeps equal numbers of genuine and replayed clips,
+  for train and dev separately (seed 0).
+- **Control.** A random subset with the same number of clips per class and environment, ignoring
+  silence. This separates the effect of matching from the effect of having less data.
+- **Training.** SpeechBrain ECAPA (as Table 3), **untrimmed**, 10 epochs, selection on the matched
+  (resp. random) dev subset, 3 seeds each.
+- **Evaluation.** The matched/random dev subset, the full 2019 PA Dev, 2017 V2 Eval, ReMASC Eval and
+  2021 PA.
+- **Compared with:** the untrimmed (3 seeds) and trimmed (5 seeds) baselines.
+- **GPU estimate.** 6 runs on smaller training sets, ≈ 2–3 h.
 
 ### P1: sensitivity sweep (≈ 7.2 GPU h)
 

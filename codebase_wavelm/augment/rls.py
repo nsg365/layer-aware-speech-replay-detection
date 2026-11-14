@@ -27,6 +27,9 @@ from augment.rawboost import RawBoostLnL
 
 SR = 16000
 PARTS = ("linear", "nonlinear", "hop")
+# Sub-components of the linear response, for the component ablation (revision P2); "highpass" is a control:
+# a first-order high-pass at the loudspeaker's bass cut-off, without any loudspeaker shape.
+LINEAR_SUBPARTS = ("bass", "treble", "peaks", "highpass")
 MAX_PEAKS = 5
 RIR_LEN = 8000  # 0.5 s
 
@@ -77,10 +80,15 @@ def index_params(params, idx):
     return {k: v[idx] for k, v in params.items()}
 
 
-def log_magnitude(params, n_fft, sr=SR):
-    """Natural-log magnitude response (B, n_fft // 2 + 1) of the linear part of the given devices."""
+def log_magnitude(params, n_fft, sr=SR, components=None):
+    """
+    Natural-log magnitude response (B, n_fft // 2 + 1) of the linear part of the given devices: all of it
+    (components=None), or only the listed LINEAR_SUBPARTS.
+    """
     device = params["hp_fc"].device
     f = torch.linspace(0, sr / 2, n_fft // 2 + 1, device=device).clamp(min=1.0)[None, :]
+    if components is not None:
+        return _log_magnitude_parts(params, f, sr, components)
     logmag = (-0.5 * torch.log1p((params["hp_fc"][:, None] / f) ** (2 * params["hp_order"][:, None]))
               - 0.5 * torch.log1p((f / params["lp_fc"][:, None]) ** (2 * params["lp_order"][:, None])))
     # RBJ peaking biquads evaluated on the unit circle
@@ -95,6 +103,31 @@ def log_magnitude(params, n_fft, sr=SR):
     return logmag.clamp(min=math.log(1e-6))
 
 
+def _peaks_logmag(params, f, sr):
+    z1 = torch.exp(-1j * 2 * math.pi * f / sr)[:, None, :]
+    A = (10 ** (params["pk_gain"] / 40))[..., None]
+    w0 = (2 * math.pi * params["pk_f0"] / sr)[..., None]
+    alpha = torch.sin(w0) / (2 * params["pk_q"][..., None])
+    cw = torch.cos(w0)
+    num = (1 + alpha * A) - 2 * cw * z1 + (1 - alpha * A) * z1 ** 2
+    den = (1 + alpha / A) - 2 * cw * z1 + (1 - alpha / A) * z1 ** 2
+    return torch.log((num / den).abs().clamp(min=1e-6)).sum(dim=1)
+
+
+def _log_magnitude_parts(params, f, sr, components):
+    """Log magnitude of only some sub-components of the linear response (component ablation)."""
+    logmag = torch.zeros(params["hp_fc"].shape[0], f.shape[1], device=f.device)
+    if "bass" in components:
+        logmag = logmag - 0.5 * torch.log1p((params["hp_fc"][:, None] / f) ** (2 * params["hp_order"][:, None]))
+    if "treble" in components:
+        logmag = logmag - 0.5 * torch.log1p((f / params["lp_fc"][:, None]) ** (2 * params["lp_order"][:, None]))
+    if "peaks" in components:
+        logmag = logmag + _peaks_logmag(params, f, sr)
+    if "highpass" in components:
+        logmag = logmag - 0.5 * torch.log1p((params["hp_fc"][:, None] / f) ** 2)
+    return logmag.clamp(min=math.log(1e-6))
+
+
 def minimum_phase(logmag, n_fft):
     """Minimum-phase complex spectrum with the given log magnitude (real-cepstrum folding)."""
     c = torch.fft.irfft(logmag, n=n_fft)
@@ -105,11 +138,11 @@ def minimum_phase(logmag, n_fft):
     return torch.exp(torch.fft.rfft(c * fold, n=n_fft))
 
 
-def apply_response(x, params, pad=4096):
-    """Filter waveforms (B, L) with the minimum-phase linear responses of the given devices."""
+def apply_response(x, params, pad=4096, components=None):
+    """Filter waveforms (B, L) with the minimum-phase linear responses (or some components) of the devices."""
     L = x.shape[1]
     n_fft = 2 * ((L + pad + 1) // 2)
-    H = minimum_phase(log_magnitude(params, n_fft), n_fft)
+    H = minimum_phase(log_magnitude(params, n_fft, components=components), n_fft)
     return torch.fft.irfft(torch.fft.rfft(x, n=n_fft) * H, n=n_fft)[:, :L]
 
 
@@ -162,9 +195,11 @@ class RandomLoudspeakers:
     replaces the loudspeaker (all parts) by RawBoost algorithm 1, the baseline with the same channel control.
     """
     def __init__(self, n_devices=0, parts=PARTS, p_channel=0.5, seed=0, device="cpu", model="loudspeaker"):
-        unknown = set(parts) - set(PARTS)
+        unknown = set(parts) - set(PARTS) - set(LINEAR_SUBPARTS)
         if unknown or not parts:
-            raise ValueError(f"parts must be a non-empty subset of {PARTS}, got {parts}")
+            raise ValueError(f"parts must be a non-empty subset of {PARTS + LINEAR_SUBPARTS}, got {parts}")
+        if "linear" in parts and set(parts) & set(LINEAR_SUBPARTS):
+            raise ValueError("give either linear or its sub-components, not both")
         self.n_devices, self.parts, self.p_channel, self.device = n_devices, tuple(parts), p_channel, device
         self.gen = torch.Generator(device=device)
         self.gen.manual_seed(seed)
@@ -186,6 +221,9 @@ class RandomLoudspeakers:
             y = apply_nonlinearity(y, params, self.gen)
         if "linear" in self.parts:
             y = apply_response(y, params)
+        sub = [p for p in self.parts if p in LINEAR_SUBPARTS]
+        if sub:
+            y = apply_response(y, params, components=sub)
         if "hop" in self.parts:
             y = apply_channel(y, self.gen)
         return _match_rms(y, x)
