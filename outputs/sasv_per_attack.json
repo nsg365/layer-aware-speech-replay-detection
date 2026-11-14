@@ -534,5 +534,862 @@
         "RLS (simulation only)": 56.73
       }
     ]
+  },
+  "remasc_eval_env": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2018,
+        "asv_alone": 88.16,
+        "2019 PA": 80.91,
+        "2017 V2 train": 78.91,
+        "ReMASC Core": 81.95,
+        "RLS (simulation only)": 81.78
+      },
+      {
+        "group": "env 1 outdoor",
+        "trials": 453,
+        "asv_alone": 86.53,
+        "2019 PA": 56.88,
+        "2017 V2 train": 82.63,
+        "ReMASC Core": 3.97,
+        "RLS (simulation only)": 35.76
+      },
+      {
+        "group": "env 2 indoor 1",
+        "trials": 2296,
+        "asv_alone": 71.82,
+        "2019 PA": 49.1,
+        "2017 V2 train": 46.43,
+        "ReMASC Core": 6.4,
+        "RLS (simulation only)": 55.55
+      },
+      {
+        "group": "env 3 indoor 2",
+        "trials": 957,
+        "asv_alone": 86.52,
+        "2019 PA": 57.65,
+        "2017 V2 train": 71.06,
+        "ReMASC Core": 3.07,
+        "RLS (simulation only)": 75.83
+      },
+      {
+        "group": "env 4 vehicle",
+        "trials": 1600,
+        "asv_alone": 64.62,
+        "2019 PA": 50.33,
+        "2017 V2 train": 47.52,
+        "ReMASC Core": 4.67,
+        "RLS (simulation only)": 52.96
+      },
+      {
+        "group": "All replays",
+        "trials": 5306,
+        "asv_alone": 73.56,
+        "2019 PA": 51.68,
+        "2017 V2 train": 54.29,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 56.73
+      }
+    ]
+  },
+  "remasc_eval_playback": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2018,
+        "asv_alone": 88.16,
+        "2019 PA": 80.91,
+        "2017 V2 train": 78.91,
+        "ReMASC Core": 81.95,
+        "RLS (simulation only)": 81.78
+      },
+      {
+        "group": "playback 1 ATH-AD700X headphones",
+        "trials": 1016,
+        "asv_alone": 89.57,
+        "2019 PA": 59.38,
+        "2017 V2 train": 74.28,
+        "ReMASC Core": 10.7,
+        "RLS (simulation only)": 76.97
+      },
+      {
+        "group": "playback 2 iPod Touch",
+        "trials": 965,
+        "asv_alone": 66.74,
+        "2019 PA": 33.44,
+        "2017 V2 train": 51.92,
+        "ReMASC Core": 6.49,
+        "RLS (simulation only)": 60.38
+      },
+      {
+        "group": "playback 3 Sony SRS-X11",
+        "trials": 1283,
+        "asv_alone": 70.23,
+        "2019 PA": 50.71,
+        "2017 V2 train": 54.85,
+        "ReMASC Core": 1.95,
+        "RLS (simulation only)": 44.35
+      },
+      {
+        "group": "playback 4 Sony SRS-X5",
+        "trials": 1547,
+        "asv_alone": 70.46,
+        "2019 PA": 53.67,
+        "2017 V2 train": 40.66,
+        "ReMASC Core": 2.33,
+        "RLS (simulation only)": 50.76
+      },
+      {
+        "group": "playback 5 vehicle speaker",
+        "trials": 495,
+        "asv_alone": 72.32,
+        "2019 PA": 67.68,
+        "2017 V2 train": 59.06,
+        "ReMASC Core": 7.41,
+        "RLS (simulation only)": 58.86
+      },
+      {
+        "group": "All replays",
+        "trials": 5306,
+        "asv_alone": 73.56,
+        "2019 PA": 51.68,
+        "2017 V2 train": 54.29,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 56.73
+      }
+    ]
+  },
+  "remasc_eval_recorder": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2018,
+        "asv_alone": 88.16,
+        "2019 PA": 80.91,
+        "2017 V2 train": 78.91,
+        "ReMASC Core": 81.95,
+        "RLS (simulation only)": 81.78
+      },
+      {
+        "group": "recorder 1 Google AIY",
+        "trials": 1237,
+        "asv_alone": 64.51,
+        "2019 PA": 51.6,
+        "2017 V2 train": 45.0,
+        "ReMASC Core": 2.83,
+        "RLS (simulation only)": 38.64
+      },
+      {
+        "group": "recorder 2 ReSpeaker 4-mic linear",
+        "trials": 1367,
+        "asv_alone": 77.83,
+        "2019 PA": 60.38,
+        "2017 V2 train": 71.03,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 54.94
+      },
+      {
+        "group": "recorder 3 ReSpeaker Core v2.0",
+        "trials": 1337,
+        "asv_alone": 74.94,
+        "2019 PA": 58.49,
+        "2017 V2 train": 61.53,
+        "ReMASC Core": 4.56,
+        "RLS (simulation only)": 65.07
+      },
+      {
+        "group": "recorder 4 Amlogic A113X1",
+        "trials": 1365,
+        "asv_alone": 76.12,
+        "2019 PA": 36.36,
+        "2017 V2 train": 38.85,
+        "ReMASC Core": 7.59,
+        "RLS (simulation only)": 66.76
+      },
+      {
+        "group": "All replays",
+        "trials": 5306,
+        "asv_alone": 73.56,
+        "2019 PA": 51.68,
+        "2017 V2 train": 54.29,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 56.73
+      }
+    ]
+  },
+  "2021pa_hidden_trim_attack": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.76,
+        "2019 PA": 89.8,
+        "2017 V2 train": 89.81,
+        "ReMASC Core": 89.78,
+        "RLS (simulation only)": 89.89
+      },
+      {
+        "group": "attacker distance + replay device c2s2",
+        "trials": 5760,
+        "asv_alone": 97.26,
+        "2019 PA": 88.59,
+        "2017 V2 train": 51.67,
+        "ReMASC Core": 64.92,
+        "RLS (simulation only)": 74.99
+      },
+      {
+        "group": "attacker distance + replay device c2s3",
+        "trials": 6480,
+        "asv_alone": 97.28,
+        "2019 PA": 89.08,
+        "2017 V2 train": 48.02,
+        "ReMASC Core": 60.85,
+        "RLS (simulation only)": 71.17
+      },
+      {
+        "group": "attacker distance + replay device c2s4",
+        "trials": 6480,
+        "asv_alone": 96.53,
+        "2019 PA": 92.48,
+        "2017 V2 train": 50.24,
+        "ReMASC Core": 70.31,
+        "RLS (simulation only)": 78.2
+      },
+      {
+        "group": "attacker distance + replay device c3s2",
+        "trials": 6480,
+        "asv_alone": 99.09,
+        "2019 PA": 71.28,
+        "2017 V2 train": 66.31,
+        "ReMASC Core": 60.31,
+        "RLS (simulation only)": 80.94
+      },
+      {
+        "group": "attacker distance + replay device c3s3",
+        "trials": 6480,
+        "asv_alone": 99.23,
+        "2019 PA": 63.43,
+        "2017 V2 train": 63.77,
+        "ReMASC Core": 59.51,
+        "RLS (simulation only)": 76.26
+      },
+      {
+        "group": "attacker distance + replay device c3s4",
+        "trials": 6480,
+        "asv_alone": 98.81,
+        "2019 PA": 71.69,
+        "2017 V2 train": 65.2,
+        "ReMASC Core": 72.41,
+        "RLS (simulation only)": 83.04
+      },
+      {
+        "group": "attacker distance + replay device c4s2",
+        "trials": 7200,
+        "asv_alone": 99.4,
+        "2019 PA": 79.09,
+        "2017 V2 train": 68.5,
+        "ReMASC Core": 69.69,
+        "RLS (simulation only)": 79.08
+      },
+      {
+        "group": "attacker distance + replay device c4s3",
+        "trials": 6480,
+        "asv_alone": 99.31,
+        "2019 PA": 66.59,
+        "2017 V2 train": 68.88,
+        "ReMASC Core": 71.74,
+        "RLS (simulation only)": 75.33
+      },
+      {
+        "group": "attacker distance + replay device c4s4",
+        "trials": 6480,
+        "asv_alone": 99.35,
+        "2019 PA": 77.31,
+        "2017 V2 train": 66.5,
+        "ReMASC Core": 80.94,
+        "RLS (simulation only)": 82.03
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 98.5,
+        "2019 PA": 77.61,
+        "2017 V2 train": 61.22,
+        "ReMASC Core": 67.91,
+        "RLS (simulation only)": 77.94
+      }
+    ]
+  },
+  "2021pa_hidden_trim_distance": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.76,
+        "2019 PA": 89.8,
+        "2017 V2 train": 89.81,
+        "ReMASC Core": 89.78,
+        "RLS (simulation only)": 89.89
+      },
+      {
+        "group": "attacker-to-talker distance c2",
+        "trials": 18720,
+        "asv_alone": 97.01,
+        "2019 PA": 90.11,
+        "2017 V2 train": 49.91,
+        "ReMASC Core": 65.38,
+        "RLS (simulation only)": 74.78
+      },
+      {
+        "group": "attacker-to-talker distance c3",
+        "trials": 19440,
+        "asv_alone": 99.04,
+        "2019 PA": 68.8,
+        "2017 V2 train": 65.09,
+        "ReMASC Core": 64.08,
+        "RLS (simulation only)": 80.08
+      },
+      {
+        "group": "attacker-to-talker distance c4",
+        "trials": 20160,
+        "asv_alone": 99.36,
+        "2019 PA": 74.5,
+        "2017 V2 train": 67.98,
+        "ReMASC Core": 73.97,
+        "RLS (simulation only)": 78.82
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 98.5,
+        "2019 PA": 77.61,
+        "2017 V2 train": 61.22,
+        "ReMASC Core": 67.91,
+        "RLS (simulation only)": 77.94
+      }
+    ]
+  },
+  "2021pa_hidden_trim_device": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.76,
+        "2019 PA": 89.8,
+        "2017 V2 train": 89.81,
+        "ReMASC Core": 89.78,
+        "RLS (simulation only)": 89.89
+      },
+      {
+        "group": "replay device s2",
+        "trials": 19440,
+        "asv_alone": 98.66,
+        "2019 PA": 79.3,
+        "2017 V2 train": 62.78,
+        "ReMASC Core": 65.15,
+        "RLS (simulation only)": 78.49
+      },
+      {
+        "group": "replay device s3",
+        "trials": 19440,
+        "asv_alone": 98.61,
+        "2019 PA": 73.03,
+        "2017 V2 train": 60.22,
+        "ReMASC Core": 64.04,
+        "RLS (simulation only)": 74.25
+      },
+      {
+        "group": "replay device s4",
+        "trials": 19440,
+        "asv_alone": 98.23,
+        "2019 PA": 80.49,
+        "2017 V2 train": 60.64,
+        "ReMASC Core": 74.56,
+        "RLS (simulation only)": 81.09
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 98.5,
+        "2019 PA": 77.61,
+        "2017 V2 train": 61.22,
+        "ReMASC Core": 67.91,
+        "RLS (simulation only)": 77.94
+      }
+    ]
+  },
+  "2021pa_hidden_trim_room": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.76,
+        "2019 PA": 89.8,
+        "2017 V2 train": 89.81,
+        "ReMASC Core": 89.78,
+        "RLS (simulation only)": 89.89
+      },
+      {
+        "group": "attacker room r1",
+        "trials": 6480,
+        "asv_alone": 98.83,
+        "2019 PA": 87.07,
+        "2017 V2 train": 54.28,
+        "ReMASC Core": 67.16,
+        "RLS (simulation only)": 75.88
+      },
+      {
+        "group": "attacker room r2",
+        "trials": 6480,
+        "asv_alone": 98.97,
+        "2019 PA": 81.52,
+        "2017 V2 train": 52.27,
+        "ReMASC Core": 70.59,
+        "RLS (simulation only)": 82.28
+      },
+      {
+        "group": "attacker room r3",
+        "trials": 6480,
+        "asv_alone": 96.37,
+        "2019 PA": 76.33,
+        "2017 V2 train": 43.36,
+        "ReMASC Core": 71.2,
+        "RLS (simulation only)": 80.05
+      },
+      {
+        "group": "attacker room r4",
+        "trials": 6480,
+        "asv_alone": 99.03,
+        "2019 PA": 80.51,
+        "2017 V2 train": 73.85,
+        "ReMASC Core": 60.09,
+        "RLS (simulation only)": 75.61
+      },
+      {
+        "group": "attacker room r5",
+        "trials": 6480,
+        "asv_alone": 99.1,
+        "2019 PA": 76.92,
+        "2017 V2 train": 70.85,
+        "ReMASC Core": 61.73,
+        "RLS (simulation only)": 76.15
+      },
+      {
+        "group": "attacker room r6",
+        "trials": 6480,
+        "asv_alone": 98.06,
+        "2019 PA": 75.62,
+        "2017 V2 train": 61.49,
+        "ReMASC Core": 72.36,
+        "RLS (simulation only)": 81.46
+      },
+      {
+        "group": "attacker room r7",
+        "trials": 6480,
+        "asv_alone": 99.23,
+        "2019 PA": 77.39,
+        "2017 V2 train": 64.38,
+        "ReMASC Core": 62.99,
+        "RLS (simulation only)": 79.29
+      },
+      {
+        "group": "attacker room r8",
+        "trials": 6480,
+        "asv_alone": 98.64,
+        "2019 PA": 74.96,
+        "2017 V2 train": 57.95,
+        "ReMASC Core": 69.04,
+        "RLS (simulation only)": 76.44
+      },
+      {
+        "group": "attacker room r9",
+        "trials": 6480,
+        "asv_alone": 98.27,
+        "2019 PA": 68.16,
+        "2017 V2 train": 72.51,
+        "ReMASC Core": 76.06,
+        "RLS (simulation only)": 74.34
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 98.5,
+        "2019 PA": 77.61,
+        "2017 V2 train": 61.22,
+        "ReMASC Core": 67.91,
+        "RLS (simulation only)": 77.94
+      }
+    ]
+  },
+  "2021pa_hidden_notrim_attack": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.92,
+        "2019 PA": 89.91,
+        "2017 V2 train": 89.95,
+        "ReMASC Core": 89.91,
+        "RLS (simulation only)": 89.91
+      },
+      {
+        "group": "attacker distance + replay device c2s2",
+        "trials": 5760,
+        "asv_alone": 98.58,
+        "2019 PA": 92.83,
+        "2017 V2 train": 48.77,
+        "ReMASC Core": 52.73,
+        "RLS (simulation only)": 64.91
+      },
+      {
+        "group": "attacker distance + replay device c2s3",
+        "trials": 6480,
+        "asv_alone": 98.07,
+        "2019 PA": 91.88,
+        "2017 V2 train": 37.34,
+        "ReMASC Core": 45.23,
+        "RLS (simulation only)": 71.99
+      },
+      {
+        "group": "attacker distance + replay device c2s4",
+        "trials": 6480,
+        "asv_alone": 98.27,
+        "2019 PA": 94.78,
+        "2017 V2 train": 37.49,
+        "ReMASC Core": 55.05,
+        "RLS (simulation only)": 72.82
+      },
+      {
+        "group": "attacker distance + replay device c3s2",
+        "trials": 6480,
+        "asv_alone": 99.65,
+        "2019 PA": 78.37,
+        "2017 V2 train": 57.57,
+        "ReMASC Core": 54.17,
+        "RLS (simulation only)": 73.46
+      },
+      {
+        "group": "attacker distance + replay device c3s3",
+        "trials": 6480,
+        "asv_alone": 99.65,
+        "2019 PA": 72.23,
+        "2017 V2 train": 55.02,
+        "ReMASC Core": 52.47,
+        "RLS (simulation only)": 79.22
+      },
+      {
+        "group": "attacker distance + replay device c3s4",
+        "trials": 6480,
+        "asv_alone": 99.61,
+        "2019 PA": 78.43,
+        "2017 V2 train": 56.95,
+        "ReMASC Core": 62.64,
+        "RLS (simulation only)": 77.1
+      },
+      {
+        "group": "attacker distance + replay device c4s2",
+        "trials": 7200,
+        "asv_alone": 99.79,
+        "2019 PA": 86.85,
+        "2017 V2 train": 65.66,
+        "ReMASC Core": 62.99,
+        "RLS (simulation only)": 64.56
+      },
+      {
+        "group": "attacker distance + replay device c4s3",
+        "trials": 6480,
+        "asv_alone": 99.81,
+        "2019 PA": 78.6,
+        "2017 V2 train": 65.49,
+        "ReMASC Core": 64.93,
+        "RLS (simulation only)": 75.98
+      },
+      {
+        "group": "attacker distance + replay device c4s4",
+        "trials": 6480,
+        "asv_alone": 99.81,
+        "2019 PA": 85.35,
+        "2017 V2 train": 63.54,
+        "ReMASC Core": 72.77,
+        "RLS (simulation only)": 75.87
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 99.26,
+        "2019 PA": 84.3,
+        "2017 V2 train": 54.41,
+        "ReMASC Core": 58.24,
+        "RLS (simulation only)": 72.87
+      }
+    ]
+  },
+  "2021pa_hidden_notrim_distance": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.92,
+        "2019 PA": 89.91,
+        "2017 V2 train": 89.95,
+        "ReMASC Core": 89.91,
+        "RLS (simulation only)": 89.91
+      },
+      {
+        "group": "attacker-to-talker distance c2",
+        "trials": 18720,
+        "asv_alone": 98.3,
+        "2019 PA": 93.18,
+        "2017 V2 train": 40.91,
+        "ReMASC Core": 50.94,
+        "RLS (simulation only)": 70.1
+      },
+      {
+        "group": "attacker-to-talker distance c3",
+        "trials": 19440,
+        "asv_alone": 99.63,
+        "2019 PA": 76.34,
+        "2017 V2 train": 56.52,
+        "ReMASC Core": 56.42,
+        "RLS (simulation only)": 76.59
+      },
+      {
+        "group": "attacker-to-talker distance c4",
+        "trials": 20160,
+        "asv_alone": 99.81,
+        "2019 PA": 83.72,
+        "2017 V2 train": 64.92,
+        "ReMASC Core": 66.76,
+        "RLS (simulation only)": 71.87
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 99.26,
+        "2019 PA": 84.3,
+        "2017 V2 train": 54.41,
+        "ReMASC Core": 58.24,
+        "RLS (simulation only)": 72.87
+      }
+    ]
+  },
+  "2021pa_hidden_notrim_device": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.92,
+        "2019 PA": 89.91,
+        "2017 V2 train": 89.95,
+        "ReMASC Core": 89.91,
+        "RLS (simulation only)": 89.91
+      },
+      {
+        "group": "replay device s2",
+        "trials": 19440,
+        "asv_alone": 99.38,
+        "2019 PA": 85.8,
+        "2017 V2 train": 57.96,
+        "ReMASC Core": 57.01,
+        "RLS (simulation only)": 67.63
+      },
+      {
+        "group": "replay device s3",
+        "trials": 19440,
+        "asv_alone": 99.18,
+        "2019 PA": 80.9,
+        "2017 V2 train": 52.62,
+        "ReMASC Core": 54.21,
+        "RLS (simulation only)": 75.73
+      },
+      {
+        "group": "replay device s4",
+        "trials": 19440,
+        "asv_alone": 99.23,
+        "2019 PA": 86.19,
+        "2017 V2 train": 52.66,
+        "ReMASC Core": 63.49,
+        "RLS (simulation only)": 75.27
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 99.26,
+        "2019 PA": 84.3,
+        "2017 V2 train": 54.41,
+        "ReMASC Core": 58.24,
+        "RLS (simulation only)": 72.87
+      }
+    ]
+  },
+  "2021pa_hidden_notrim_room": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.92,
+        "2019 PA": 89.91,
+        "2017 V2 train": 89.95,
+        "ReMASC Core": 89.91,
+        "RLS (simulation only)": 89.91
+      },
+      {
+        "group": "attacker room r1",
+        "trials": 6480,
+        "asv_alone": 99.94,
+        "2019 PA": 86.45,
+        "2017 V2 train": 40.75,
+        "ReMASC Core": 55.05,
+        "RLS (simulation only)": 65.89
+      },
+      {
+        "group": "attacker room r2",
+        "trials": 6480,
+        "asv_alone": 99.92,
+        "2019 PA": 87.21,
+        "2017 V2 train": 51.66,
+        "ReMASC Core": 57.61,
+        "RLS (simulation only)": 78.44
+      },
+      {
+        "group": "attacker room r3",
+        "trials": 6480,
+        "asv_alone": 96.73,
+        "2019 PA": 84.33,
+        "2017 V2 train": 28.51,
+        "ReMASC Core": 56.86,
+        "RLS (simulation only)": 81.64
+      },
+      {
+        "group": "attacker room r4",
+        "trials": 6480,
+        "asv_alone": 99.41,
+        "2019 PA": 92.66,
+        "2017 V2 train": 76.15,
+        "ReMASC Core": 58.58,
+        "RLS (simulation only)": 67.47
+      },
+      {
+        "group": "attacker room r5",
+        "trials": 6480,
+        "asv_alone": 99.54,
+        "2019 PA": 92.73,
+        "2017 V2 train": 73.58,
+        "ReMASC Core": 57.87,
+        "RLS (simulation only)": 65.86
+      },
+      {
+        "group": "attacker room r6",
+        "trials": 6480,
+        "asv_alone": 98.8,
+        "2019 PA": 81.5,
+        "2017 V2 train": 48.2,
+        "ReMASC Core": 59.84,
+        "RLS (simulation only)": 82.73
+      },
+      {
+        "group": "attacker room r7",
+        "trials": 6480,
+        "asv_alone": 99.48,
+        "2019 PA": 85.12,
+        "2017 V2 train": 60.64,
+        "ReMASC Core": 54.05,
+        "RLS (simulation only)": 59.66
+      },
+      {
+        "group": "attacker room r8",
+        "trials": 6480,
+        "asv_alone": 99.75,
+        "2019 PA": 79.89,
+        "2017 V2 train": 52.43,
+        "ReMASC Core": 59.65,
+        "RLS (simulation only)": 76.49
+      },
+      {
+        "group": "attacker room r9",
+        "trials": 6480,
+        "asv_alone": 99.81,
+        "2019 PA": 68.78,
+        "2017 V2 train": 57.8,
+        "ReMASC Core": 64.63,
+        "RLS (simulation only)": 77.69
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 99.26,
+        "2019 PA": 84.3,
+        "2017 V2 train": 54.41,
+        "ReMASC Core": 58.24,
+        "RLS (simulation only)": 72.87
+      }
+    ]
   }
 }

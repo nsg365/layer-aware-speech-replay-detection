@@ -188,6 +188,7 @@ def main():
             if not os.path.exists(os.path.join(args.asv_dir, f"{test}.txt")):
                 continue
             for key, cols, title in [("attack", (8, 7), "attacker distance + replay device"),
+                                     ("distance", (8,), "attacker-to-talker distance"),
                                      ("device", (7,), "replay device"), ("room", (5,), "attacker room")]:
                 label = lambda r: "".join(r[c] for c in cols)
                 codes = sorted({label(r) for r in meta.values() if r[9] != "bonafide" and r[10] == trim})

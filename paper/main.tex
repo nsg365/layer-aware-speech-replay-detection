@@ -32,7 +32,7 @@
 
 \keywords{Replay Attack Detection, Spoofing-Aware Speaker Verification, Cross-Corpus Generalisation, Data Augmentation, Loudspeaker Simulation, Self-Supervised Speech Representations.}
 
-\abstract{A replay of the target speaker carries the right voice, so a speaker verification (ASV) system accepts it: our pretrained ASV accepts 73--91\% of replays on three corpora. We ask which replays a replay detector then catches, and what training data it needs to catch them on recordings it has never seen. Detectors trained on the simulated ASVspoof 2019 PA data fail on real replays, in part because of shortcuts in that data such as longer trailing silence in replayed clips. Trained on the real ReMASC corpus instead, an ECAPA-TDNN on early WavLM layers reaches 15.2\% EER on ASVspoof 2017 V2 Eval without any 2017 data, better than training on 2017's own training set (21.5\%). A controlled ablation shows that real loudspeakers drive this transfer, and a comparison of four architectures shows that it holds for learned front-ends (WavLM, raw-waveform AASIST) but not for fixed spectral features (CQT-LCNN, CQCC-GMM). Building on this, we propose Random Loudspeaker Simulation (RLS): genuine speech passed through randomly generated loudspeakers becomes training replays. Trained on genuine 2019 PA speech and RLS replays only, without a single real replay, the detector reaches 15.4\% EER on 2017 V2 Eval, against 34.2\% when trained on 2019 PA's own replays; the loudspeaker's frequency response alone accounts for most of this, and generic random filtering (RawBoost) in its place does not work (37.1\%). In front of the ASV system, it lets 19.5\% of the replays on 2017 V2 through, as few as the ReMASC-trained detector (19.1\%). Replays made through a line output or headphones rather than a loudspeaker get past every detector we trained.}
+\abstract{A replay of the target speaker carries the right voice, so a speaker verification (ASV) system accepts it: our pretrained ASV accepts 73--91\% of replays on three corpora and 98.5\% on the real ASVspoof 2021 PA subset. We ask which replays a replay detector then catches, and what training data it needs to catch them on recordings it has never seen. Detectors trained on the simulated ASVspoof 2019 PA data fail on real replays, in part because of shortcuts in that data such as longer trailing silence in replayed clips. Trained on the real ReMASC corpus instead, an ECAPA-TDNN on early WavLM layers reaches 15.2\% EER on ASVspoof 2017 V2 Eval without any 2017 data, better than training on 2017's own training set (21.5\%). A controlled ablation shows that real loudspeakers drive this transfer, and a comparison of four architectures shows that it holds for learned front-ends (WavLM, raw-waveform AASIST) but not for fixed spectral features (CQT-LCNN, CQCC-GMM). Building on this, we propose Random Loudspeaker Simulation (RLS): genuine speech passed through randomly generated loudspeakers becomes training replays. Trained on genuine 2019 PA speech and RLS replays only, without a single real replay, the detector reaches 15.4\% EER on 2017 V2 Eval, against 34.2\% when trained on 2019 PA's own replays; the loudspeaker's frequency response alone accounts for most of this, and generic random filtering (RawBoost) in its place does not work (37.1\%). In front of the ASV system, it lets 19.5\% of the replays on 2017 V2 through, as few as the ReMASC-trained detector (19.1\%). Replays made through a line output or headphones rather than a loudspeaker get past every detector we trained.}
 
 \onecolumn \maketitle \normalsize \setcounter{footnote}{0} \vfill
 
@@ -390,7 +390,47 @@ The breakdown shows which replays get through. Replays through built-in laptop, 
 
 By environment and recording device the same picture appears from the other side. The hardest environment is the analog wire (82--93\% accepted), and the hardest recorder the line input (78--93\%): replays with no acoustic path, which coincide with the line-output replays. Among acoustic recordings, the real-data and RLS detectors let fewest replays through in homes and outdoors (7--19\%) and most in the canteen (31--57\%), the noisiest environment. Replays recorded on smartphones and tablets, the most likely recorder in practice, are the easiest to catch for the ReMASC detector (5.6\%); studio microphones and handy recorders, which capture the replay most faithfully, let 20--24\% past the ReMASC and RLS detectors. Because every 2017 V2 configuration fixes the environment, loudspeaker and recorder together, these factors cannot be fully separated on this corpus; for instance, the anechoic/studio result (0.1\% for ReMASC, 18.8\% for RLS) is the result for the single Edirol studio monitor.
 
-On 2019 PA Dev, the quality of the replay device matters more than the attacker's distance. With the 2019 PA detector, 50.8\% of the replays recorded close and played through a high-quality device get through, against 2.5\% through a low-quality device; at medium and far distance the same ordering holds (20.7\% vs.\ 0.8\% and 11.5\% vs.\ 0.7\%). The real-data detectors let more 2019 PA replays through (46.0\% and 59.2\% for 2017 V2 and ReMASC), in line with Section~\ref{sec:real}: simulated and real replays differ in ways neither covers. On ReMASC Eval, the ReMASC detector lets 5.1\% of the replays through, the RLS detector 56.7\%, no better than the 2019 PA detector (51.7\%).
+On 2019 PA Dev, the quality of the replay device matters more than the attacker's distance. With the 2019 PA detector, 50.8\% of the replays recorded close and played through a high-quality device get through, against 2.5\% through a low-quality device; at medium and far distance the same ordering holds (20.7\% vs.\ 0.8\% and 11.5\% vs.\ 0.7\%). The real-data detectors let more 2019 PA replays through (46.0\% and 59.2\% for 2017 V2 and ReMASC), in line with Section~\ref{sec:real}: simulated and real replays differ in ways neither covers. On ReMASC Eval, the ReMASC detector lets 5.1\% of the replays through, the RLS detector 56.7\%, no better than the 2019 PA detector (51.7\%). Table~\ref{tab:perattack2} breaks ReMASC Eval and the real 2021 PA subset down by condition, with each CM threshold again rejecting 10\% of genuine target trials.
+
+\begin{table}[t]
+\caption{Replays accepted by the complete system (\%) on ReMASC Eval, by playback device and environment, and on the real (trimmed) 2021 PA hidden subset, by attacker-to-talker distance and replay device (codes from the 2021 PA metadata). CM thresholds as in Table~\ref{tab:perattack}; 3 seeds per detector. 2017: 2017 V2 train; ReM.: ReMASC Core.}
+\label{tab:perattack2}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & ASV & 2019 PA & 2017 & ReM. & RLS \\
+\midrule
+\multicolumn{6}{l}{\emph{ReMASC Eval, playback device}} \\
+ATH-AD700X headphones & 89.6 & 59.4 & 74.3 & \textbf{10.7} & 77.0 \\
+iPod Touch & 66.7 & 33.4 & 51.9 & \textbf{6.5} & 60.4 \\
+Sony SRS-X11 & 70.2 & 50.7 & 54.9 & \textbf{1.9} & 44.4 \\
+Sony SRS-X5 & 70.5 & 53.7 & 40.7 & \textbf{2.3} & 50.8 \\
+Vehicle speaker & 72.3 & 67.7 & 59.1 & \textbf{7.4} & 58.9 \\
+\multicolumn{6}{l}{\emph{ReMASC Eval, environment}} \\
+Outdoor & 86.5 & 56.9 & 82.6 & \textbf{4.0} & 35.8 \\
+Indoor 1 & 71.8 & 49.1 & 46.4 & \textbf{6.4} & 55.5 \\
+Indoor 2 & 86.5 & 57.6 & 71.1 & \textbf{3.1} & 75.8 \\
+Vehicle & 64.6 & 50.3 & 47.5 & \textbf{4.7} & 53.0 \\
+All ReMASC Eval replays & 73.6 & 51.7 & 54.3 & \textbf{5.1} & 56.7 \\
+\midrule
+\multicolumn{6}{l}{\emph{2021 PA real, attacker-to-talker distance}} \\
+c2 & 97.0 & 90.1 & \textbf{49.9} & 65.4 & 74.8 \\
+c3 & 99.0 & 68.8 & 65.1 & \textbf{64.1} & 80.1 \\
+c4 & 99.4 & 74.5 & \textbf{68.0} & 74.0 & 78.8 \\
+\multicolumn{6}{l}{\emph{2021 PA real, replay device}} \\
+s2 & 98.7 & 79.3 & \textbf{62.8} & 65.2 & 78.5 \\
+s3 & 98.6 & 73.0 & \textbf{60.2} & 64.0 & 74.2 \\
+s4 & 98.2 & 80.5 & \textbf{60.6} & 74.6 & 81.1 \\
+All 2021 PA real replays & 98.5 & 77.6 & \textbf{61.2} & 67.9 & 77.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On ReMASC Eval the ReMASC detector catches every condition (1.9--10.7\% accepted), and again its weakest point is the headphones. The RLS detector shows the pattern of Table~\ref{tab:perattack} on a new corpus: it does best on the two Sony loudspeakers (44--51\%) and worst on the headphones (77.0\%), whose response is unlike a loudspeaker's. Across ReMASC's environments it varies from 35.8\% outdoors to 75.8\% in the second indoor room, while the ReMASC detector, trained in the same environments, hardly varies; ReMASC's recorders show a similar spread (38.6--66.8\% for RLS, 2.8--7.6\% for ReMASC).
+
+The real 2021 PA subset is the hardest case. The ASV system accepts 98.5\% of its replays, and every detector still lets 61--78\% through. Here the attacker's distance to the talker matters more than the replay device: for the 2017 V2 detector, acceptance rises from 49.9\% at distance c2 to 68.0\% at c4, while the three replay devices differ by less than 3~pp. The 2019 PA detector, trained on simulations of exactly these factors, behaves the opposite way (90.1\% at c2) and is no better overall than RLS (77.6\% and 77.9\%). On these real recordings, the recording distance decides more than the replay device.
 
 \noindent\textbf{Fixed thresholds.} With both thresholds fixed on held-out data of the CM's own training corpus instead, the ReMASC-trained CM cuts replay acceptance on 2017 V2 from 90.5\% to 14.9\% and the SASV-EER from 19.20\% to 14.46\%, while the 2019 PA CM rejects more than half of the real users and raises the SASV-EER to 45--46\%. On ReMASC Eval the ReMASC CM blocks almost all replays (2.3\% accepted) but raises the SASV-EER from 15.16\% to 17.31\%, because it also rejects 15\% of genuine clips, on new speakers and devices, whatever its threshold.
 
