@@ -10,3 +10,5 @@ One entry per run or analysis: date, task, command, config, git commit, seeds, o
 | 2026-11-14 | 1d ReMASC without TTS | `btp7thSem/bin/python revision/step1/remasc_tts.py` | same | all seeds | `revision/step1/remasc_tts.{md,json}` |
 | 2026-11-14 | 1f device R² per subset | `btp7thSem/bin/python revision/step1/device_r2.py` | same | seed means | `revision/step1/device_r2.{md,json}` |
 | 2026-11-14 | 1g RLS responses figure | `btp7thSem/bin/python revision/step1/rls_response_figure.py` | same | generator seed 0 | `revision/step1/rls_responses.{pdf,png}` |
+| 2026-11-14 | 1e/1g audio stats (server, CPU) | `./revision/step1/run_server_audio_stats.sh` | see server/audio_stats.log | n/a | `revision/step1/server/audio_stats.json` |
+| 2026-11-14 | 1g figure with ReMASC estimates | `btp7thSem/bin/python revision/step1/rls_response_figure.py` | 000aa74 | generator seed 0 | `revision/step1/rls_responses.{pdf,png}` |

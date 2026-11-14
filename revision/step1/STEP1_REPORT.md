@@ -83,12 +83,23 @@ ReMASC alone on both 2021 subsets.
   - the hop-only control: 40.81 → 46.07.
   So their apparent ReMASC Eval performance came partly from the TTS replays.
 
-## 1e. Energy-band baselines: `server_audio_stats.py` (needs audio, server run pending)
+## 1e. Energy-band baselines: `server_audio_stats.py` → `server/audio_stats.json`
 
-- The script is written and smoke-tested on synthetic audio.
-- The score's sign is chosen on 2017 V2 Dev, or on the held-out ReMASC Core speakers, never on a test
-  set.
-- Run with `./revision/step1/run_server_audio_stats.sh`.
+- Run on the server (commit in `server/audio_stats.log`).
+- Each score is the clip's share of energy in a band, on 40 dB-trimmed audio.
+- The sign is chosen on 2017 V2 Dev or on the held-out ReMASC Core speakers. The chosen sign was
+  "higher share = genuine" in every case.
+
+| Band | 2017 V2 Dev | 2017 V2 Eval | ReMASC held-out | ReMASC Eval | ReMASC Eval without TTS |
+|---|---|---|---|---|---|
+| Energy below 200 Hz | 38.59 | **36.68** | 45.88 | 52.18 | 52.41 |
+| Energy below 300 Hz | 40.17 | 41.31 | 48.74 | 55.64 | 54.23 |
+| Energy above 4 kHz | 43.97 | 52.84 | 46.72 | 53.26 | 50.94 |
+
+- **On 2017 V2 Eval, bass energy alone gives 36.7% EER.** That is better than the 2019 PA-trained
+  detectors (34–41% in Table 4, except AASIST 27.8%), but far from RLS (15.4%) or ReMASC (15.2%).
+- **On ReMASC Eval no band is better than chance.** None of the detectors reduces to a band-energy
+  rule.
 
 ## 1f. Device-ablation R², one point per subset: `device_r2.py` → `device_r2.md`
 
@@ -105,10 +116,23 @@ ReMASC alone on both 2021 subsets.
 
 ## 1g. RLS loudspeaker responses: `rls_response_figure.py` → `rls_responses.{pdf,png}`
 
-- The figure shows 50 random RLS loudspeakers, each normalised to 0 dB over 300–3400 Hz.
-- There are no measured loudspeaker responses in the project. The server script estimates ReMASC
-  device responses from Core training speakers (replay-minus-genuine long-term spectra per environment
-  and recorder cell); the figure overlays them once `server/audio_stats.json` is pushed.
+**What the figure shows.**
+- 50 random RLS loudspeakers (seed 0), each normalised to 0 dB over 300–3400 Hz.
+- Overlaid: estimated responses of the five ReMASC playback devices, from `server/audio_stats.json`.
+- Each estimate is the replay-minus-genuine long-term spectrum within each (environment, recorder)
+  cell of the 32 Core training speakers, averaged over 10 / 14 / 14 / 14 / 4 cells.
+
+**Observation, an estimate rather than a measurement.**
+- **Low frequencies.** No ReMASC device shows the bass roll-off that most RLS loudspeakers have. Below
+  200 Hz the replays are level with or above the genuine clips: −2 to +10 dB, highest for the vehicle
+  speaker and the headphones.
+- **Treble.** Headphones and iPod rise by 5–10 dB above 3 kHz. The two Sony loudspeakers stay within a
+  few dB of flat.
+- **Interpretation.** The ReMASC replays do not look like the loudspeakers RLS simulates, which is
+  consistent with RLS's weak ReMASC Eval result. These curves also contain everything else that differs
+  between a replay and a genuine recording in ReMASC: the source recorder (DR-05 or iPod), the replay
+  room and the noise floor. So they cannot separate the loudspeaker from the rest. No measured
+  loudspeaker responses are available.
 
 ## Small discrepancies found on the way
 
