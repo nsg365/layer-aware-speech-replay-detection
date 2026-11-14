@@ -281,6 +281,134 @@
       }
     ]
   },
+  "2017_eval_env": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 1058,
+        "asv_alone": 99.43,
+        "2019 PA": 89.45,
+        "2017 V2 train": 89.45,
+        "ReMASC Core": 89.6,
+        "RLS (simulation only)": 89.7
+      },
+      {
+        "group": "Anechoic room / studio",
+        "trials": 1090,
+        "asv_alone": 98.81,
+        "2019 PA": 78.56,
+        "2017 V2 train": 66.15,
+        "ReMASC Core": 0.15,
+        "RLS (simulation only)": 18.81
+      },
+      {
+        "group": "Home",
+        "trials": 3323,
+        "asv_alone": 79.3,
+        "2019 PA": 68.44,
+        "2017 V2 train": 17.72,
+        "ReMASC Core": 13.47,
+        "RLS (simulation only)": 10.25
+      },
+      {
+        "group": "Office",
+        "trials": 6013,
+        "asv_alone": 95.28,
+        "2019 PA": 62.2,
+        "2017 V2 train": 32.16,
+        "ReMASC Core": 19.56,
+        "RLS (simulation only)": 18.56
+      },
+      {
+        "group": "Balcony (outdoor)",
+        "trials": 754,
+        "asv_alone": 80.37,
+        "2019 PA": 55.53,
+        "2017 V2 train": 7.25,
+        "ReMASC Core": 6.81,
+        "RLS (simulation only)": 18.97
+      },
+      {
+        "group": "Canteen",
+        "trials": 285,
+        "asv_alone": 99.3,
+        "2019 PA": 85.15,
+        "2017 V2 train": 56.49,
+        "ReMASC Core": 56.02,
+        "RLS (simulation only)": 30.88
+      },
+      {
+        "group": "Analog wire (no acoustic path)",
+        "trials": 543,
+        "asv_alone": 99.45,
+        "2019 PA": 87.23,
+        "2017 V2 train": 93.12,
+        "ReMASC Core": 84.35,
+        "RLS (simulation only)": 82.5
+      }
+    ]
+  },
+  "2017_eval_rec": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 1058,
+        "asv_alone": 99.43,
+        "2019 PA": 89.45,
+        "2017 V2 train": 89.45,
+        "ReMASC Core": 89.6,
+        "RLS (simulation only)": 89.7
+      },
+      {
+        "group": "Smartphone / tablet",
+        "trials": 5092,
+        "asv_alone": 88.35,
+        "2019 PA": 67.16,
+        "2017 V2 train": 24.08,
+        "ReMASC Core": 5.64,
+        "RLS (simulation only)": 12.76
+      },
+      {
+        "group": "Studio microphone / handy recorder",
+        "trials": 4581,
+        "asv_alone": 92.16,
+        "2019 PA": 69.82,
+        "2017 V2 train": 39.41,
+        "ReMASC Core": 23.92,
+        "RLS (simulation only)": 20.41
+      },
+      {
+        "group": "Headset / lavalier / webcam / PC input",
+        "trials": 1974,
+        "asv_alone": 90.68,
+        "2019 PA": 53.8,
+        "2017 V2 train": 30.24,
+        "ReMASC Core": 30.67,
+        "RLS (simulation only)": 23.98
+      },
+      {
+        "group": "Line input (no microphone)",
+        "trials": 361,
+        "asv_alone": 99.45,
+        "2019 PA": 90.03,
+        "2017 V2 train": 93.35,
+        "ReMASC Core": 84.67,
+        "RLS (simulation only)": 78.3
+      }
+    ]
+  },
   "2019_dev": {
     "seeds": {
       "2019 PA": 3,

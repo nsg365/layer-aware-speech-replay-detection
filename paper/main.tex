@@ -48,7 +48,7 @@ We study this from the data side. We first show that 2019 PA contains shortcuts 
 
 \noindent Our contributions are:
 \begin{itemize}
-    \item \textbf{Which replays get through.} We evaluate replay detectors inside a spoofing-aware speaker verification (SASV) setup on ASVspoof 2017 V2, ReMASC and ASVspoof 2019 PA, and break the accepted replays down by playback device type and attack condition. Replays made through studio monitors and through headphones or a line output, i.e.\ without a loudspeaker, are the ones that get through.
+    \item \textbf{Which replays get through.} We evaluate replay detectors inside a spoofing-aware speaker verification (SASV) setup on ASVspoof 2017 V2, ReMASC and ASVspoof 2019 PA, and break the accepted replays down by playback device, recording environment, recording device and attack condition. Replays made through studio monitors and through headphones or a line output, i.e.\ without a loudspeaker, are the ones that get through.
     \item \textbf{Real loudspeakers drive transfer, for learned front-ends.} With multiple seeds, size-matched training sets and a controlled ablation over playback devices, recorders and environments, we show that real loudspeakers in the training data are what makes a detector transfer to an unseen corpus. Across four architectures, this holds for learned front-ends (WavLM, AASIST) and not for fixed spectral features (CQT, CQCC).
     \item \textbf{Random Loudspeaker Simulation.} Trained on genuine speech and RLS replays only, a detector reaches 15.4\% EER on 2017 V2 Eval, matching training on real ReMASC replays. A component ablation with a control for the extra processing shows that the loudspeaker's frequency response carries the transferable cue. The error falls steadily with the number of distinct simulated loudspeakers (35.6\% for one, 15.9\% for 256). Added to ReMASC training, RLS gives the lowest 2017 V2 Eval error in the paper (13.9\%).
     \item \textbf{Shortcuts in simulated training data.} Replayed clips in 2019 PA training data carry more trailing silence than genuine ones. Removing it more than doubles the in-domain error of a strong model and leaves its cross-corpus error unchanged.
@@ -341,10 +341,10 @@ Replays accepted (\%) & 73.56 & 90.52 & 73.14 \\
 
 \subsection{Per Attack Condition}
 
-\noindent To compare detectors fairly, each CM's threshold is set so that it rejects 10\% of the genuine target trials of the test set; all cascades then accept the same share of real users (89.5--89.7\% on 2017 V2), and differ only in the replays they let through. Table~\ref{tab:perattack} breaks these down by playback device type on 2017 V2 Eval; shares are averaged over three seeds of each detector.
+\noindent To compare detectors fairly, each CM's threshold is set so that it rejects 10\% of the genuine target trials of the test set; all cascades then accept the same share of real users (89.5--89.7\% on 2017 V2), and differ only in the replays they let through. Table~\ref{tab:perattack} breaks these down by playback device type, recording environment and recording device on 2017 V2 Eval; shares are averaged over three seeds of each detector.
 
 \begin{table*}[t]
-\caption{Replays of the claimed speaker accepted by the complete system on ASVspoof 2017 V2 Eval (\%), by playback device type. ASV threshold from held-out ReMASC speakers; every CM threshold rejects 10\% of genuine target trials. Mean over 3 seeds per detector. RLS: simulation only, no real replays in training.}
+\caption{Replays of the claimed speaker accepted by the complete system on ASVspoof 2017 V2 Eval (\%), by playback device type, recording environment and recording device. Each 2017 V2 configuration fixes all three, so the factors are partly confounded (e.g.\ all anechoic/studio replays use the Edirol monitor P15, all analog-wire replays a line output). ASV threshold from held-out ReMASC speakers; every CM threshold rejects 10\% of genuine target trials. Mean over 3 seeds per detector. RLS: simulation only, no real replays in training.}
 \label{tab:perattack}
 \centering
 \small
@@ -361,6 +361,20 @@ Laptop, tablet and phone speakers (P06, 08, 10, 11, 16, 18, 20, 21) & 4,428 & 77
 Headphones (P05, 26) & 788 & 97.1 & 83.2 & 73.0 & 73.6 & \textbf{50.9} \\
 Line output, no loudspeaker (P13, 23, 24) & 543 & 99.5 & 87.2 & 93.1 & 84.3 & \textbf{82.5} \\
 \midrule
+\emph{Recording environment} & & & & & & \\
+Anechoic room / studio (E01, 23) & 1,090 & 98.8 & 78.6 & 66.2 & \textbf{0.1} & 18.8 \\
+Home (E04, 05, 07--12) & 3,323 & 79.3 & 68.4 & 17.7 & 13.5 & \textbf{10.2} \\
+Office (E13--22) & 6,013 & 95.3 & 62.2 & 32.2 & 19.6 & \textbf{18.6} \\
+Balcony, outdoors (E02, 03) & 754 & 80.4 & 55.5 & 7.2 & \textbf{6.8} & 19.0 \\
+Canteen (E06) & 285 & 99.3 & 85.2 & 56.5 & 56.0 & \textbf{30.9} \\
+Analog wire, no acoustic path (E24--26) & 543 & 99.5 & 87.2 & 93.1 & 84.3 & \textbf{82.5} \\
+\midrule
+\emph{Recording device} & & & & & & \\
+Smartphone / tablet (10 devices) & 5,092 & 88.3 & 67.2 & 24.1 & \textbf{5.6} & 12.8 \\
+Studio microphone / handy recorder (9) & 4,581 & 92.2 & 69.8 & 39.4 & 23.9 & \textbf{20.4} \\
+Headset, lavalier, webcam, PC input (R03, 06, 08, 15) & 1,974 & 90.7 & 53.8 & 30.2 & 30.7 & \textbf{24.0} \\
+Line input, no microphone (R23, 24) & 361 & 99.5 & 90.0 & 93.3 & 84.7 & \textbf{78.3} \\
+\midrule
 All replays & 12,008 & 90.5 & 66.7 & 33.0 & \textbf{19.1} & 19.5 \\
 \bottomrule
 \end{tabular}
@@ -369,6 +383,8 @@ All replays & 12,008 & 90.5 & 66.7 & 33.0 & \textbf{19.1} & 19.5 \\
 \noindent Without a CM, nine in ten replays get through. With the RLS detector, trained without any real replay, one in five does (19.5\%), as few as with the ReMASC detector (19.1\%) and fewer than with the detector trained on 2017 V2's own training data (33.0\%). The 2019 PA detector lets two thirds through.
 
 The breakdown shows which replays get through. Replays through built-in laptop, tablet, phone and cheap PC speakers are caught by every detector trained on real or simulated loudspeakers (0.3--7.8\% accepted). Studio monitors are hard for the 2019 PA and 2017 V2 detectors (71\% and 62\%), whose training data contain no such devices, but not for the ReMASC and RLS detectors (24\% and 23\%). Replays made without a loudspeaker get past every detector: 82--93\% of line-output replays and 51--83\% of headphone replays are accepted. These detectors detect the loudspeaker, and a replay that bypasses it carries little of what they look for.
+
+By environment and recording device the same picture appears from the other side. The hardest environment is the analog wire (82--93\% accepted), and the hardest recorder the line input (78--93\%): replays with no acoustic path, which coincide with the line-output replays. Among acoustic recordings, the real-data and RLS detectors let fewest replays through in homes and outdoors (7--19\%) and most in the canteen (31--57\%), the noisiest environment. Replays recorded on smartphones and tablets, the most likely recorder in practice, are the easiest to catch for the ReMASC detector (5.6\%); studio microphones and handy recorders, which capture the replay most faithfully, let 20--24\% past the ReMASC and RLS detectors. Because every 2017 V2 configuration fixes the environment, loudspeaker and recorder together, these factors cannot be fully separated on this corpus; for instance, the anechoic/studio result (0.1\% for ReMASC, 18.8\% for RLS) is the result for the single Edirol studio monitor.
 
 On 2019 PA Dev, the quality of the replay device matters more than the attacker's distance. With the 2019 PA detector, 50.8\% of the replays recorded close and played through a high-quality device get through, against 2.5\% through a low-quality device; at medium and far distance the same ordering holds (20.7\% vs.\ 0.8\% and 11.5\% vs.\ 0.7\%). The real-data detectors let more 2019 PA replays through (46.0\% and 59.2\% for 2017 V2 and ReMASC), in line with Section~\ref{sec:real}: simulated and real replays differ in ways neither covers. On ReMASC Eval, the ReMASC detector lets 5.1\% of the replays through, the RLS detector 56.7\%, no better than the 2019 PA detector (51.7\%).
 

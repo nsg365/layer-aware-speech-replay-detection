@@ -37,6 +37,20 @@ TYPES_2017 = collections.OrderedDict([
     ("Line output (no loudspeaker)", "P13 P23 P24"),
 ])
 DEVICE_TYPE_2017 = {p: t for t, ps in TYPES_2017.items() for p in ps.split()}
+ENV_TYPES_2017 = collections.OrderedDict([
+    ("Anechoic room / studio", "E01 E23"),
+    ("Home", "E04 E05 E07 E08 E09 E10 E11 E12"),
+    ("Office", "E13 E14 E15 E16 E17 E18 E19 E20 E21 E22"),
+    ("Balcony (outdoor)", "E02 E03"),
+    ("Canteen", "E06"),
+    ("Analog wire (no acoustic path)", "E24 E25 E26"),
+])
+REC_TYPES_2017 = collections.OrderedDict([
+    ("Smartphone / tablet", "R02 R04 R07 R12 R13 R14 R17 R18 R19 R20"),
+    ("Studio microphone / handy recorder", "R01 R05 R09 R10 R11 R16 R21 R22 R25"),
+    ("Headset / lavalier / webcam / PC input", "R03 R06 R08 R15"),
+    ("Line input (no microphone)", "R23 R24"),
+])
 
 
 def read_asv(path):
@@ -131,6 +145,13 @@ def main():
     groups["All replays"] = lambda f: True
     out["2017_eval"] = analyse("2017_eval", groups, args, asv_thr)
     print_table("ASVspoof 2017 V2 Eval", out["2017_eval"])
+    for key, col, types, title in [("2017_eval_env", 4, ENV_TYPES_2017, "environment"),
+                                   ("2017_eval_rec", 6, REC_TYPES_2017, "recording device")]:
+        code = {os.path.splitext(l.split()[0])[0]: l.split()[col] for l in open(args.protocol_2017)}
+        groups = collections.OrderedDict((t, (lambda cs: lambda f: code[f] in cs)(set(cs.split())))
+                                         for t, cs in types.items())
+        out[key] = analyse("2017_eval", groups, args, asv_thr)
+        print_table(f"ASVspoof 2017 V2 Eval by {title}", out[key])
 
     attack = {l.split()[1]: l.split()[3] for l in open(args.protocol_2019)}
     dist = {"A": "close", "B": "medium", "C": "far"}
