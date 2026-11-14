@@ -151,10 +151,13 @@ selection on held-out ReMASC Core speakers.
 | Trainable parameters | 7.96M | 8.74M |
 | Our implementation | | conv(k=5) + 3 SE-Res2 blocks (k=3, dilation 2/3/4, scale 8, SE bottleneck 128), MFA 1536, attentive statistics pooling with 256 attention channels, BN, FC 192, BN on the embedding |
 
-SpeechBrain is not installed on this Mac, so its defaults (attention channels, SE channels, padding mode,
-whether the embedding is batch-normalised) cannot be checked here. To list them on the server:
-`python -c "import inspect, speechbrain.lobes.models.ECAPA_TDNN as m; print(inspect.signature(m.ECAPA_TDNN.__init__))"`.
-The 0.78M parameter difference shows the two are not the same network. Across 3 seeds, Table 6's
+SpeechBrain's constructor defaults (`revision/audit/server_checks.txt`): channels [512, 512, 512, 512,
+1536], kernel sizes [5, 3, 3, 3, 1], dilations [1, 2, 3, 4, 1], res2net_scale 8, se_channels 128,
+global_context True, **attention_channels 128**. Ours uses the same values except **256 attention
+channels**. That difference alone adds (4608·256 + 256 + 256·1536 + 1536) − (4608·128 + 128 + 128·1536 +
+1536) = 786,560 weights to the pooling attention, matching the observed 0.78M difference. Internal
+details not exposed in the signature (padding mode, normalisation order, whether the embedding is
+batch-normalised; ours is) were not checked. Across 3 seeds, Table 6's
 references differ from Table 4's by −0.11 pp (2019 PA on 2017 V2 Eval: 34.21 vs 34.32) and +1.44 pp (ReMASC
 Core: 16.64 vs 15.20).
 
@@ -170,7 +173,8 @@ Core: 16.64 vs 15.20).
    (`outputs/phase0/remasc_composition.json`); in Eval it has 0 genuine and 8,856 replayed clips. But
    ReMASC's meta.csv column 6 ("Source Recorder ID … 3 = TTS", `../ReMASC/readme.txt`) can mark a replay
    as TTS-sourced independently of the speaker id, and `remasc_composition.json` does not count column 6.
-   **Not yet verified.** Server check: `awk -F, '$2==3{c[$6]++} END{for(k in c) print k, c[k]}' ReMASC_16k/core/meta.csv`.
+   **Verified: no TTS-sourced replay in Core.** Column 6 of the 17,175 Core replays: 9,970 DR-05 (1),
+   7,205 iPod (2), none TTS (3) (`revision/audit/server_checks.txt`). The total matches the paper.
 3. **Mean teacher unlabelled data.** 2017 V2 train + dev, never Eval: "unlabeled 2017 V2: 4724"
    (3,014 + 1,710) in `outputs/logs/mean_teacher_cons10.log`; `run_mean_teacher.sh` lines 6–8.
 4. **Four playback devices in the ablation.** The vehicle speaker (id 5) exists only in the vehicle
@@ -204,5 +208,4 @@ Core: 16.64 vs 15.20).
   baselines and 322,560 for RLS-only. The comparison "RLS 15.4% vs 2017 V2 train 21.5%" is not
   budget-matched.
 - The 2021 "simulated" subset should not be described as similar to 2019 PA's simulation (section c).
-- Two server checks are needed before Step 3: SpeechBrain ECAPA defaults (d) and TTS-sourced replays in
-  Core (e2). Both are one-line commands that take seconds.
+- The two server checks (d, e2) are done; see `revision/audit/server_checks.txt`.

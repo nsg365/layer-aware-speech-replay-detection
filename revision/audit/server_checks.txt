@@ -1,0 +1,9 @@
+Server checks for AUDIT.md d and e2, run 2026-11-14 by the user on the lab server (output copied from the
+terminal screenshot), in ~/nihar_sagar/codebase_wavelm with the nihar_sagar environment.
+
+$ python -c "import inspect, speechbrain.lobes.models.ECAPA_TDNN as m; print(inspect.signature(m.ECAPA_TDNN.__init__))"
+(self, input_size, device='cpu', lin_neurons=192, activation=<class 'torch.nn.modules.activation.ReLU'>, channels=[512, 512, 512, 512, 1536], kernel_sizes=[5, 3, 3, 3, 1], dilations=[1, 2, 3, 4, 1], attention_channels=128, res2net_scale=8, se_channels=128, global_context=True, groups=[1, 1, 1, 1, 1], dropout=0.0)
+
+$ awk -F, '$2==3 {c[$6]++} END {for (k in c) print "source recorder", k, c[k]}' ~/nihar_sagar/ReMASC_16k/core/meta.csv
+source recorder 2 7205
+source recorder 1 9970
