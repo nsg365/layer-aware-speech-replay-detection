@@ -362,6 +362,11 @@ def build_splits(args, error, remasc_filter):
         train_audio, train_ext = args.train_audio_2017, "wav"
         sel_name, sel_key, sel_audio, sel_ext = "2017 dev", "2017_dev", args.dev_audio_2017, "wav"
         sel_items = parse_2017_protocol(args.dev_proto_2017)
+        if getattr(args, "train_2017_with_dev", False):
+            # 2017 V2 dev joins the training set (absolute paths: os.path.join keeps them as they are); no
+            # held-out 2017 data is left, so the final epoch is kept (--select_last required)
+            train_items = train_items + [(os.path.join(args.dev_audio_2017, it[0]),) + tuple(it[1:]) for it in sel_items]
+            sel_name, sel_key, sel_items = "none (train+dev)", "none", []
         final_tests = [("2017_eval", "2017 eval", args.audio_2017, items_2017, "wav"),
                        ("2019_dev", "2019 dev", args.dev_audio, items_2019_dev, "flac")] + remasc_tests
     else:
@@ -426,6 +431,10 @@ def main():
     parser.add_argument("--rawboost_aug", type=float, default=0,
                         help="Probability of RawBoost algorithm 1 on any training clip, as plain augmentation (0 = off)")
     parser.add_argument("--epochs", type=int, default=10)
+    parser.add_argument("--select_every", type=int, default=1,
+                        help="Score the selection set every N epochs (and after the last), e.g. for long runs")
+    parser.add_argument("--train_2017_with_dev", action="store_true",
+                        help="--train_on 2017v2: train on 2017 V2 train + dev (needs --select_last)")
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--weight_decay", type=float, default=2e-5)
@@ -439,6 +448,8 @@ def main():
     parser.add_argument("--save_dir", default="outputs/checkpoints")
     parser.add_argument("--out_json", default="outputs/ecapa_results.json")
     args = parser.parse_args()
+    if args.train_2017_with_dev and (args.train_on != "2017v2" or not args.select_last):
+        parser.error("--train_2017_with_dev needs --train_on 2017v2 and --select_last")
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -612,7 +623,8 @@ def main():
             pbar.set_postfix({"loss": f"{loss.item():.4f}"})
         env_acc = 100.0 * env_correct / total if adversary is not None else None
 
-        if len({it[1] for it in sel_items}) == 2 and (not args.select_last or epoch + 1 == args.epochs):
+        scheduled = (epoch + 1) % args.select_every == 0 or epoch + 1 == args.epochs
+        if len({it[1] for it in sel_items}) == 2 and scheduled and (not args.select_last or epoch + 1 == args.epochs):
             scores, labels, diag = score(extractor, model, dev_loader, device, sel_name)
             eer, th = evaluate_eer(scores, labels)
         else:  # --select_last before the last epoch, or e.g. a ReMASC device no held-out speaker was replayed with
