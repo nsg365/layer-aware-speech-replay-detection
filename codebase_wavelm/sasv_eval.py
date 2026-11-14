@@ -102,6 +102,24 @@ def trials_2017(audio_dir, protocol, enrol, seed):
     return per_speaker_trials(speakers, enrol, seed)
 
 
+def trials_2021(root, spec, enrol, seed):
+    """
+    2021 PA hidden subset spec 'subset:trim|notrim', trials built per speaker as for 2017 (no official
+    enrolment needed): speaker, trial and key columns of keys/PA/CM/trial_metadata.txt.
+    """
+    from eval_ecapa import pa2021_audio_dir
+    subset, _, trim = spec.partition(":")
+    audio = pa2021_audio_dir(root)
+    speakers = collections.defaultdict(lambda: {"genuine": [], "replayed": []})
+    with open(os.path.join(root, "keys", "PA", "CM", "trial_metadata.txt")) as f:
+        for line in f:
+            p = line.split()
+            if len(p) >= 12 and p[11] == subset and (not trim or p[10] == trim):
+                speakers[p[0]]["genuine" if p[9] == "bonafide" else "replayed"].append(
+                    (p[1], os.path.join(audio, f"{p[1]}.flac")))
+    return per_speaker_trials(speakers, enrol, seed)
+
+
 def trials_2019_dev(pa_dir):
     audio = os.path.join(pa_dir, "ASVspoof2019_PA_dev", "flac")
     proto = os.path.join(pa_dir, "ASVspoof2019_PA_asv_protocols")
@@ -291,6 +309,8 @@ def main():
     parser.add_argument("--audio_2017", default=None, help="2017 V2 eval wav directory")
     parser.add_argument("--protocol_2017", default=None, help="2017 V2 eval protocol")
     parser.add_argument("--pa2019_dir", default=None, help="ASVspoof2019_PA/PA (uses the dev ASV protocol)")
+    parser.add_argument("--pa2021_dir", default=None, help="ASVspoof2021_PA root (uses the two hidden subsets)")
+    parser.add_argument("--skip_2019", action="store_true", help="Do not score 2019 PA dev even if --pa2019_dir is set")
     parser.add_argument("--enrol", type=int, default=10, help="Genuine enrolment clips per speaker (ReMASC, 2017)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--cm_scores_dir", default="outputs/cm_scores")
@@ -333,7 +353,11 @@ def main():
     if args.audio_2017 and args.protocol_2017:
         run("ASVspoof 2017 V2 eval", "2017_eval", *trials_2017(args.audio_2017, args.protocol_2017, args.enrol,
                                                                args.seed), args, device, results, calib)
-    if args.pa2019_dir:
+    if args.pa2021_dir:
+        for spec in ("hidden:trim", "hidden:notrim"):
+            run(f"ASVspoof 2021 PA {spec}", f"2021pa_{spec.replace(':', '_')}",
+                *trials_2021(args.pa2021_dir, spec, args.enrol, args.seed), args, device, results, calib)
+    if args.pa2019_dir and not args.skip_2019:
         run("ASVspoof 2019 PA dev (official ASV protocol)", "2019_dev", *trials_2019_dev(args.pa2019_dir),
             args, device, results, calib)
     os.makedirs(os.path.dirname(args.out_json) or ".", exist_ok=True)

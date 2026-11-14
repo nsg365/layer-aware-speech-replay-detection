@@ -129,6 +129,8 @@ def main():
     p.add_argument("--protocol_2017", default="protocol_V2/ASVspoof2017_V2_eval.trl.txt")
     p.add_argument("--info_2017", default="Instructions_V2.txt")
     p.add_argument("--protocol_2019", default="ASVspoof2019_PA/PA/ASVspoof2019_PA_cm_protocols/ASVspoof2019.PA.cm.dev.trl.txt")
+    p.add_argument("--meta_remasc", default="outputs/meta/remasc_eval_meta.txt")
+    p.add_argument("--meta_2021", default="outputs/meta/pa2021_hidden_meta.txt")
     p.add_argument("--cm_frr", type=float, default=10,
                    help="Set each CM threshold to reject this %% of genuine target trials (0 = log-odds 0)")
     p.add_argument("--out", default="outputs/sasv_per_attack.json")
@@ -165,6 +167,35 @@ def main():
 
     out["remasc_eval"] = analyse("remasc_eval", {"All replays": lambda f: True}, args, asv_thr)
     print_table("ReMASC Eval", out["remasc_eval"])
+
+    # ReMASC Eval by condition and 2021 PA hidden subsets by attack, when run_sasv_more.sh outputs exist
+    if os.path.exists(args.meta_remasc):
+        from train_ecapa import REMASC_NAMES
+        meta = {r[0]: r for r in (l.split() for l in open(args.meta_remasc)) if len(r) >= 6}
+        for key, col, names in [("remasc_eval_env", 3, "env"), ("remasc_eval_playback", 4, "playback"),
+                                ("remasc_eval_recorder", 5, "recorder")]:
+            codes = sorted({r[col] for r in meta.values() if r[1] == "3"})
+            groups = collections.OrderedDict(
+                (f"{names} {c} {REMASC_NAMES[names].get(c, '')}", (lambda c: lambda f: f in meta and meta[f][col] == c)(c))
+                for c in codes)
+            groups["All replays"] = lambda f: True
+            out[key] = analyse("remasc_eval", groups, args, asv_thr)
+            print_table(f"ReMASC Eval by {names}", out[key])
+    if os.path.exists(args.meta_2021):
+        meta = {r[1]: r for r in (l.split() for l in open(args.meta_2021)) if len(r) >= 12}
+        for trim in ("trim", "notrim"):
+            test = f"2021pa_hidden_{trim}"
+            if not os.path.exists(os.path.join(args.asv_dir, f"{test}.txt")):
+                continue
+            for key, cols, title in [("attack", (8, 7), "attacker distance + replay device"),
+                                     ("device", (7,), "replay device"), ("room", (5,), "attacker room")]:
+                label = lambda r: "".join(r[c] for c in cols)
+                codes = sorted({label(r) for r in meta.values() if r[9] != "bonafide" and r[10] == trim})
+                groups = collections.OrderedDict(
+                    (f"{title} {c}", (lambda c: lambda f: f in meta and label(meta[f]) == c)(c)) for c in codes)
+                groups["All replays"] = lambda f: True
+                out[f"{test}_{key}"] = analyse(test, groups, args, asv_thr)
+                print_table(f"ASVspoof 2021 PA hidden {trim} by {title}", out[f"{test}_{key}"])
     with open(args.out, "w") as f:
         json.dump(out, f, indent=2)
     print(f"\nSaved {args.out}")
