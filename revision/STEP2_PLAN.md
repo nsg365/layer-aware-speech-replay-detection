@@ -144,3 +144,47 @@ of the ReMASC devices. So a P9 result on ReMASC Eval is no longer blind and must
 
 1. **Approve items 1–6** (about 18 GPU h). I would start with P3 and P5 together, then P2, P6, P1 and P4.
 2. **P7–P9:** only after seeing items 1–6, given the 29 Nov deadline.
+
+## Added 2026-11-15: P10-P12 (replay only; approved in principle, each run after its estimate)
+
+The user chose to stay with replay detection and not move to replayed deepfakes before the deadline.
+Order: P10 (cheap analysis) -> P11 (needs measurement data) -> P12 (code first; runs only if the GPU is
+free by about 22 Nov, otherwise it is the IJCNN addition). Two jobs at a time on the GPU, no more.
+
+### P10: what WavLM layers encode about the loudspeaker (≈ 0.3-0.4 GPU h, inference only)
+
+- 2019 PA Dev genuine clips (5,400), each as itself, as an RLS replay without the second hop and as a
+  full RLS replay with the same loudspeaker; generator seed 777.
+- Linear probes per hidden state 0-12 (mean + std pooling): ridge regression to the loudspeaker's
+  log-magnitude in 24 bands and to its scalar parameters; logistic regression genuine vs replay.
+  5-fold CV by clip. The genuine clip's features are the control (R2 should be about 0).
+- **No selection on any test set; no training.** Script `revision/p10/probe_layers.py`.
+- Reads as: which layers carry the bass cut-off, the treble cut-off, the peaks and the non-linearity,
+  and whether the second hop hides them. Links the layer ablation (layers 0-4) to the RLS mechanism.
+
+### P11: measured device responses in place of random ones (≈ 2.7 GPU h, est.)
+
+- Sources checked 2026-11-15: AutoEq (github.com/jaakkopasanen/AutoEq; code MIT; measurement CSVs
+  `frequency,raw` from 20 Hz, about 700 points; the oratory1990 set alone has 522 over-ear and 212
+  in-ear headphones; **the repository states no licence for the measurement data itself**, which comes
+  from third parties) and spinorama.org (loudspeaker measurements, **CC BY-NC-SA 4.0**; code GPL-3).
+  Academic use with attribution is within CC BY-NC-SA; for AutoEq the measurements would be used, not
+  redistributed, and the sources cited. **Download only after the user approves.**
+- Method: a measured magnitude curve, resampled to the FFT grid and converted to a minimum-phase filter
+  (existing `minimum_phase`), replaces the random linear part; non-linearity and second hop unchanged.
+  Configurations, 3 seeds each: (a) headphones only, (b) loudspeakers only, (c) mixed 50/50.
+- **Blindness:** headphones were chosen because of the 2017 V2 Eval failures (Table 8), so 2017 V2 Eval
+  is not a blind test for P11. Its blind test sets are 2021 PA and ReMASC Eval. The paper must say so.
+- Caveat: spinorama is mostly hi-fi loudspeakers; phone and smart-speaker sized devices are few.
+
+### P12: worst-case loudspeakers, adversarial parameter search (≈ 2.5 GPU h est., + about a day of code)
+
+- Checked 2026-11-15: `log_magnitude`, `minimum_phase`, `apply_response` and `apply_nonlinearity` are
+  pure torch and differentiable in hp_fc, lp_fc, pk_f0/gain/q, nl_g, nl_a2, nl_a3 (hp_order, lp_order
+  and the soft/poly flag are discrete and stay sampled). `RandomLoudspeakers.__call__` is under
+  `no_grad`, so the adversarial path needs its own entry point.
+- Method: per batch, sample loudspeakers as now, take k (2-3) gradient-ascent steps on the continuous
+  parameters in log space to raise the detector's loss, clamp to the existing ranges, then train on the
+  result. A 50/50 mix with ordinary RLS batches keeps the distribution covered. 3 seeds.
+- Risks: parameters piling up at the range edges (reported: histogram of the found parameters); longer
+  epochs (k extra forward/backward passes through the ECAPA, not through WavLM, per batch).
