@@ -1,0 +1,44 @@
+{
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_bas": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 30,
+    "eer_2019_dev": 28.33,
+    "eer_2017_eval": 24.5,
+    "layer_weights": {
+      "layer_0": 0.3197,
+      "layer_1": 0.2727,
+      "layer_2": 0.1674,
+      "layer_3": 0.1273,
+      "layer_4": 0.1129
+    },
+    "eer_remasc_eval": 47.87,
+    "eer_2021pa_hidden_trim": 59.62,
+    "eer_2021pa_hidden_notrim": 58.11,
+    "rls": "only",
+    "rls_ratio": 1.0,
+    "rls_devices": 0,
+    "rls_parts": [
+      "bass"
+    ],
+    "rls_channel": 0.5,
+    "rls_model": "loudspeaker",
+    "rawboost_aug": 0,
+    "select_last": true,
+    "n_train_items": 10800
+  }
+}
