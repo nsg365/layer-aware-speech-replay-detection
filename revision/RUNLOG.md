@@ -12,3 +12,6 @@ One entry per run or analysis: date, task, command, config, git commit, seeds, o
 | 2026-11-14 | 1g RLS responses figure | `btp7thSem/bin/python revision/step1/rls_response_figure.py` | same | generator seed 0 | `revision/step1/rls_responses.{pdf,png}` |
 | 2026-11-14 | 1e/1g audio stats (server, CPU) | `./revision/step1/run_server_audio_stats.sh` | see server/audio_stats.log | n/a | `revision/step1/server/audio_stats.json` |
 | 2026-11-14 | 1g figure with ReMASC estimates | `btp7thSem/bin/python revision/step1/rls_response_figure.py` | 000aa74 | generator seed 0 | `revision/step1/rls_responses.{pdf,png}` |
+| 2026-11-14 | P3 2017 Dev + calibration scoring (server) | `./revision/p3/run_p3.sh` | 69f3ecd | checkpoints of seeds 0-2; calibration generator seed 999 | `revision/p3/scores`, `revision/p3/eval_2017dev.json` (as of 5701732: 12/12 Dev files, 2/12 calibration files; log stops at the 3rd calibration model) |
+| 2026-11-14 | P5 matched-budget 2017 V2 models (server) | `./revision/p5/run_p5.sh` | 69f3ecd | 0, 1, 2 | `revision/p5/results.json`, `revision/p5/scores`, `revision/p5/run_p5.log` |
+| 2026-11-15 | P5 paired bootstrap (analysis) | `btp7thSem/bin/python revision/p5/p5_analysis.py` (B=1000, rng 20261114) | 5701732 (+ this script) | all 3 seeds | `revision/p5/paired.{md,json}` |
