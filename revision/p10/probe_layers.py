@@ -45,7 +45,7 @@ from augment.rls import (sample_loudspeakers, apply_nonlinearity, apply_response
 
 PROBE_SEED = 777
 N_LAYERS = 13
-N_FFT = 1024
+N_FFT = 16384  # about 1 Hz resolution, so the narrow low bands contain bins
 BANDS = np.geomspace(50, 8000, 25)  # 24 bands
 VERSIONS = ("genuine", "nohop", "full")
 SCALARS = ("log_hp_fc", "hp_order", "lp_fc", "log_nl_g", "nl_soft", "nl_a2", "nl_a3", "n_peaks", "sum_abs_pk_gain")
