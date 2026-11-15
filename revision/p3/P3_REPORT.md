@@ -57,6 +57,42 @@ ASV threshold 0.356652 (held-out ReMASC Core speakers) in every case. CM thresho
 | RLS (simulation only) | calib | 56.3 | 0.2 | 21.1 |
 | RLS (simulation only) | dev2017 | 75.7 | 0.3 | 45.9 |
 
+### 2021 PA real
+
+| Detector | Scheme | Targets accepted | Non-targets accepted | Replays accepted |
+|---|---|---|---|---|
+| ASV alone | - | 99.8 | 1.4 | 98.5 |
+| 2019 PA | paper | 89.8 | 1.2 | 77.6 |
+| 2019 PA | calib | 1.2 | 0.0 | 5.7 |
+| 2019 PA | dev2017 | 15.7 | 0.2 | 20.4 |
+| 2017 V2 train | paper | 89.8 | 1.3 | 61.2 |
+| 2017 V2 train | calib | 56.0 | 0.9 | 16.2 |
+| 2017 V2 train | dev2017 | 20.9 | 0.3 | 2.0 |
+| ReMASC Core | paper | 89.8 | 1.2 | 67.9 |
+| ReMASC Core | calib | 63.0 | 0.9 | 8.6 |
+| ReMASC Core | dev2017 | 26.4 | 0.4 | 0.4 |
+| RLS (simulation only) | paper | 89.9 | 1.3 | 77.9 |
+| RLS (simulation only) | calib | 4.6 | 0.1 | 2.1 |
+| RLS (simulation only) | dev2017 | 24.5 | 0.4 | 12.3 |
+
+### 2021 PA simulated
+
+| Detector | Scheme | Targets accepted | Non-targets accepted | Replays accepted |
+|---|---|---|---|---|
+| ASV alone | - | 99.9 | 1.5 | 99.3 |
+| 2019 PA | paper | 89.9 | 1.4 | 84.3 |
+| 2019 PA | calib | 23.2 | 0.4 | 23.2 |
+| 2019 PA | dev2017 | 57.3 | 0.9 | 53.7 |
+| 2017 V2 train | paper | 90.0 | 1.4 | 54.4 |
+| 2017 V2 train | calib | 79.3 | 1.3 | 37.8 |
+| 2017 V2 train | dev2017 | 47.0 | 0.8 | 9.1 |
+| ReMASC Core | paper | 89.9 | 1.4 | 58.2 |
+| ReMASC Core | calib | 65.3 | 1.0 | 11.4 |
+| ReMASC Core | dev2017 | 30.5 | 0.5 | 0.9 |
+| RLS (simulation only) | paper | 89.9 | 1.4 | 72.9 |
+| RLS (simulation only) | calib | 18.3 | 0.3 | 9.7 |
+| RLS (simulation only) | dev2017 | 49.8 | 0.8 | 30.4 |
+
 ### 2019 PA Dev
 
 | Detector | Scheme | Targets accepted | Non-targets accepted | Replays accepted |

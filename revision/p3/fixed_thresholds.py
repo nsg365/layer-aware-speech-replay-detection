@@ -75,7 +75,7 @@ def main():
                   f"{thr['dev2017'][r]['threshold']:.3f} | {thr['dev2017'][r]['eer_on_set']:.2f} |")
     md.append("\n## Overall acceptance per test set: real users (targets), impostors (non-targets), replays\n")
     for test, tname in TESTS.items():
-        key = test if test in res["paper"] else None
+        key = test if test in res["paper"] else (f"{test}_device" if f"{test}_device" in res["paper"] else None)
         if key is None:
             continue
         md.append(f"### {tname}\n")
