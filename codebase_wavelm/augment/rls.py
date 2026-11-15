@@ -45,6 +45,29 @@ DEFAULT_RANGES = {"hp_fc": (80.0, 500.0), "lp_fc": (4000.0, 7800.0), "pk_gain": 
                   "nl_g": (1.0, 10.0), "nl_a": 0.3}
 
 
+# Continuous loudspeaker parameters that the worst-case search (revision P12) may move, with their sampling scale
+WORST_PARAMS = {"hp_fc": "log", "lp_fc": "lin", "pk_f0": "log", "pk_gain": "lin", "pk_q": "log", "nl_g": "log",
+                "nl_a2": "lin", "nl_a3": "lin"}
+
+
+def _bounds(ranges):
+    r = {**DEFAULT_RANGES, **(ranges or {})}
+    return {"hp_fc": r["hp_fc"], "lp_fc": r["lp_fc"], "pk_f0": (200.0, 6000.0), "pk_gain": (-r["pk_gain"], r["pk_gain"]),
+            "pk_q": r["pk_q"], "nl_g": r["nl_g"], "nl_a2": (-r["nl_a"], r["nl_a"]), "nl_a3": (-r["nl_a"], r["nl_a"])}
+
+
+def _to_unit(v, b, scale):
+    if scale == "log":
+        return (torch.log(v) - math.log(b[0])) / (math.log(b[1]) - math.log(b[0]))
+    return (v - b[0]) / (b[1] - b[0])
+
+
+def _from_unit(z, b, scale):
+    if scale == "log":
+        return torch.exp(math.log(b[0]) + z * (math.log(b[1]) - math.log(b[0])))
+    return b[0] + z * (b[1] - b[0])
+
+
 def parse_ranges(spec):
     """'hp_fc=126.5:316.2,pk_gain=6' -> {'hp_fc': (126.5, 316.2), 'pk_gain': 6.0}; empty -> {}."""
     out = {}
@@ -284,11 +307,72 @@ class RandomLoudspeakers:
             y = apply_channel(y, self.gen)
         return _match_rms(y, x)
 
+    def worst_case_replay(self, x, loss_fn, steps=2, step_size=0.1):
+        """
+        Pseudo-replays whose loudspeakers were moved, within the parameter ranges, towards the current detector's
+        worst case (revision P12): `steps` signed-gradient ascent steps of loss_fn on the continuous parameters
+        (WORST_PARAMS) in [0, 1] coordinates of their sampling ranges, starting from a random loudspeaker. Filter
+        orders, the soft/polynomial choice and which resonances are active stay as sampled; the non-linearity's
+        random playback gain is the same in every step; the second hop is applied once, after the search.
+        Returns the pseudo-replays and, per parameter, the share of clips that ended on a range edge.
+        """
+        if self.rawboost is not None or self.measured is not None or set(self.parts) & set(LINEAR_SUBPARTS):
+            raise ValueError("the worst-case search is implemented for the parametric loudspeaker parts only")
+        params = self.loudspeakers(x.shape[0])
+        bounds = _bounds(self.ranges)
+        active = params["pk_gain"] != 0
+        z = {k: _to_unit(params[k], bounds[k], sc).clamp(0, 1).detach().requires_grad_(True) for k, sc in WORST_PARAMS.items()}
+        state = self.gen.get_state()
+
+        def speaker(zz):
+            self.gen.set_state(state)
+            p = dict(params)
+            for k, sc in WORST_PARAMS.items():
+                p[k] = _from_unit(zz[k], bounds[k], sc)
+            p["pk_gain"] = p["pk_gain"] * active
+            y = x
+            if "nonlinear" in self.parts:
+                y = apply_nonlinearity(y, p, self.gen)
+            if "linear" in self.parts:
+                y = apply_response(y, p)
+            return _match_rms(y, x)
+
+        with torch.enable_grad():
+            for _ in range(steps):
+                grads = torch.autograd.grad(loss_fn(speaker(z)), list(z.values()), allow_unused=True)
+                with torch.no_grad():
+                    for v, g in zip(z.values(), grads):
+                        if g is not None:
+                            v.add_(step_size * g.sign()).clamp_(0, 1)
+        with torch.no_grad():
+            y = speaker({k: v.detach() for k, v in z.items()})
+            if "hop" in self.parts:
+                y = _match_rms(apply_channel(y, self.gen), x)
+            edge = {k: float(((v <= 0) | (v >= 1)).float().mean()) for k, v in z.items()}
+        return y, edge
+
+    def pop_edge_stats(self):
+        """Mean share of worst-case clips per parameter that ended on a range edge since the last call."""
+        n, self.edge_n = getattr(self, "edge_n", 0), 0
+        out = {k: round(v / n, 4) for k, v in getattr(self, "edge_sum", {}).items()} if n else {}
+        self.edge_sum = {}
+        return out
+
     @torch.no_grad()
-    def __call__(self, wav, pseudo):
-        """wav (B, L) on self.device; pseudo (B,) bool marks the clips to turn into pseudo-replays."""
+    def __call__(self, wav, pseudo, worst=None, loss_fn=None, steps=2, step_size=0.1):
+        """
+        wav (B, L) on self.device; pseudo (B,) bool marks the clips to turn into pseudo-replays. worst (B,) bool,
+        a subset of pseudo, marks those made by the worst-case search against loss_fn (revision P12).
+        """
         wav = wav.float().clone()
-        if pseudo.any():
+        if worst is not None and worst.any():
+            plain = pseudo & ~worst
+            if plain.any():
+                wav[plain] = self.pseudo_replay(wav[plain])
+            wav[worst], edge = self.worst_case_replay(wav[worst], loss_fn, steps, step_size)
+            self.edge_sum = {k: getattr(self, "edge_sum", {}).get(k, 0.0) + v for k, v in edge.items()}
+            self.edge_n = getattr(self, "edge_n", 0) + 1
+        elif pseudo.any():
             wav[pseudo] = self.pseudo_replay(wav[pseudo])
         chan = torch.rand(wav.shape[0], generator=self.gen, device=self.device) < self.p_channel
         if chan.any():

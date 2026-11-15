@@ -220,3 +220,15 @@ free by about 22 Nov, otherwise it is the IJCNN addition). Two jobs at a time on
   and is clipped to 7.9 kHz, so "treble doubled" is 2864.5–7900 Hz (wider downwards only). The non-linearity
   "strength" changes g and the polynomial bound together.
 - **P4** (`revision/p4/run_p4.sh`, 2 × 3 ≈ 2 GPU h): ranges exactly as planned; other parameters unchanged.
+
+### P12 code (2026-11-15, before any run)
+
+- `RandomLoudspeakers.worst_case_replay` / `__call__(..., worst, loss_fn, steps, step_size)`; `WavLMEarlyLayers.forward_grad`
+  (differentiable in the waveform, weights frozen); `train_ecapa.py --rls_worst/--rls_worst_steps/--rls_worst_step/--rls_worst_warmup`.
+- Settings fixed now: share 0.5 of the pseudo-replays per batch, 2 signed-gradient steps of 0.1 in [0, 1] range
+  coordinates, 3 warm-up epochs of plain RLS; parameters moved: bass/treble cut-off, resonance centre/gain/Q,
+  non-linearity g, a2, a3 (orders, soft/poly and active resonances stay sampled); the second hop is applied once
+  after the search; the detector is in eval mode during the search (no BatchNorm updates).
+- Checks: without `--rls_worst` all six existing configurations are bit-identical; with zero steps the search
+  reproduces plain RLS; on a stand-in detector the loss rises with every step (0.91 → 1.87 → 3.34).
+- Run: `revision/p12/run_p12.sh`, 3 seeds, est. 2–3 GPU h alone.

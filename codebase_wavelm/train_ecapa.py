@@ -443,6 +443,11 @@ def main():
                         help="With --rls_bank: probability that a pseudo-replay uses a measured response")
     parser.add_argument("--rls_ranges", default="",
                         help="Override loudspeaker parameter ranges, e.g. hp_fc=126.5:316.2,pk_gain=6 (revision P1, P4)")
+    parser.add_argument("--rls_worst", type=float, default=0,
+                        help="Share of pseudo-replays made by the worst-case loudspeaker search (revision P12; 0 = off)")
+    parser.add_argument("--rls_worst_steps", type=int, default=2, help="Signed-gradient steps of the worst-case search")
+    parser.add_argument("--rls_worst_step", type=float, default=0.1, help="Step size in [0, 1] range coordinates")
+    parser.add_argument("--rls_worst_warmup", type=int, default=3, help="Epochs of plain RLS before the search starts")
     parser.add_argument("--rawboost_aug", type=float, default=0,
                         help="Probability of RawBoost algorithm 1 on any training clip, as plain augmentation (0 = off)")
     parser.add_argument("--epochs", type=int, default=10)
@@ -489,7 +494,8 @@ def main():
                    + ("" if set(rls_parts) == set(RLS_PARTS) else "_" + "".join(p[:3] for p in rls_parts))
                    + (f"_ch{args.rls_channel:g}" if args.rls_channel != 0.5 else "")
                    + ("_rawboost" if args.rls_model == "rawboost" else "")
-                   + (f"_meas{args.rls_p_measured:g}" if args.rls_bank else ""))
+                   + (f"_meas{args.rls_p_measured:g}" if args.rls_bank else "")
+                   + (f"_worst{args.rls_worst:g}" if args.rls_worst > 0 else ""))
     if args.rawboost_aug > 0:
         rls_tag += "_rawboostaug" + (f"{args.rawboost_aug:g}" if args.rawboost_aug != 1 else "")
     run_name = (f"{data_tag}ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}"
@@ -536,11 +542,24 @@ def main():
         print(f"Augmentation: {rawboost.describe()} on {100 * args.rawboost_aug:g}% of training clips")
     train_loader = loader(train_audio, train_items, train_ext, train=True)
 
-    def prepare(batch):
+    def worst_loss(w):
+        """Detector loss on pseudo-replays labelled replay (0), differentiable in the waveform (revision P12)."""
+        model.eval()
+        with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=(device.type == "cuda")):
+            out = model(extractor.forward_grad(w))
+        model.train()
+        return nn.functional.cross_entropy(out.float(), torch.zeros(len(w), dtype=torch.long, device=w.device))
+
+    def prepare(batch, epoch=None):
         """Training batch on the device, with pseudo-replays and channels simulated when RLS is on."""
         wav, y, env = batch[0].to(device, non_blocking=True), batch[1].to(device), batch[2]
         if rls is not None:
-            wav = rls(wav, batch[3].to(device))
+            pseudo = batch[3].to(device)
+            if args.rls_worst > 0 and epoch is not None and epoch >= args.rls_worst_warmup:
+                worst = pseudo & (torch.rand(len(pseudo), device=device) < args.rls_worst)
+                wav = rls(wav, pseudo, worst, worst_loss, args.rls_worst_steps, args.rls_worst_step)
+            else:
+                wav = rls(wav, pseudo)
         if rawboost is not None:
             wav = wav.float()
             aug = torch.rand(wav.shape[0], device=device) < args.rawboost_aug
@@ -612,6 +631,7 @@ def main():
     ckpt_path = os.path.join(args.save_dir, f"{run_name}_best.pt")
 
     best = {"eer": float("inf")}
+    worst_edge = {}
     total_steps, step = args.epochs * len(train_loader), 0
     for epoch in range(args.epochs):
         model.train()
@@ -620,7 +640,7 @@ def main():
         running_loss, correct, total, env_correct = 0.0, 0, 0, 0
         pbar = tqdm(train_loader, desc=f"Epoch {epoch+1}", leave=False)
         for batch in pbar:
-            wav, y, env = prepare(batch)
+            wav, y, env = prepare(batch, epoch)
             optimizer.zero_grad()
             feats = extract(extractor, wav, device)
             if adversary is not None:
@@ -656,6 +676,11 @@ def main():
               f"Acc: {correct/total:.4f} | Val EER: {eer_pct:.2f}% | layer weights: {weights_str}"
               + (f" | cos(e1,e2): {diag['cos_e1_e2']:.3f} | attn branch1: {diag['attn_branch1']:.3f}" if diag else "")
               + (f" | env acc (train): {env_acc:.1f}%" if env_acc is not None else ""))
+        if rls is not None and args.rls_worst > 0:
+            worst_edge = rls.pop_edge_stats()
+            if worst_edge:
+                print("   worst-case search, share of clips on a range edge: "
+                      + " ".join(f"{k} {100 * v:.0f}%" for k, v in worst_edge.items()))
         if (epoch + 1 == args.epochs) if args.select_last else (eer_pct < best["eer"]):
             best = {"eer": eer_pct, "epoch": epoch + 1, "threshold": th, "diag_dev": diag, "env_acc": env_acc,
                     "layer_weights": {f"layer_{l}": round(float(w), 4) for l, w in zip(layers, weights)}}
@@ -714,7 +739,11 @@ def main():
         results[run_name].update({"rls": args.rls, "rls_ratio": args.rls_ratio, "rls_devices": args.rls_devices,
                                   "rls_parts": list(rls_parts), "rls_channel": args.rls_channel,
                                   "rls_model": args.rls_model, "rawboost_aug": args.rawboost_aug,
-                                  "rls_ranges": args.rls_ranges or None, "rls_bank": args.rls_bank, "rls_p_measured": args.rls_p_measured if args.rls_bank else None,
+                                  "rls_ranges": args.rls_ranges or None,
+                                  "rls_worst": args.rls_worst or None, "rls_worst_steps": args.rls_worst_steps if args.rls_worst else None,
+                                  "rls_worst_step": args.rls_worst_step if args.rls_worst else None,
+                                  "rls_worst_warmup": args.rls_worst_warmup if args.rls_worst else None,
+                                  "rls_worst_edge_last_epoch": worst_edge if args.rls_worst else None, "rls_bank": args.rls_bank, "rls_p_measured": args.rls_p_measured if args.rls_bank else None,
                                   "select_last": args.select_last, "n_train_items": len(train_items)})
     if args.train_on == "remasc":
         results[run_name].update({f"remasc_{key}": sorted(val) if val else "all" for key, val in remasc_filter.items()})

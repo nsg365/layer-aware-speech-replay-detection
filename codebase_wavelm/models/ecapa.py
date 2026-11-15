@@ -37,6 +37,10 @@ class WavLMEarlyLayers(nn.Module):
 
     @torch.no_grad()
     def forward(self, wav):
+        return self.forward_grad(wav)
+
+    def forward_grad(self, wav):
+        """As forward, but differentiable with respect to the waveform (weights stay frozen; revision P12)."""
         hidden = self.wavlm(wav, output_hidden_states=True).hidden_states
         return torch.stack([hidden[i] for i in self.layers], dim=1).float()  # (B, L, T, 768)
 
