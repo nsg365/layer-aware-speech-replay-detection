@@ -1,0 +1,74 @@
+# Paper changes from the revision (Step 3, round 1: 2026-11-15)
+
+Results the user has seen: Step 1, P2, P3, P5, P10. Still pending, marked as `% PENDING` comments in
+`paper/main.tex`, not in the text: P6, P1, P4, P11, P12.
+The title line in `main.tex` is unchanged; the user sets the title in Overleaf.
+
+## Conclusions that changed (flagged)
+
+| # | Before | After | Evidence |
+|---|---|---|---|
+| C1 | ReMASC training is "better than training on 2017's own training set" (abstract, intro, Sec. 5, conclusion) | "on par with" | P5: at the same 360k budget, ReMASC Core vs 2017 V2 train −2.85 pp, CI [−9.05, +2.26] (`revision/p5/paired.md`) |
+| C2 | Size-matched ReMASC (3k) beat 2017 train, "not a matter of quantity" | −5.39 pp, CI [−11.53, +0.30], p 0.07: no longer claimed | `revision/step1/paired.md` |
+| C3 | ECAPA and AASIST "beat training on 2017 V2 itself" | "do at least as well"; AASIST p 0.07 | `revision/step1/paired.md` |
+| C4 | RLS "matching ReMASC"; implied better than 2017 in-domain (21.54) | indistinguishable from ReMASC (−1.22, CI [−5.55, +3.49]) and from 2017 train at 360k (−4.07, CI [−12.03, +2.81]); worse than 2017 train+dev (+5.42, CI [+0.27, +10.17]) | P5 |
+| C5 | "the loudspeaker's frequency response alone accounts for most of this" | still true, but no single part (bass, treble, resonances) does; bass alone falls to chance or below on ReMASC and 2021 | P2 (`revision/p2/paired.md`) |
+| C6 | ReMASC + RLS "lowest 2017 V2 Eval error in the paper (13.9%)" | removed: −2.71 pp, CI [−5.68, +0.33], not significant; 2017 train+dev gives 9.99 | Step 1a, P5 |
+| C7 | 2019 PA + RLS "lowers the error on every unseen corpus" | 2017 and real 2021 significant, ReMASC not (p 0.25) | Step 1a |
+| C8 | RLS "as few replays as ReMASC (19.5% vs 19.1%)" in front of the ASV (abstract, Sec. 7, conclusion) | thresholds now fixed on 2017 V2 Dev: RLS 85.8% real users / 15.4% replays; ReMASC 75.7 / 10.2; the 19.5/19.1 equal-cost numbers kept only as a DET-style comparison that uses test labels | P3 (`revision/p3/P3_REPORT.md`) |
+| C9 | 2021 PA: "the recording distance decides more than the replay device" | removed: at fixed thresholds every detector accepts only 15.7–26.4% of real users on 2021 PA, so per-condition differences are not interpreted | P3 |
+| C10 | Shortcut contribution presented as our finding | credited to Chettri et al. (Interspeech 2019); our part is that it does not transfer | literature check 2026-11-15 |
+| C11 | Abstract silent on where RLS fails | states that RLS does not transfer to ReMASC or real 2021 PA (min t-DCF 0.97) | Step 1b (`revision/step1/tdcf.md`) |
+
+## Numbers changed or added (old → new, source)
+
+**Abstract / intro / contributions:** see C1, C4, C5, C8, C10, C11. New: 85.8% / 15.4% (P3 dev2017).
+
+**Setup**
+- Epochs: "10 epochs" → "10 epochs (30 on 2017 V2 train, about 90,000 examples)" — `revision/AUDIT.md` (b).
+- New sentence: our ECAPA for the RLS rows differs only in attention width, 8.7M vs 8.0M parameters — AUDIT (d).
+- Bootstrap: "over the test clips" → cluster bootstrap over speakers (two-way on 2017 V2: 24 × 57), seeds pooled — `revision/step1/paired_bootstrap.py`.
+
+**Sec. 4**
+- Trailing silence: + citation of Chettri et al. 2019.
+- "Layers 0–12 / layer 0 make no difference" + "(single runs)" — AUDIT (e).
+- Mean teacher: "unlabelled 2017 audio" → "unlabelled 2017 V2 train and dev audio" — AUDIT (e).
+
+**Sec. 5**
+- ReMASC vs 2017 train: seed-0 clip CI −7.1 [−8.3, −6.0], p ≤ 0.001 → −6.35 [−12.56, −1.08], p 0.018 — Step 1a.
+- ReMASC 3k: + −5.39 [−11.53, +0.30], p 0.07 — Step 1a.
+- New: P5 numbers 19.48 ± 2.83, 9.99 ± 0.80, ReMASC (ours) 16.63, −2.85 [−9.05, +2.26], +6.64 [+0.47, +11.95] — `revision/p5/paired.md`, `results.json` (sample std).
+- 2021 real: "same ordering (25.7 vs 29.4 and 45.9)" → ReMASC beats 2019 PA but not the budget-matched 2017 model (23.6) — P5.
+- AASIST gap 6.7 → 6.6 (27.55 − 20.91), + CI [−14.03, +0.64], p 0.07 — Step 1a.
+- Device R²: + per-subset 0.86 / 0.35 (15 subsets) — `revision/step1/device_r2.md`.
+- Table 4 means recomputed from the score files (`revision/step1/tdcf.md`): ECAPA 2019 PA ReMASC 37.39 → 37.40; AASIST 2017 train on 2017 27.56 → 27.55; LCNN 2019 PA 2021 trim 52.56 → 52.57; LCNN 2017 train ReMASC 46.48 → 46.47; LCNN ReMASC 3k on 2017 45.59 → 45.58; GMM 2019 PA ReMASC 47.74 → 47.73; GMM ReMASC 3k in-domain 29.66 → 29.65. Table 2 trimmed ReMASC 37.39 → 37.40.
+
+**Sec. 6 / Table 6**
+- New rows: 2017 V2 train (360k) and 2017 V2 train + dev (360k) references (P5); five sub-component rows (P2).
+- Rounding: ReMASC ref on 2017 16.64 → 16.63; non-linearity only trim 46.46 → 46.45; linear only notrim 40.75 → 40.76; linear + non-linearity notrim 43.07 → 43.06; 2019 PA + RawBoost on 2017 28.87 → 28.86; RLS from ReMASC genuine trim 31.42 → 31.43 — `revision/step1/tdcf.md`.
+- Bold removed from ReMASC + RLS 13.92 (C6).
+- Text: RLS vs 2019 PA −18.80; vs ReMASC −1.22; vs 2017 train 360k −4.07; vs train+dev +5.42 — Step 1a, P5.
+- New paragraph: sub-components (P2) — `revision/p2/paired.md`.
+- New paragraph: WavLM layer probes (P10) — `revision/p10/probe.md` (figure not included; page limit).
+- New sentence: min t-DCF 0.41 (2017), 0.97 (ReMASC, real 2021) for RLS — `revision/step1/tdcf.md`.
+- Significance added to 2019 PA + RLS (C7) and ReMASC + RLS (C6).
+
+**Sec. 7 / Tables 8–9**
+- Thresholds: 10% FRR on the test set → EER point on 2017 V2 Dev (P3). Every number in both tables
+  replaced from `revision/p3/per_attack_dev2017.json`; "Real users accepted" rows added; bold removed
+  (detectors operate at different costs, so "lowest" is no longer a fair highlight).
+- Device codes corrected (not in 2017 V2 Eval): P01, P02, P06, E04, E05; smartphone/tablet 10 → 9 devices — AUDIT (e).
+- Text rewritten with the new numbers (C8, C9).
+- "Fixed thresholds" paragraph (SASV-EER 19.20 → 14.46, 15.16 → 17.31, 45–46; replays 14.9%, 2.3%) removed:
+  its cascade SASV-EERs are operating points, not EERs (`revision/step1/SASV_METRICS.md`), and P3
+  supersedes it. Replaced by "Other thresholds": RLS calibration set (62.8 / 5.2 on 2017; 56.3 / 21.1 on
+  ReMASC; 2019 PA 19.4, ReMASC 96.3 real users on 2017) and the equal-cost 19.5 / 19.1 — P3.
+
+**Sec. 8–9**
+- Discussion: + P2 and P10 evidence; + caveat that 2017 train+dev (9.99) still wins.
+- Limitations: t-DCF no longer "future work" (computed); + thresholds do not transfer; + ranges fixed before
+  the first result (AUDIT (a)); + ReMASC Eval has 11 speakers.
+- Conclusion: C1, C4, C5, C8.
+
+**References added:** chettri2019ensemble, muller2025replay (ReplayDF), zhang2026echofake, go2023pretraining;
+neri2025acoustic updated from arXiv to MMSP 2026.
