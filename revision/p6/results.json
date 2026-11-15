@@ -1,0 +1,33 @@
+{
+  "ecapa_sb_wavlm_L0-4_c512_silmatched": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 0.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 8,
+    "eer_2019_dev": 6.45,
+    "eer_2017_eval": 33.13,
+    "layer_weights": {
+      "layer_0": 0.2095,
+      "layer_1": 0.1971,
+      "layer_2": 0.1989,
+      "layer_3": 0.1946,
+      "layer_4": 0.1999
+    },
+    "eer_remasc_eval": 28.42,
+    "eer_2021pa_hidden_trim": 31.54,
+    "eer_2021pa_hidden_notrim": 33.7
+  }
+}
