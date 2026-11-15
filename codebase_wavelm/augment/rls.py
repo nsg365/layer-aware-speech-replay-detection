@@ -18,6 +18,12 @@ with probability p_channel, so that filtering by itself does not reveal the clas
 separates pseudo-replays from the clips they were made from. Every processed clip is scaled back to its
 original RMS, so level does not reveal it either.
 
+Measured responses (revision P11): with measured_bank (an .npz from revision/p11/build_bank.py: natural-log
+magnitudes of measured devices on a 1 Hz grid 0-8000 Hz), each pseudo-replay's linear part is, with
+probability p_measured, a measured response drawn uniformly from the bank (as a minimum-phase filter) instead
+of the parametric one; the non-linearity and the second hop are unchanged. Without a bank nothing changes
+and no extra random numbers are drawn, so existing configurations are reproduced exactly.
+
 Everything runs on batches of fixed-length waveforms on the GPU (B, L), float32, 16 kHz.
 """
 import math
@@ -146,6 +152,23 @@ def apply_response(x, params, pad=4096, components=None):
     return torch.fft.irfft(torch.fft.rfft(x, n=n_fft) * H, n=n_fft)[:, :L]
 
 
+def load_measured_bank(path, device="cpu"):
+    """(N, 8001) natural-log magnitudes on a 1 Hz grid 0-8000 Hz, and the device names."""
+    import numpy as np
+    d = np.load(path, allow_pickle=False)
+    return torch.tensor(d["logmag"], dtype=torch.float32, device=device), [str(n) for n in d["names"]]
+
+
+def apply_measured(x, logmag_1hz, pad=4096):
+    """Filter waveforms (B, L) with minimum-phase versions of measured responses (B, 8001), 1 Hz grid."""
+    L = x.shape[1]
+    n_fft = 2 * ((L + pad + 1) // 2)
+    f = torch.linspace(0, SR / 2, n_fft // 2 + 1, device=x.device)
+    idx = f.round().long().clamp(0, logmag_1hz.shape[1] - 1)
+    H = minimum_phase(logmag_1hz[:, idx], n_fft)
+    return torch.fft.irfft(torch.fft.rfft(x, n=n_fft) * H, n=n_fft)[:, :L]
+
+
 def apply_nonlinearity(x, params, gen):
     """Random playback gain, then soft clipping or a polynomial (per device), back to the input peak."""
     peak = x.abs().amax(dim=1, keepdim=True).clamp(min=1e-6)
@@ -194,7 +217,8 @@ class RandomLoudspeakers:
     or pseudo-replayed, also goes through a random room/microphone channel (the control). model='rawboost'
     replaces the loudspeaker (all parts) by RawBoost algorithm 1, the baseline with the same channel control.
     """
-    def __init__(self, n_devices=0, parts=PARTS, p_channel=0.5, seed=0, device="cpu", model="loudspeaker"):
+    def __init__(self, n_devices=0, parts=PARTS, p_channel=0.5, seed=0, device="cpu", model="loudspeaker",
+                 measured_bank=None, p_measured=1.0):
         unknown = set(parts) - set(PARTS) - set(LINEAR_SUBPARTS)
         if unknown or not parts:
             raise ValueError(f"parts must be a non-empty subset of {PARTS + LINEAR_SUBPARTS}, got {parts}")
@@ -206,6 +230,11 @@ class RandomLoudspeakers:
         self.bank = sample_loudspeakers(n_devices, self.gen, device) if n_devices > 0 else None
         self.model = model
         self.rawboost = RawBoostLnL(seed, device) if model == "rawboost" else None
+        self.measured, self.measured_names, self.p_measured = None, [], p_measured
+        if measured_bank is not None:
+            if "linear" not in self.parts or model != "loudspeaker":
+                raise ValueError("measured responses replace the full linear part: use parts including 'linear'")
+            self.measured, self.measured_names = load_measured_bank(measured_bank, device)
 
     def loudspeakers(self, n):
         if self.bank is None:
@@ -220,7 +249,13 @@ class RandomLoudspeakers:
         if "nonlinear" in self.parts:
             y = apply_nonlinearity(y, params, self.gen)
         if "linear" in self.parts:
-            y = apply_response(y, params)
+            if self.measured is None:
+                y = apply_response(y, params)
+            else:
+                n = y.shape[0]
+                use = torch.rand(n, generator=self.gen, device=self.device) < self.p_measured
+                pick = torch.randint(self.measured.shape[0], (n,), generator=self.gen, device=self.device)
+                y = torch.where(use[:, None], apply_measured(y, self.measured[pick]), apply_response(y, params))
         sub = [p for p in self.parts if p in LINEAR_SUBPARTS]
         if sub:
             y = apply_response(y, params, components=sub)
@@ -242,5 +277,7 @@ class RandomLoudspeakers:
     def describe(self):
         if self.rawboost is not None:
             return f"Pseudo-replays: {self.rawboost.describe()} | room/microphone channel on {100 * self.p_channel:.0f}% of all clips"
+        meas = ("" if self.measured is None else
+                f" | measured linear response on {100 * self.p_measured:.0f}% ({len(self.measured_names)} devices)")
         return (f"RLS: {'a new loudspeaker per clip' if self.n_devices == 0 else f'{self.n_devices} loudspeakers'}"
-                f" | parts {'+'.join(self.parts)} | room/microphone channel on {100 * self.p_channel:.0f}% of all clips")
+                f" | parts {'+'.join(self.parts)}{meas} | room/microphone channel on {100 * self.p_channel:.0f}% of all clips")

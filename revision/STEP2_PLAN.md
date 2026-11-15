@@ -188,3 +188,24 @@ free by about 22 Nov, otherwise it is the IJCNN addition). Two jobs at a time on
   result. A 50/50 mix with ordinary RLS batches keeps the distribution covered. 3 seeds.
 - Risks: parameters piling up at the range edges (reported: histogram of the found parameters); longer
   epochs (k extra forward/backward passes through the ECAPA, not through WavLM, per batch).
+
+### P11 revised 2026-11-15 (after the user approved both sources; before any run)
+
+- **spinorama dropped:** its raw loudspeaker measurements are in a private repository
+  (`spinorama-org/measurements`); the public site has only plots and EQ files. Loudspeakers therefore stay
+  parametric; P11 tests measured **headphones**, the device type that gets past every detector.
+- **Bank:** AutoEq oratory1990 over-ear, one rig, `raw` curves as published (no target compensation),
+  0 dB mean over 300-3400 Hz (`revision/p11/build_bank.py`). Fetched by the server into
+  `~/nihar_sagar/external/` (outside the repository; used, not redistributed).
+- **Excluded before any run:** every model of a test-corpus playback device: ATH-AD700X (ReMASC) and the six
+  Beyerdynamic DT 770 variants (2017 V2 P05); the AKG K242HD (P26) is not in the source. 515 of 522 kept.
+- **Configurations,** simulation only as RLS step B (30 epochs, final epoch), 3 seeds each:
+  `meas1` (every pseudo-replay through a measured headphone) and `meas0.5` (half headphones, half parametric
+  loudspeakers). Non-linearity, second hop and control channel unchanged.
+- **Code:** `RandomLoudspeakers(measured_bank=..., p_measured=...)`, `--rls_bank`, `--rls_p_measured`;
+  without a bank all existing configurations are bit-identical (checked on full, K=256, linear-only, bass and
+  RawBoost).
+- **Blindness:** 2021 PA is the only fully blind test set. 2017 V2 Eval is not blind (headphones were picked
+  after its per-attack failures). ReMASC Eval is partly blind (its headphone model is excluded, but the
+  device type was seen in the ReMASC Core response estimates, Step 1g).
+- **GPU:** 6 runs × about 20 min alone ≈ 2 GPU h; longer while the other user's job shares the GPU.

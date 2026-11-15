@@ -437,6 +437,10 @@ def main():
                         help="Probability that any training clip goes through a random room/microphone channel")
     parser.add_argument("--rls_model", default="loudspeaker", choices=["loudspeaker", "rawboost"],
                         help="Pseudo-replay generator: the simulated loudspeaker, or RawBoost algorithm 1 (baseline)")
+    parser.add_argument("--rls_bank", default=None,
+                        help="Measured device responses (.npz from revision/p11/build_bank.py) for the linear part")
+    parser.add_argument("--rls_p_measured", type=float, default=1.0,
+                        help="With --rls_bank: probability that a pseudo-replay uses a measured response")
     parser.add_argument("--rawboost_aug", type=float, default=0,
                         help="Probability of RawBoost algorithm 1 on any training clip, as plain augmentation (0 = off)")
     parser.add_argument("--epochs", type=int, default=10)
@@ -482,7 +486,8 @@ def main():
                    + (f"_K{args.rls_devices}" if args.rls_devices else "")
                    + ("" if set(rls_parts) == set(RLS_PARTS) else "_" + "".join(p[:3] for p in rls_parts))
                    + (f"_ch{args.rls_channel:g}" if args.rls_channel != 0.5 else "")
-                   + ("_rawboost" if args.rls_model == "rawboost" else ""))
+                   + ("_rawboost" if args.rls_model == "rawboost" else "")
+                   + (f"_meas{args.rls_p_measured:g}" if args.rls_bank else ""))
     if args.rawboost_aug > 0:
         rls_tag += "_rawboostaug" + (f"{args.rawboost_aug:g}" if args.rawboost_aug != 1 else "")
     run_name = (f"{data_tag}ecapa{backend_tag}{arch_tag}_wavlm_L{layers[0]}-{layers[-1]}_c{args.channels}"
@@ -514,7 +519,8 @@ def main():
     rls = None
     if args.rls != "none":
         try:
-            rls = RandomLoudspeakers(args.rls_devices, rls_parts, args.rls_channel, args.seed, device, args.rls_model)
+            rls = RandomLoudspeakers(args.rls_devices, rls_parts, args.rls_channel, args.seed, device, args.rls_model,
+                                     measured_bank=args.rls_bank, p_measured=args.rls_p_measured)
         except ValueError as e:
             parser.error(f"--rls_parts: {e}")
         train_items = add_pseudo_replays(train_items, args.rls, args.rls_ratio, args.seed)
@@ -705,6 +711,7 @@ def main():
         results[run_name].update({"rls": args.rls, "rls_ratio": args.rls_ratio, "rls_devices": args.rls_devices,
                                   "rls_parts": list(rls_parts), "rls_channel": args.rls_channel,
                                   "rls_model": args.rls_model, "rawboost_aug": args.rawboost_aug,
+                                  "rls_bank": args.rls_bank, "rls_p_measured": args.rls_p_measured if args.rls_bank else None,
                                   "select_last": args.select_last, "n_train_items": len(train_items)})
     if args.train_on == "remasc":
         results[run_name].update({f"remasc_{key}": sorted(val) if val else "all" for key, val in remasc_filter.items()})
