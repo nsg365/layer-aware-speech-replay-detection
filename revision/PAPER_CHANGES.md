@@ -114,3 +114,13 @@ model was under-trained (AUDIT (b)), so the first result alone would compare aga
 - Table 6: measured headphones 34.68 ± 0.54 / 28.06 ± 1.12 / 42.44 ± 2.50 / 46.31 ± 0.32 / 52.30 ± 0.23;
   half/half 33.73 ± 1.34 / 18.16 ± 0.79 / 45.78 ± 1.30 / 40.77 ± 1.58 / 46.34 ± 1.62.
 - Reference added: autoeq (GitHub, commit 7ae0f56, measurements by oratory1990).
+
+## Round 3 (2026-11-15): P4
+
+- C14 (P4): restricting RLS to small- or large-loudspeaker ranges raises 2017 V2 Eval EER from 15.4% to 29.9% /
+  29.5%; per 2017 device group each version catches its own device type (small: laptop/tablet/phone 5.4% vs full
+  RLS 10.7%, −5.3 pp CI [−8.8, −2.9]; but studio monitors 47.9% vs 15.9%) and misses the other (large: studio
+  monitors 18.7%, n.s. vs full; laptop/tablet/phone 38.5%). Real 2021 PA: small 36.7 vs 39.4 (p < 0.002), large 48.1.
+- Table 6 rows: small 28.91 ± 0.73 / 29.85 ± 0.49 / 41.19 ± 0.85 / 36.73 ± 1.29 / 45.82 ± 1.43; large 49.92 ± 0.41 /
+  29.50 ± 0.39 / 35.44 ± 0.88 / 48.05 ± 0.39 / 39.71 ± 0.76. Source: `revision/p4/paired.md`, `results.json`.
+- Deviation from the plan: per-group threshold-free EERs, not acceptance at the P3 thresholds (no 2017 Dev scores).

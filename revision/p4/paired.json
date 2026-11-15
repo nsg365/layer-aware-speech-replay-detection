@@ -1,0 +1,210 @@
+{
+ "rows": [
+  {
+   "A": "Small loudspeakers",
+   "B": "Full RLS",
+   "test": "2017_eval",
+   "eer_A": 29.85,
+   "eer_B": 15.41,
+   "diff": 14.44,
+   "ci_low": 5.31,
+   "ci_high": 26.09,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Small loudspeakers",
+   "B": "Full RLS",
+   "test": "remasc_eval",
+   "eer_A": 41.19,
+   "eer_B": 34.51,
+   "diff": 6.68,
+   "ci_low": 0.79,
+   "ci_high": 13.37,
+   "p": 0.014,
+   "p_text": "0.014"
+  },
+  {
+   "A": "Small loudspeakers",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 36.73,
+   "eer_B": 39.43,
+   "diff": -2.7,
+   "ci_low": -4.44,
+   "ci_high": -0.91,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Small loudspeakers",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 45.82,
+   "eer_B": 39.4,
+   "diff": 6.42,
+   "ci_low": 4.52,
+   "ci_high": 8.59,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Large loudspeakers",
+   "B": "Full RLS",
+   "test": "2017_eval",
+   "eer_A": 29.5,
+   "eer_B": 15.41,
+   "diff": 14.09,
+   "ci_low": 8.17,
+   "ci_high": 20.49,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Large loudspeakers",
+   "B": "Full RLS",
+   "test": "remasc_eval",
+   "eer_A": 35.44,
+   "eer_B": 34.51,
+   "diff": 0.93,
+   "ci_low": -3.12,
+   "ci_high": 9.55,
+   "p": 0.588,
+   "p_text": "0.588"
+  },
+  {
+   "A": "Large loudspeakers",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 48.05,
+   "eer_B": 39.43,
+   "diff": 8.62,
+   "ci_low": 7.16,
+   "ci_high": 9.94,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Large loudspeakers",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 39.71,
+   "eer_B": 39.4,
+   "diff": 0.3,
+   "ci_low": -1.02,
+   "ci_high": 1.41,
+   "p": 0.682,
+   "p_text": "0.682"
+  },
+  {
+   "A": "Small loudspeakers",
+   "B": "Large loudspeakers",
+   "test": "2017_eval",
+   "eer_A": 29.85,
+   "eer_B": 29.5,
+   "diff": 0.34,
+   "ci_low": -13.68,
+   "ci_high": 15.61,
+   "p": 0.976,
+   "p_text": "0.976"
+  },
+  {
+   "A": "Small loudspeakers",
+   "B": "Large loudspeakers",
+   "test": "remasc_eval",
+   "eer_A": 41.19,
+   "eer_B": 35.44,
+   "diff": 5.75,
+   "ci_low": -5.95,
+   "ci_high": 13.73,
+   "p": 0.55,
+   "p_text": "0.550"
+  },
+  {
+   "A": "Small loudspeakers",
+   "B": "Large loudspeakers",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 36.73,
+   "eer_B": 48.05,
+   "diff": -11.31,
+   "ci_low": -14.02,
+   "ci_high": -8.47,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Small loudspeakers",
+   "B": "Large loudspeakers",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 45.82,
+   "eer_B": 39.71,
+   "diff": 6.12,
+   "ci_low": 3.49,
+   "ci_high": 9.13,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  }
+ ],
+ "per_seed": {
+  "Small loudspeakers | 2017_eval": [
+   30.2,
+   29.29,
+   30.05
+  ],
+  "Small loudspeakers | remasc_eval": [
+   41.23,
+   42.02,
+   40.32
+  ],
+  "Small loudspeakers | 2021pa_hidden_trim": [
+   38.17,
+   36.37,
+   35.67
+  ],
+  "Small loudspeakers | 2021pa_hidden_notrim": [
+   44.18,
+   46.77,
+   46.52
+  ],
+  "Large loudspeakers | 2017_eval": [
+   29.89,
+   29.12,
+   29.49
+  ],
+  "Large loudspeakers | remasc_eval": [
+   35.03,
+   34.85,
+   36.45
+  ],
+  "Large loudspeakers | 2021pa_hidden_trim": [
+   47.76,
+   48.49,
+   47.89
+  ],
+  "Large loudspeakers | 2021pa_hidden_notrim": [
+   38.83,
+   40.12,
+   40.17
+  ],
+  "Full RLS | 2017_eval": [
+   14.79,
+   16.02,
+   15.42
+  ],
+  "Full RLS | remasc_eval": [
+   35.26,
+   35.55,
+   32.72
+  ],
+  "Full RLS | 2021pa_hidden_trim": [
+   40.09,
+   41.26,
+   36.95
+  ],
+  "Full RLS | 2021pa_hidden_notrim": [
+   38.63,
+   40.5,
+   39.08
+  ]
+ }
+}
