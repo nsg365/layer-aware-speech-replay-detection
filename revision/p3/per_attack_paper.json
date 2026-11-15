@@ -1,0 +1,1760 @@
+{
+  "asv_threshold": 0.356652,
+  "cm_frr_percent": 10.0,
+  "thresholds_from": null,
+  "2017_eval": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -9.1253431,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -7.8249941,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -8.8447086,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": 10.5128552,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": 11.8438161,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": 11.7423269,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -3.8965874,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -4.2361774,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -2.8445472,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -4.6107557,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -4.8307014,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -4.8215199
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 1058,
+        "asv_alone": 99.43,
+        "2019 PA": 89.45,
+        "2017 V2 train": 89.45,
+        "ReMASC Core": 89.6,
+        "RLS (simulation only)": 89.7
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 20838,
+        "asv_alone": 1.7,
+        "2019 PA": 1.51,
+        "2017 V2 train": 1.57,
+        "ReMASC Core": 1.55,
+        "RLS (simulation only)": 1.62
+      },
+      {
+        "group": "Studio monitors",
+        "trials": 4497,
+        "asv_alone": 98.69,
+        "2019 PA": 71.34,
+        "2017 V2 train": 61.92,
+        "ReMASC Core": 24.31,
+        "RLS (simulation only)": 23.28
+      },
+      {
+        "group": "PC / multimedia speakers",
+        "trials": 1752,
+        "asv_alone": 97.09,
+        "2019 PA": 71.12,
+        "2017 V2 train": 1.26,
+        "ReMASC Core": 0.29,
+        "RLS (simulation only)": 5.78
+      },
+      {
+        "group": "Laptop / tablet / phone speakers",
+        "trials": 4428,
+        "asv_alone": 77.37,
+        "2019 PA": 54.7,
+        "2017 V2 train": 1.75,
+        "ReMASC Core": 3.58,
+        "RLS (simulation only)": 7.76
+      },
+      {
+        "group": "Headphones",
+        "trials": 788,
+        "asv_alone": 97.08,
+        "2019 PA": 83.21,
+        "2017 V2 train": 73.05,
+        "ReMASC Core": 73.56,
+        "RLS (simulation only)": 50.85
+      },
+      {
+        "group": "Line output (no loudspeaker)",
+        "trials": 543,
+        "asv_alone": 99.45,
+        "2019 PA": 87.23,
+        "2017 V2 train": 93.12,
+        "ReMASC Core": 84.35,
+        "RLS (simulation only)": 82.5
+      },
+      {
+        "group": "P03 Genelec 8020C studio monitor",
+        "trials": 784,
+        "asv_alone": 98.09,
+        "2019 PA": 66.84,
+        "2017 V2 train": 42.98,
+        "ReMASC Core": 15.31,
+        "RLS (simulation only)": 44.35
+      },
+      {
+        "group": "P04 Genelec 8020C studio monitor (2 speakers)",
+        "trials": 181,
+        "asv_alone": 98.34,
+        "2019 PA": 62.25,
+        "2017 V2 train": 27.07,
+        "ReMASC Core": 14.18,
+        "RLS (simulation only)": 47.33
+      },
+      {
+        "group": "P05 Beyerdynamic DT 770 PRO headphones",
+        "trials": 454,
+        "asv_alone": 96.26,
+        "2019 PA": 92.14,
+        "2017 V2 train": 71.22,
+        "ReMASC Core": 77.68,
+        "RLS (simulation only)": 57.05
+      },
+      {
+        "group": "P07 Dynaudio BM5A speaker",
+        "trials": 430,
+        "asv_alone": 98.14,
+        "2019 PA": 34.42,
+        "2017 V2 train": 57.83,
+        "ReMASC Core": 37.05,
+        "RLS (simulation only)": 23.64
+      },
+      {
+        "group": "P08 HP Laptop internal speakers",
+        "trials": 113,
+        "asv_alone": 79.65,
+        "2019 PA": 77.58,
+        "2017 V2 train": 15.93,
+        "ReMASC Core": 31.27,
+        "RLS (simulation only)": 33.92
+      },
+      {
+        "group": "P09 VIFA M10MD-39-08 speaker",
+        "trials": 285,
+        "asv_alone": 99.3,
+        "2019 PA": 85.15,
+        "2017 V2 train": 56.49,
+        "ReMASC Core": 56.02,
+        "RLS (simulation only)": 30.88
+      },
+      {
+        "group": "P10 ACER netbook internal speakers",
+        "trials": 1138,
+        "asv_alone": 85.59,
+        "2019 PA": 32.75,
+        "2017 V2 train": 0.0,
+        "ReMASC Core": 0.0,
+        "RLS (simulation only)": 0.21
+      },
+      {
+        "group": "P11 BQ Aquaris M5 smartphone",
+        "trials": 22,
+        "asv_alone": 95.45,
+        "2019 PA": 48.48,
+        "2017 V2 train": 0.0,
+        "ReMASC Core": 1.52,
+        "RLS (simulation only)": 0.0
+      },
+      {
+        "group": "P12 Logitech low quality speakers",
+        "trials": 724,
+        "asv_alone": 96.41,
+        "2019 PA": 59.71,
+        "2017 V2 train": 0.0,
+        "ReMASC Core": 0.0,
+        "RLS (simulation only)": 0.97
+      },
+      {
+        "group": "P13 Desktop PC line output",
+        "trials": 182,
+        "asv_alone": 99.45,
+        "2019 PA": 81.68,
+        "2017 V2 train": 92.67,
+        "ReMASC Core": 83.7,
+        "RLS (simulation only)": 90.84
+      },
+      {
+        "group": "P14 Labtec LCS-1050 speakers",
+        "trials": 722,
+        "asv_alone": 97.78,
+        "2019 PA": 85.23,
+        "2017 V2 train": 1.94,
+        "ReMASC Core": 0.42,
+        "RLS (simulation only)": 11.82
+      },
+      {
+        "group": "P15 Edirol MA-15D studio monitor",
+        "trials": 1090,
+        "asv_alone": 98.81,
+        "2019 PA": 78.56,
+        "2017 V2 train": 66.15,
+        "ReMASC Core": 0.15,
+        "RLS (simulation only)": 18.81
+      },
+      {
+        "group": "P16 Lenovo Ideatab S6000-H tablet",
+        "trials": 183,
+        "asv_alone": 87.98,
+        "2019 PA": 83.61,
+        "2017 V2 train": 1.82,
+        "ReMASC Core": 2.19,
+        "RLS (simulation only)": 12.57
+      },
+      {
+        "group": "P17 Logitech S120 multimedia speakers",
+        "trials": 184,
+        "asv_alone": 97.28,
+        "2019 PA": 65.22,
+        "2017 V2 train": 0.0,
+        "ReMASC Core": 0.36,
+        "RLS (simulation only)": 4.53
+      },
+      {
+        "group": "P18 MacBook pro internal speakers",
+        "trials": 97,
+        "asv_alone": 82.47,
+        "2019 PA": 82.47,
+        "2017 V2 train": 2.06,
+        "ReMASC Core": 7.56,
+        "RLS (simulation only)": 11.34
+      },
+      {
+        "group": "P19 Altec lansing Orbit USB iML227 portable speaker",
+        "trials": 122,
+        "asv_alone": 96.72,
+        "2019 PA": 64.21,
+        "2017 V2 train": 6.56,
+        "ReMASC Core": 1.09,
+        "RLS (simulation only)": 0.55
+      },
+      {
+        "group": "P20 Samsung GT-I9100 smartphone",
+        "trials": 1341,
+        "asv_alone": 69.95,
+        "2019 PA": 59.23,
+        "2017 V2 train": 0.82,
+        "ReMASC Core": 4.92,
+        "RLS (simulation only)": 9.45
+      },
+      {
+        "group": "P21 Samsung GT-P6200 tablet",
+        "trials": 1534,
+        "asv_alone": 75.75,
+        "2019 PA": 60.23,
+        "2017 V2 train": 2.82,
+        "ReMASC Core": 2.96,
+        "RLS (simulation only)": 9.28
+      },
+      {
+        "group": "P22 Behringer Truth B2030A studio monitor",
+        "trials": 1381,
+        "asv_alone": 98.99,
+        "2019 PA": 71.59,
+        "2017 V2 train": 69.06,
+        "ReMASC Core": 36.95,
+        "RLS (simulation only)": 15.66
+      },
+      {
+        "group": "P23 Focusrite Scarlett 2i2 audio interface line output",
+        "trials": 183,
+        "asv_alone": 99.45,
+        "2019 PA": 89.62,
+        "2017 V2 train": 93.62,
+        "ReMASC Core": 86.34,
+        "RLS (simulation only)": 85.79
+      },
+      {
+        "group": "P24 Focusrite Scarlett 2i4 audio interface line output",
+        "trials": 178,
+        "asv_alone": 99.44,
+        "2019 PA": 90.45,
+        "2017 V2 train": 93.07,
+        "ReMASC Core": 82.96,
+        "RLS (simulation only)": 70.6
+      },
+      {
+        "group": "P25 Genelec 6010A studio monitor",
+        "trials": 346,
+        "asv_alone": 98.84,
+        "2019 PA": 97.01,
+        "2017 V2 train": 90.75,
+        "ReMASC Core": 33.72,
+        "RLS (simulation only)": 0.77
+      },
+      {
+        "group": "P26 AKG K242HD Headset",
+        "trials": 334,
+        "asv_alone": 98.2,
+        "2019 PA": 71.06,
+        "2017 V2 train": 75.55,
+        "ReMASC Core": 67.96,
+        "RLS (simulation only)": 42.42
+      },
+      {
+        "group": "All replays",
+        "trials": 12008,
+        "asv_alone": 90.52,
+        "2019 PA": 66.67,
+        "2017 V2 train": 33.02,
+        "ReMASC Core": 19.11,
+        "RLS (simulation only)": 19.49
+      }
+    ]
+  },
+  "2017_eval_env": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -9.1253431,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -7.8249941,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -8.8447086,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": 10.5128552,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": 11.8438161,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": 11.7423269,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -3.8965874,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -4.2361774,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -2.8445472,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -4.6107557,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -4.8307014,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -4.8215199
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 1058,
+        "asv_alone": 99.43,
+        "2019 PA": 89.45,
+        "2017 V2 train": 89.45,
+        "ReMASC Core": 89.6,
+        "RLS (simulation only)": 89.7
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 20838,
+        "asv_alone": 1.7,
+        "2019 PA": 1.51,
+        "2017 V2 train": 1.57,
+        "ReMASC Core": 1.55,
+        "RLS (simulation only)": 1.62
+      },
+      {
+        "group": "Anechoic room / studio",
+        "trials": 1090,
+        "asv_alone": 98.81,
+        "2019 PA": 78.56,
+        "2017 V2 train": 66.15,
+        "ReMASC Core": 0.15,
+        "RLS (simulation only)": 18.81
+      },
+      {
+        "group": "Home",
+        "trials": 3323,
+        "asv_alone": 79.3,
+        "2019 PA": 68.44,
+        "2017 V2 train": 17.72,
+        "ReMASC Core": 13.47,
+        "RLS (simulation only)": 10.25
+      },
+      {
+        "group": "Office",
+        "trials": 6013,
+        "asv_alone": 95.28,
+        "2019 PA": 62.2,
+        "2017 V2 train": 32.16,
+        "ReMASC Core": 19.56,
+        "RLS (simulation only)": 18.56
+      },
+      {
+        "group": "Balcony (outdoor)",
+        "trials": 754,
+        "asv_alone": 80.37,
+        "2019 PA": 55.53,
+        "2017 V2 train": 7.25,
+        "ReMASC Core": 6.81,
+        "RLS (simulation only)": 18.97
+      },
+      {
+        "group": "Canteen",
+        "trials": 285,
+        "asv_alone": 99.3,
+        "2019 PA": 85.15,
+        "2017 V2 train": 56.49,
+        "ReMASC Core": 56.02,
+        "RLS (simulation only)": 30.88
+      },
+      {
+        "group": "Analog wire (no acoustic path)",
+        "trials": 543,
+        "asv_alone": 99.45,
+        "2019 PA": 87.23,
+        "2017 V2 train": 93.12,
+        "ReMASC Core": 84.35,
+        "RLS (simulation only)": 82.5
+      }
+    ]
+  },
+  "2017_eval_rec": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -9.1253431,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -7.8249941,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -8.8447086,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": 10.5128552,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": 11.8438161,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": 11.7423269,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -3.8965874,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -4.2361774,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -2.8445472,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -4.6107557,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -4.8307014,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -4.8215199
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 1058,
+        "asv_alone": 99.43,
+        "2019 PA": 89.45,
+        "2017 V2 train": 89.45,
+        "ReMASC Core": 89.6,
+        "RLS (simulation only)": 89.7
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 20838,
+        "asv_alone": 1.7,
+        "2019 PA": 1.51,
+        "2017 V2 train": 1.57,
+        "ReMASC Core": 1.55,
+        "RLS (simulation only)": 1.62
+      },
+      {
+        "group": "Smartphone / tablet",
+        "trials": 5092,
+        "asv_alone": 88.35,
+        "2019 PA": 67.16,
+        "2017 V2 train": 24.08,
+        "ReMASC Core": 5.64,
+        "RLS (simulation only)": 12.76
+      },
+      {
+        "group": "Studio microphone / handy recorder",
+        "trials": 4581,
+        "asv_alone": 92.16,
+        "2019 PA": 69.82,
+        "2017 V2 train": 39.41,
+        "ReMASC Core": 23.92,
+        "RLS (simulation only)": 20.41
+      },
+      {
+        "group": "Headset / lavalier / webcam / PC input",
+        "trials": 1974,
+        "asv_alone": 90.68,
+        "2019 PA": 53.8,
+        "2017 V2 train": 30.24,
+        "ReMASC Core": 30.67,
+        "RLS (simulation only)": 23.98
+      },
+      {
+        "group": "Line input (no microphone)",
+        "trials": 361,
+        "asv_alone": 99.45,
+        "2019 PA": 90.03,
+        "2017 V2 train": 93.35,
+        "ReMASC Core": 84.67,
+        "RLS (simulation only)": 78.3
+      }
+    ]
+  },
+  "2019_dev": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 0
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -2.8787135999999998,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -3.4256555999999994,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -4.2001881999999995,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": -0.6459754999999989,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -4.017555799999998,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -3.836435,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -16.4877285,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -17.149988999999998,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -17.096773299999995
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2700,
+        "asv_alone": 95.7,
+        "2019 PA": 86.22,
+        "2017 V2 train": 86.86,
+        "ReMASC Core": 86.44
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 14040,
+        "asv_alone": 3.12,
+        "2019 PA": 2.95,
+        "2017 V2 train": 2.74,
+        "ReMASC Core": 2.34
+      },
+      {
+        "group": "AA (recorded close, high-quality loudspeaker)",
+        "trials": 3572,
+        "asv_alone": 84.41,
+        "2019 PA": 50.79,
+        "2017 V2 train": 75.52,
+        "ReMASC Core": 76.32
+      },
+      {
+        "group": "AB (recorded close, medium-quality loudspeaker)",
+        "trials": 3572,
+        "asv_alone": 82.78,
+        "2019 PA": 5.83,
+        "2017 V2 train": 53.57,
+        "ReMASC Core": 69.25
+      },
+      {
+        "group": "AC (recorded close, low-quality loudspeaker)",
+        "trials": 3572,
+        "asv_alone": 76.09,
+        "2019 PA": 2.55,
+        "2017 V2 train": 32.08,
+        "ReMASC Core": 62.31
+      },
+      {
+        "group": "BA (recorded medium, high-quality loudspeaker)",
+        "trials": 1928,
+        "asv_alone": 74.48,
+        "2019 PA": 20.7,
+        "2017 V2 train": 61.05,
+        "ReMASC Core": 58.33
+      },
+      {
+        "group": "BB (recorded medium, medium-quality loudspeaker)",
+        "trials": 1928,
+        "asv_alone": 72.56,
+        "2019 PA": 2.4,
+        "2017 V2 train": 43.98,
+        "ReMASC Core": 56.28
+      },
+      {
+        "group": "BC (recorded medium, low-quality loudspeaker)",
+        "trials": 1928,
+        "asv_alone": 64.68,
+        "2019 PA": 0.8,
+        "2017 V2 train": 24.05,
+        "ReMASC Core": 50.81
+      },
+      {
+        "group": "CA (recorded far, high-quality loudspeaker)",
+        "trials": 2600,
+        "asv_alone": 69.15,
+        "2019 PA": 11.47,
+        "2017 V2 train": 55.14,
+        "ReMASC Core": 51.13
+      },
+      {
+        "group": "CB (recorded far, medium-quality loudspeaker)",
+        "trials": 2600,
+        "asv_alone": 66.08,
+        "2019 PA": 2.17,
+        "2017 V2 train": 38.13,
+        "ReMASC Core": 50.22
+      },
+      {
+        "group": "CC (recorded far, low-quality loudspeaker)",
+        "trials": 2600,
+        "asv_alone": 57.08,
+        "2019 PA": 0.73,
+        "2017 V2 train": 19.33,
+        "ReMASC Core": 43.32
+      },
+      {
+        "group": "All replays",
+        "trials": 24300,
+        "asv_alone": 73.14,
+        "2019 PA": 12.13,
+        "2017 V2 train": 45.98,
+        "ReMASC Core": 59.16
+      }
+    ]
+  },
+  "remasc_eval": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -7.6325064000000005,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -6.3959196,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -7.2504409,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": -9.0261356,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -9.7894296,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -9.6752096,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -5.3208063999999995,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.503043999999999,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -4.427966199999999,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -5.5597659,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -5.4754121,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -6.4055201
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2018,
+        "asv_alone": 88.16,
+        "2019 PA": 80.91,
+        "2017 V2 train": 78.91,
+        "ReMASC Core": 81.95,
+        "RLS (simulation only)": 81.78
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 19062,
+        "asv_alone": 0.31,
+        "2019 PA": 0.27,
+        "2017 V2 train": 0.24,
+        "ReMASC Core": 0.27,
+        "RLS (simulation only)": 0.29
+      },
+      {
+        "group": "All replays",
+        "trials": 5306,
+        "asv_alone": 73.56,
+        "2019 PA": 51.68,
+        "2017 V2 train": 54.29,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 56.73
+      }
+    ]
+  },
+  "remasc_eval_env": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -7.6325064000000005,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -6.3959196,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -7.2504409,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": -9.0261356,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -9.7894296,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -9.6752096,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -5.3208063999999995,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.503043999999999,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -4.427966199999999,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -5.5597659,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -5.4754121,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -6.4055201
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2018,
+        "asv_alone": 88.16,
+        "2019 PA": 80.91,
+        "2017 V2 train": 78.91,
+        "ReMASC Core": 81.95,
+        "RLS (simulation only)": 81.78
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 19062,
+        "asv_alone": 0.31,
+        "2019 PA": 0.27,
+        "2017 V2 train": 0.24,
+        "ReMASC Core": 0.27,
+        "RLS (simulation only)": 0.29
+      },
+      {
+        "group": "env 1 outdoor",
+        "trials": 453,
+        "asv_alone": 86.53,
+        "2019 PA": 56.88,
+        "2017 V2 train": 82.63,
+        "ReMASC Core": 3.97,
+        "RLS (simulation only)": 35.76
+      },
+      {
+        "group": "env 2 indoor 1",
+        "trials": 2296,
+        "asv_alone": 71.82,
+        "2019 PA": 49.1,
+        "2017 V2 train": 46.43,
+        "ReMASC Core": 6.4,
+        "RLS (simulation only)": 55.55
+      },
+      {
+        "group": "env 3 indoor 2",
+        "trials": 957,
+        "asv_alone": 86.52,
+        "2019 PA": 57.65,
+        "2017 V2 train": 71.06,
+        "ReMASC Core": 3.07,
+        "RLS (simulation only)": 75.83
+      },
+      {
+        "group": "env 4 vehicle",
+        "trials": 1600,
+        "asv_alone": 64.62,
+        "2019 PA": 50.33,
+        "2017 V2 train": 47.52,
+        "ReMASC Core": 4.67,
+        "RLS (simulation only)": 52.96
+      },
+      {
+        "group": "All replays",
+        "trials": 5306,
+        "asv_alone": 73.56,
+        "2019 PA": 51.68,
+        "2017 V2 train": 54.29,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 56.73
+      }
+    ]
+  },
+  "remasc_eval_playback": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -7.6325064000000005,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -6.3959196,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -7.2504409,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": -9.0261356,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -9.7894296,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -9.6752096,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -5.3208063999999995,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.503043999999999,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -4.427966199999999,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -5.5597659,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -5.4754121,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -6.4055201
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2018,
+        "asv_alone": 88.16,
+        "2019 PA": 80.91,
+        "2017 V2 train": 78.91,
+        "ReMASC Core": 81.95,
+        "RLS (simulation only)": 81.78
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 19062,
+        "asv_alone": 0.31,
+        "2019 PA": 0.27,
+        "2017 V2 train": 0.24,
+        "ReMASC Core": 0.27,
+        "RLS (simulation only)": 0.29
+      },
+      {
+        "group": "playback 1 ATH-AD700X headphones",
+        "trials": 1016,
+        "asv_alone": 89.57,
+        "2019 PA": 59.38,
+        "2017 V2 train": 74.28,
+        "ReMASC Core": 10.7,
+        "RLS (simulation only)": 76.97
+      },
+      {
+        "group": "playback 2 iPod Touch",
+        "trials": 965,
+        "asv_alone": 66.74,
+        "2019 PA": 33.44,
+        "2017 V2 train": 51.92,
+        "ReMASC Core": 6.49,
+        "RLS (simulation only)": 60.38
+      },
+      {
+        "group": "playback 3 Sony SRS-X11",
+        "trials": 1283,
+        "asv_alone": 70.23,
+        "2019 PA": 50.71,
+        "2017 V2 train": 54.85,
+        "ReMASC Core": 1.95,
+        "RLS (simulation only)": 44.35
+      },
+      {
+        "group": "playback 4 Sony SRS-X5",
+        "trials": 1547,
+        "asv_alone": 70.46,
+        "2019 PA": 53.67,
+        "2017 V2 train": 40.66,
+        "ReMASC Core": 2.33,
+        "RLS (simulation only)": 50.76
+      },
+      {
+        "group": "playback 5 vehicle speaker",
+        "trials": 495,
+        "asv_alone": 72.32,
+        "2019 PA": 67.68,
+        "2017 V2 train": 59.06,
+        "ReMASC Core": 7.41,
+        "RLS (simulation only)": 58.86
+      },
+      {
+        "group": "All replays",
+        "trials": 5306,
+        "asv_alone": 73.56,
+        "2019 PA": 51.68,
+        "2017 V2 train": 54.29,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 56.73
+      }
+    ]
+  },
+  "remasc_eval_recorder": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -7.6325064000000005,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -6.3959196,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -7.2504409,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": -9.0261356,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -9.7894296,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -9.6752096,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -5.3208063999999995,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.503043999999999,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -4.427966199999999,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -5.5597659,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -5.4754121,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -6.4055201
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 2018,
+        "asv_alone": 88.16,
+        "2019 PA": 80.91,
+        "2017 V2 train": 78.91,
+        "ReMASC Core": 81.95,
+        "RLS (simulation only)": 81.78
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 19062,
+        "asv_alone": 0.31,
+        "2019 PA": 0.27,
+        "2017 V2 train": 0.24,
+        "ReMASC Core": 0.27,
+        "RLS (simulation only)": 0.29
+      },
+      {
+        "group": "recorder 1 Google AIY",
+        "trials": 1237,
+        "asv_alone": 64.51,
+        "2019 PA": 51.6,
+        "2017 V2 train": 45.0,
+        "ReMASC Core": 2.83,
+        "RLS (simulation only)": 38.64
+      },
+      {
+        "group": "recorder 2 ReSpeaker 4-mic linear",
+        "trials": 1367,
+        "asv_alone": 77.83,
+        "2019 PA": 60.38,
+        "2017 V2 train": 71.03,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 54.94
+      },
+      {
+        "group": "recorder 3 ReSpeaker Core v2.0",
+        "trials": 1337,
+        "asv_alone": 74.94,
+        "2019 PA": 58.49,
+        "2017 V2 train": 61.53,
+        "ReMASC Core": 4.56,
+        "RLS (simulation only)": 65.07
+      },
+      {
+        "group": "recorder 4 Amlogic A113X1",
+        "trials": 1365,
+        "asv_alone": 76.12,
+        "2019 PA": 36.36,
+        "2017 V2 train": 38.85,
+        "ReMASC Core": 7.59,
+        "RLS (simulation only)": 66.76
+      },
+      {
+        "group": "All replays",
+        "trials": 5306,
+        "asv_alone": 73.56,
+        "2019 PA": 51.68,
+        "2017 V2 train": 54.29,
+        "ReMASC Core": 5.07,
+        "RLS (simulation only)": 56.73
+      }
+    ]
+  },
+  "2021pa_hidden_trim_attack": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -9.026558,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -8.6551788,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -11.4836924,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": -1.4459573999999986,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.0650268,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -4.5262915999999995,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -15.837029999999999,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -18.8318442,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -21.7853702,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -11.987635,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -12.283629,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -10.1884214
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.76,
+        "2019 PA": 89.8,
+        "2017 V2 train": 89.81,
+        "ReMASC Core": 89.78,
+        "RLS (simulation only)": 89.89
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 596970,
+        "asv_alone": 1.36,
+        "2019 PA": 1.22,
+        "2017 V2 train": 1.27,
+        "ReMASC Core": 1.24,
+        "RLS (simulation only)": 1.27
+      },
+      {
+        "group": "attacker distance + replay device c2s2",
+        "trials": 5760,
+        "asv_alone": 97.26,
+        "2019 PA": 88.59,
+        "2017 V2 train": 51.67,
+        "ReMASC Core": 64.92,
+        "RLS (simulation only)": 74.99
+      },
+      {
+        "group": "attacker distance + replay device c2s3",
+        "trials": 6480,
+        "asv_alone": 97.28,
+        "2019 PA": 89.08,
+        "2017 V2 train": 48.02,
+        "ReMASC Core": 60.85,
+        "RLS (simulation only)": 71.17
+      },
+      {
+        "group": "attacker distance + replay device c2s4",
+        "trials": 6480,
+        "asv_alone": 96.53,
+        "2019 PA": 92.48,
+        "2017 V2 train": 50.24,
+        "ReMASC Core": 70.31,
+        "RLS (simulation only)": 78.2
+      },
+      {
+        "group": "attacker distance + replay device c3s2",
+        "trials": 6480,
+        "asv_alone": 99.09,
+        "2019 PA": 71.28,
+        "2017 V2 train": 66.31,
+        "ReMASC Core": 60.31,
+        "RLS (simulation only)": 80.94
+      },
+      {
+        "group": "attacker distance + replay device c3s3",
+        "trials": 6480,
+        "asv_alone": 99.23,
+        "2019 PA": 63.43,
+        "2017 V2 train": 63.77,
+        "ReMASC Core": 59.51,
+        "RLS (simulation only)": 76.26
+      },
+      {
+        "group": "attacker distance + replay device c3s4",
+        "trials": 6480,
+        "asv_alone": 98.81,
+        "2019 PA": 71.69,
+        "2017 V2 train": 65.2,
+        "ReMASC Core": 72.41,
+        "RLS (simulation only)": 83.04
+      },
+      {
+        "group": "attacker distance + replay device c4s2",
+        "trials": 7200,
+        "asv_alone": 99.4,
+        "2019 PA": 79.09,
+        "2017 V2 train": 68.5,
+        "ReMASC Core": 69.69,
+        "RLS (simulation only)": 79.08
+      },
+      {
+        "group": "attacker distance + replay device c4s3",
+        "trials": 6480,
+        "asv_alone": 99.31,
+        "2019 PA": 66.59,
+        "2017 V2 train": 68.88,
+        "ReMASC Core": 71.74,
+        "RLS (simulation only)": 75.33
+      },
+      {
+        "group": "attacker distance + replay device c4s4",
+        "trials": 6480,
+        "asv_alone": 99.35,
+        "2019 PA": 77.31,
+        "2017 V2 train": 66.5,
+        "ReMASC Core": 80.94,
+        "RLS (simulation only)": 82.03
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 98.5,
+        "2019 PA": 77.61,
+        "2017 V2 train": 61.22,
+        "ReMASC Core": 67.91,
+        "RLS (simulation only)": 77.94
+      }
+    ]
+  },
+  "2021pa_hidden_trim_distance": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -9.026558,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -8.6551788,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -11.4836924,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": -1.4459573999999986,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.0650268,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -4.5262915999999995,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -15.837029999999999,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -18.8318442,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -21.7853702,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -11.987635,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -12.283629,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -10.1884214
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.76,
+        "2019 PA": 89.8,
+        "2017 V2 train": 89.81,
+        "ReMASC Core": 89.78,
+        "RLS (simulation only)": 89.89
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 596970,
+        "asv_alone": 1.36,
+        "2019 PA": 1.22,
+        "2017 V2 train": 1.27,
+        "ReMASC Core": 1.24,
+        "RLS (simulation only)": 1.27
+      },
+      {
+        "group": "attacker-to-talker distance c2",
+        "trials": 18720,
+        "asv_alone": 97.01,
+        "2019 PA": 90.11,
+        "2017 V2 train": 49.91,
+        "ReMASC Core": 65.38,
+        "RLS (simulation only)": 74.78
+      },
+      {
+        "group": "attacker-to-talker distance c3",
+        "trials": 19440,
+        "asv_alone": 99.04,
+        "2019 PA": 68.8,
+        "2017 V2 train": 65.09,
+        "ReMASC Core": 64.08,
+        "RLS (simulation only)": 80.08
+      },
+      {
+        "group": "attacker-to-talker distance c4",
+        "trials": 20160,
+        "asv_alone": 99.36,
+        "2019 PA": 74.5,
+        "2017 V2 train": 67.98,
+        "ReMASC Core": 73.97,
+        "RLS (simulation only)": 78.82
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 98.5,
+        "2019 PA": 77.61,
+        "2017 V2 train": 61.22,
+        "ReMASC Core": 67.91,
+        "RLS (simulation only)": 77.94
+      }
+    ]
+  },
+  "2021pa_hidden_trim_device": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -9.026558,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -8.6551788,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -11.4836924,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": -1.4459573999999986,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.0650268,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -4.5262915999999995,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -15.837029999999999,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -18.8318442,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -21.7853702,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -11.987635,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -12.283629,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -10.1884214
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.76,
+        "2019 PA": 89.8,
+        "2017 V2 train": 89.81,
+        "ReMASC Core": 89.78,
+        "RLS (simulation only)": 89.89
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 596970,
+        "asv_alone": 1.36,
+        "2019 PA": 1.22,
+        "2017 V2 train": 1.27,
+        "ReMASC Core": 1.24,
+        "RLS (simulation only)": 1.27
+      },
+      {
+        "group": "replay device s2",
+        "trials": 19440,
+        "asv_alone": 98.66,
+        "2019 PA": 79.3,
+        "2017 V2 train": 62.78,
+        "ReMASC Core": 65.15,
+        "RLS (simulation only)": 78.49
+      },
+      {
+        "group": "replay device s3",
+        "trials": 19440,
+        "asv_alone": 98.61,
+        "2019 PA": 73.03,
+        "2017 V2 train": 60.22,
+        "ReMASC Core": 64.04,
+        "RLS (simulation only)": 74.25
+      },
+      {
+        "group": "replay device s4",
+        "trials": 19440,
+        "asv_alone": 98.23,
+        "2019 PA": 80.49,
+        "2017 V2 train": 60.64,
+        "ReMASC Core": 74.56,
+        "RLS (simulation only)": 81.09
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 98.5,
+        "2019 PA": 77.61,
+        "2017 V2 train": 61.22,
+        "ReMASC Core": 67.91,
+        "RLS (simulation only)": 77.94
+      }
+    ]
+  },
+  "2021pa_hidden_trim_room": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -9.026558,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -8.6551788,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -11.4836924,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": -1.4459573999999986,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.0650268,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -4.5262915999999995,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -15.837029999999999,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -18.8318442,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -21.7853702,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -11.987635,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -12.283629,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -10.1884214
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.76,
+        "2019 PA": 89.8,
+        "2017 V2 train": 89.81,
+        "ReMASC Core": 89.78,
+        "RLS (simulation only)": 89.89
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 596970,
+        "asv_alone": 1.36,
+        "2019 PA": 1.22,
+        "2017 V2 train": 1.27,
+        "ReMASC Core": 1.24,
+        "RLS (simulation only)": 1.27
+      },
+      {
+        "group": "attacker room r1",
+        "trials": 6480,
+        "asv_alone": 98.83,
+        "2019 PA": 87.07,
+        "2017 V2 train": 54.28,
+        "ReMASC Core": 67.16,
+        "RLS (simulation only)": 75.88
+      },
+      {
+        "group": "attacker room r2",
+        "trials": 6480,
+        "asv_alone": 98.97,
+        "2019 PA": 81.52,
+        "2017 V2 train": 52.27,
+        "ReMASC Core": 70.59,
+        "RLS (simulation only)": 82.28
+      },
+      {
+        "group": "attacker room r3",
+        "trials": 6480,
+        "asv_alone": 96.37,
+        "2019 PA": 76.33,
+        "2017 V2 train": 43.36,
+        "ReMASC Core": 71.2,
+        "RLS (simulation only)": 80.05
+      },
+      {
+        "group": "attacker room r4",
+        "trials": 6480,
+        "asv_alone": 99.03,
+        "2019 PA": 80.51,
+        "2017 V2 train": 73.85,
+        "ReMASC Core": 60.09,
+        "RLS (simulation only)": 75.61
+      },
+      {
+        "group": "attacker room r5",
+        "trials": 6480,
+        "asv_alone": 99.1,
+        "2019 PA": 76.92,
+        "2017 V2 train": 70.85,
+        "ReMASC Core": 61.73,
+        "RLS (simulation only)": 76.15
+      },
+      {
+        "group": "attacker room r6",
+        "trials": 6480,
+        "asv_alone": 98.06,
+        "2019 PA": 75.62,
+        "2017 V2 train": 61.49,
+        "ReMASC Core": 72.36,
+        "RLS (simulation only)": 81.46
+      },
+      {
+        "group": "attacker room r7",
+        "trials": 6480,
+        "asv_alone": 99.23,
+        "2019 PA": 77.39,
+        "2017 V2 train": 64.38,
+        "ReMASC Core": 62.99,
+        "RLS (simulation only)": 79.29
+      },
+      {
+        "group": "attacker room r8",
+        "trials": 6480,
+        "asv_alone": 98.64,
+        "2019 PA": 74.96,
+        "2017 V2 train": 57.95,
+        "ReMASC Core": 69.04,
+        "RLS (simulation only)": 76.44
+      },
+      {
+        "group": "attacker room r9",
+        "trials": 6480,
+        "asv_alone": 98.27,
+        "2019 PA": 68.16,
+        "2017 V2 train": 72.51,
+        "ReMASC Core": 76.06,
+        "RLS (simulation only)": 74.34
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 98.5,
+        "2019 PA": 77.61,
+        "2017 V2 train": 61.22,
+        "ReMASC Core": 67.91,
+        "RLS (simulation only)": 77.94
+      }
+    ]
+  },
+  "2021pa_hidden_notrim_attack": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -6.8305686,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.9505918,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -8.5530214,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": 7.948040400000001,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": 0.9654678000000002,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": 3.4006864,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -13.5111628,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -18.5409508,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -18.677421000000002,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -8.7894378,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -8.9669554,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -9.0751326
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.92,
+        "2019 PA": 89.91,
+        "2017 V2 train": 89.95,
+        "ReMASC Core": 89.91,
+        "RLS (simulation only)": 89.91
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 596970,
+        "asv_alone": 1.53,
+        "2019 PA": 1.4,
+        "2017 V2 train": 1.41,
+        "ReMASC Core": 1.37,
+        "RLS (simulation only)": 1.4
+      },
+      {
+        "group": "attacker distance + replay device c2s2",
+        "trials": 5760,
+        "asv_alone": 98.58,
+        "2019 PA": 92.83,
+        "2017 V2 train": 48.77,
+        "ReMASC Core": 52.73,
+        "RLS (simulation only)": 64.91
+      },
+      {
+        "group": "attacker distance + replay device c2s3",
+        "trials": 6480,
+        "asv_alone": 98.07,
+        "2019 PA": 91.88,
+        "2017 V2 train": 37.34,
+        "ReMASC Core": 45.23,
+        "RLS (simulation only)": 71.99
+      },
+      {
+        "group": "attacker distance + replay device c2s4",
+        "trials": 6480,
+        "asv_alone": 98.27,
+        "2019 PA": 94.78,
+        "2017 V2 train": 37.49,
+        "ReMASC Core": 55.05,
+        "RLS (simulation only)": 72.82
+      },
+      {
+        "group": "attacker distance + replay device c3s2",
+        "trials": 6480,
+        "asv_alone": 99.65,
+        "2019 PA": 78.37,
+        "2017 V2 train": 57.57,
+        "ReMASC Core": 54.17,
+        "RLS (simulation only)": 73.46
+      },
+      {
+        "group": "attacker distance + replay device c3s3",
+        "trials": 6480,
+        "asv_alone": 99.65,
+        "2019 PA": 72.23,
+        "2017 V2 train": 55.02,
+        "ReMASC Core": 52.47,
+        "RLS (simulation only)": 79.22
+      },
+      {
+        "group": "attacker distance + replay device c3s4",
+        "trials": 6480,
+        "asv_alone": 99.61,
+        "2019 PA": 78.43,
+        "2017 V2 train": 56.95,
+        "ReMASC Core": 62.64,
+        "RLS (simulation only)": 77.1
+      },
+      {
+        "group": "attacker distance + replay device c4s2",
+        "trials": 7200,
+        "asv_alone": 99.79,
+        "2019 PA": 86.85,
+        "2017 V2 train": 65.66,
+        "ReMASC Core": 62.99,
+        "RLS (simulation only)": 64.56
+      },
+      {
+        "group": "attacker distance + replay device c4s3",
+        "trials": 6480,
+        "asv_alone": 99.81,
+        "2019 PA": 78.6,
+        "2017 V2 train": 65.49,
+        "ReMASC Core": 64.93,
+        "RLS (simulation only)": 75.98
+      },
+      {
+        "group": "attacker distance + replay device c4s4",
+        "trials": 6480,
+        "asv_alone": 99.81,
+        "2019 PA": 85.35,
+        "2017 V2 train": 63.54,
+        "ReMASC Core": 72.77,
+        "RLS (simulation only)": 75.87
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 99.26,
+        "2019 PA": 84.3,
+        "2017 V2 train": 54.41,
+        "ReMASC Core": 58.24,
+        "RLS (simulation only)": 72.87
+      }
+    ]
+  },
+  "2021pa_hidden_notrim_distance": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -6.8305686,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.9505918,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -8.5530214,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": 7.948040400000001,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": 0.9654678000000002,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": 3.4006864,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -13.5111628,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -18.5409508,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -18.677421000000002,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -8.7894378,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -8.9669554,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -9.0751326
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.92,
+        "2019 PA": 89.91,
+        "2017 V2 train": 89.95,
+        "ReMASC Core": 89.91,
+        "RLS (simulation only)": 89.91
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 596970,
+        "asv_alone": 1.53,
+        "2019 PA": 1.4,
+        "2017 V2 train": 1.41,
+        "ReMASC Core": 1.37,
+        "RLS (simulation only)": 1.4
+      },
+      {
+        "group": "attacker-to-talker distance c2",
+        "trials": 18720,
+        "asv_alone": 98.3,
+        "2019 PA": 93.18,
+        "2017 V2 train": 40.91,
+        "ReMASC Core": 50.94,
+        "RLS (simulation only)": 70.1
+      },
+      {
+        "group": "attacker-to-talker distance c3",
+        "trials": 19440,
+        "asv_alone": 99.63,
+        "2019 PA": 76.34,
+        "2017 V2 train": 56.52,
+        "ReMASC Core": 56.42,
+        "RLS (simulation only)": 76.59
+      },
+      {
+        "group": "attacker-to-talker distance c4",
+        "trials": 20160,
+        "asv_alone": 99.81,
+        "2019 PA": 83.72,
+        "2017 V2 train": 64.92,
+        "ReMASC Core": 66.76,
+        "RLS (simulation only)": 71.87
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 99.26,
+        "2019 PA": 84.3,
+        "2017 V2 train": 54.41,
+        "ReMASC Core": 58.24,
+        "RLS (simulation only)": 72.87
+      }
+    ]
+  },
+  "2021pa_hidden_notrim_device": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -6.8305686,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.9505918,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -8.5530214,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": 7.948040400000001,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": 0.9654678000000002,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": 3.4006864,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -13.5111628,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -18.5409508,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -18.677421000000002,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -8.7894378,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -8.9669554,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -9.0751326
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.92,
+        "2019 PA": 89.91,
+        "2017 V2 train": 89.95,
+        "ReMASC Core": 89.91,
+        "RLS (simulation only)": 89.91
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 596970,
+        "asv_alone": 1.53,
+        "2019 PA": 1.4,
+        "2017 V2 train": 1.41,
+        "ReMASC Core": 1.37,
+        "RLS (simulation only)": 1.4
+      },
+      {
+        "group": "replay device s2",
+        "trials": 19440,
+        "asv_alone": 99.38,
+        "2019 PA": 85.8,
+        "2017 V2 train": 57.96,
+        "ReMASC Core": 57.01,
+        "RLS (simulation only)": 67.63
+      },
+      {
+        "group": "replay device s3",
+        "trials": 19440,
+        "asv_alone": 99.18,
+        "2019 PA": 80.9,
+        "2017 V2 train": 52.62,
+        "ReMASC Core": 54.21,
+        "RLS (simulation only)": 75.73
+      },
+      {
+        "group": "replay device s4",
+        "trials": 19440,
+        "asv_alone": 99.23,
+        "2019 PA": 86.19,
+        "2017 V2 train": 52.66,
+        "ReMASC Core": 63.49,
+        "RLS (simulation only)": 75.27
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 99.26,
+        "2019 PA": 84.3,
+        "2017 V2 train": 54.41,
+        "ReMASC Core": 58.24,
+        "RLS (simulation only)": 72.87
+      }
+    ]
+  },
+  "2021pa_hidden_notrim_room": {
+    "seeds": {
+      "2019 PA": 3,
+      "2017 V2 train": 3,
+      "ReMASC Core": 3,
+      "RLS (simulation only)": 3
+    },
+    "cm_thresholds": {
+      "ecapa_sb_wavlm_L0-4_c512_trim40": -6.8305686,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -5.9505918,
+      "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -8.5530214,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": 7.948040400000001,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": 0.9654678000000002,
+      "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": 3.4006864,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": -13.5111628,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": -18.5409508,
+      "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": -18.677421000000002,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly": -8.7894378,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": -8.9669554,
+      "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": -9.0751326
+    },
+    "rows": [
+      {
+        "group": "All targets (genuine)",
+        "trials": 8375,
+        "asv_alone": 99.92,
+        "2019 PA": 89.91,
+        "2017 V2 train": 89.95,
+        "ReMASC Core": 89.91,
+        "RLS (simulation only)": 89.91
+      },
+      {
+        "group": "All non-targets (impostors)",
+        "trials": 596970,
+        "asv_alone": 1.53,
+        "2019 PA": 1.4,
+        "2017 V2 train": 1.41,
+        "ReMASC Core": 1.37,
+        "RLS (simulation only)": 1.4
+      },
+      {
+        "group": "attacker room r1",
+        "trials": 6480,
+        "asv_alone": 99.94,
+        "2019 PA": 86.45,
+        "2017 V2 train": 40.75,
+        "ReMASC Core": 55.05,
+        "RLS (simulation only)": 65.89
+      },
+      {
+        "group": "attacker room r2",
+        "trials": 6480,
+        "asv_alone": 99.92,
+        "2019 PA": 87.21,
+        "2017 V2 train": 51.66,
+        "ReMASC Core": 57.61,
+        "RLS (simulation only)": 78.44
+      },
+      {
+        "group": "attacker room r3",
+        "trials": 6480,
+        "asv_alone": 96.73,
+        "2019 PA": 84.33,
+        "2017 V2 train": 28.51,
+        "ReMASC Core": 56.86,
+        "RLS (simulation only)": 81.64
+      },
+      {
+        "group": "attacker room r4",
+        "trials": 6480,
+        "asv_alone": 99.41,
+        "2019 PA": 92.66,
+        "2017 V2 train": 76.15,
+        "ReMASC Core": 58.58,
+        "RLS (simulation only)": 67.47
+      },
+      {
+        "group": "attacker room r5",
+        "trials": 6480,
+        "asv_alone": 99.54,
+        "2019 PA": 92.73,
+        "2017 V2 train": 73.58,
+        "ReMASC Core": 57.87,
+        "RLS (simulation only)": 65.86
+      },
+      {
+        "group": "attacker room r6",
+        "trials": 6480,
+        "asv_alone": 98.8,
+        "2019 PA": 81.5,
+        "2017 V2 train": 48.2,
+        "ReMASC Core": 59.84,
+        "RLS (simulation only)": 82.73
+      },
+      {
+        "group": "attacker room r7",
+        "trials": 6480,
+        "asv_alone": 99.48,
+        "2019 PA": 85.12,
+        "2017 V2 train": 60.64,
+        "ReMASC Core": 54.05,
+        "RLS (simulation only)": 59.66
+      },
+      {
+        "group": "attacker room r8",
+        "trials": 6480,
+        "asv_alone": 99.75,
+        "2019 PA": 79.89,
+        "2017 V2 train": 52.43,
+        "ReMASC Core": 59.65,
+        "RLS (simulation only)": 76.49
+      },
+      {
+        "group": "attacker room r9",
+        "trials": 6480,
+        "asv_alone": 99.81,
+        "2019 PA": 68.78,
+        "2017 V2 train": 57.8,
+        "ReMASC Core": 64.63,
+        "RLS (simulation only)": 77.69
+      },
+      {
+        "group": "All replays",
+        "trials": 58320,
+        "asv_alone": 99.26,
+        "2019 PA": 84.3,
+        "2017 V2 train": 54.41,
+        "ReMASC Core": 58.24,
+        "RLS (simulation only)": 72.87
+      }
+    ]
+  }
+}

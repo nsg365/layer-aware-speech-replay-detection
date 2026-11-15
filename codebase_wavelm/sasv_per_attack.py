@@ -10,7 +10,9 @@ replay-device quality), ReMASC Eval overall. Runs locally on the score files, no
        detector's threshold is set so that it rejects 10% of the genuine target trials of that test set,
        so all detectors are compared at the same cost to real users (an operating point chosen with the
        test labels, as for a DET curve); --cm_frr 0 uses log-odds 0 (probability 0.5) instead, fixed in
-       advance. Shares are averaged over the seeds.
+       advance; --thresholds_from FILE reads one fixed threshold per run from a JSON file ({run: value}
+       or {run: {"threshold": value, ...}}), e.g. set on a calibration set that is not a test set
+       (revision/p3). Shares are averaged over the seeds.
 
   python codebase_wavelm/sasv_per_attack.py --out outputs/sasv_per_attack.json
 """
@@ -89,27 +91,29 @@ def analyse(test, groups, args, asv_thr):
     trials, asv = read_asv(os.path.join(args.asv_dir, f"{test}.txt"))
     clips = [f for _, f, _ in trials]
     kinds = np.array([k for _, _, k in trials])
-    cms = {}
+    cms, thresholds = {}, {}
     for det, runs in DETECTORS.items():
         per_seed = []
         for run in runs:
             s = read_cm(os.path.join(args.cm_dir, f"{run}__{test}.txt"))
             if s is not None and all(f in s for f in clips):
-                per_seed.append(np.array([s[f] for f in clips]))
+                cm = np.array([s[f] for f in clips])
+                thr = args.thresholds[run] if args.thresholds else cm_threshold(cm, kinds, args)
+                per_seed.append((cm, thr))
+                thresholds[run] = float(thr)
         cms[det] = per_seed
     rows = []
-    for name, member in [("All targets (genuine)", None)] + list(groups.items()):
-        mask = (kinds == "target") if member is None else np.array(
+    for name, member in [("All targets (genuine)", "target"), ("All non-targets (impostors)", "nontarget")] + list(groups.items()):
+        mask = (kinds == member) if isinstance(member, str) else np.array(
             [k == "spoof" and member(f) for f, k in zip(clips, kinds)])
         if not mask.any():
             continue
         row = {"group": name, "trials": int(mask.sum()), "asv_alone": round(shares(asv, None, mask, asv_thr)[0], 2)}
         for det, per_seed in cms.items():
             if per_seed:
-                row[det] = round(float(np.mean([shares(asv, cm, mask, asv_thr, cm_threshold(cm, kinds, args))[1]
-                                                for cm in per_seed])), 2)
+                row[det] = round(float(np.mean([shares(asv, cm, mask, asv_thr, thr)[1] for cm, thr in per_seed])), 2)
         rows.append(row)
-    return {"seeds": {d: len(v) for d, v in cms.items()}, "rows": rows}
+    return {"seeds": {d: len(v) for d, v in cms.items()}, "cm_thresholds": thresholds, "rows": rows}
 
 
 def print_table(title, res):
@@ -133,10 +137,16 @@ def main():
     p.add_argument("--meta_2021", default="outputs/meta/pa2021_hidden_meta.txt")
     p.add_argument("--cm_frr", type=float, default=10,
                    help="Set each CM threshold to reject this %% of genuine target trials (0 = log-odds 0)")
+    p.add_argument("--thresholds_from", default=None, help="JSON with one fixed CM threshold per run (overrides --cm_frr)")
     p.add_argument("--out", default="outputs/sasv_per_attack.json")
     args = p.parse_args()
     asv_thr = json.load(open(args.asv_json))["calibration"]["asv_threshold"]
-    out = {"asv_threshold": asv_thr, "cm_frr_percent": args.cm_frr}
+    args.thresholds = None
+    if args.thresholds_from:
+        raw = json.load(open(args.thresholds_from))
+        args.thresholds = {r: (v["threshold"] if isinstance(v, dict) else v) for r, v in raw.items()}
+    out = {"asv_threshold": asv_thr, "cm_frr_percent": None if args.thresholds else args.cm_frr,
+           "thresholds_from": args.thresholds_from}
 
     playback = {os.path.splitext(l.split()[0])[0]: l.split()[5] for l in open(args.protocol_2017)}
     names = code_names(args.info_2017)
