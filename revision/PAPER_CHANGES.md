@@ -95,3 +95,22 @@ neri2025acoustic updated from arXiv to MMSP 2026.
 training on 2017's own training set (21.5%, p = 0.018), though not significantly so once that model is trained
 for as long as our baselines" — Step 1a (SB, 90k examples) and P5 (360k). Both results stay together: the 90k
 model was under-trained (AUDIT (b)), so the first result alone would compare against a weakened baseline.
+
+## Round 2 (2026-11-15): P6 and P11
+
+**Conclusion changes (flagged)**
+- C12 (P6): the 2019 PA shortcut is not the *length* of the silence. With silence durations balanced between
+  the classes (no audio removed), in-domain EER stays 6.8% (random control 6.3%; trimmed 12.4%), so the cue is in
+  the content of the silent regions. Abstract "longer trailing silence" → "the trailing silence"; contribution 4
+  extended. Cross-corpus effect of matching is inconsistent (2017 +3.0 p 0.02; 2021 real −5.1 p < 0.002;
+  ReMASC n.s.). Source: `revision/p6/paired.md`, `results.json`, `eval_2019dev_full.json`.
+- C13 (P11): measured headphone responses help on headphone replays (ReMASC −15.2 pp, CI [−22.1, −5.9]; 2017
+  V2 −6.2 pp with the half mix, CI [−11.7, −0.6]) but are worse than parametric RLS on every test set overall,
+  including the blind real 2021 PA subset (46.3 / 40.8 vs 39.4). Source: `revision/p11/paired.md`.
+
+**Numbers added**
+- Table 2: silence-matched 6.76 ± 0.21 / 34.23 ± 1.71 / 29.56 ± 1.22; random 6.33 ± 0.20 / 31.21 ± 2.89 /
+  30.33 ± 1.38 (full 2019 PA Dev / 2017 V2 Eval / ReMASC Eval; sample std over 3 seeds).
+- Table 6: measured headphones 34.68 ± 0.54 / 28.06 ± 1.12 / 42.44 ± 2.50 / 46.31 ± 0.32 / 52.30 ± 0.23;
+  half/half 33.73 ± 1.34 / 18.16 ± 0.79 / 45.78 ± 1.30 / 40.77 ± 1.58 / 46.34 ± 1.62.
+- Reference added: autoeq (GitHub, commit 7ae0f56, measurements by oratory1990).

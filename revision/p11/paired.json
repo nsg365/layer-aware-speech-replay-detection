@@ -1,0 +1,278 @@
+{
+ "rows": [
+  {
+   "A": "Measured headphones only",
+   "B": "Full RLS (parametric)",
+   "test": "2017_eval",
+   "eer_A": 28.06,
+   "eer_B": 15.41,
+   "diff": 12.65,
+   "ci_low": 5.87,
+   "ci_high": 19.54,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Measured headphones only",
+   "B": "Full RLS (parametric)",
+   "test": "remasc_eval",
+   "eer_A": 42.44,
+   "eer_B": 34.51,
+   "diff": 7.93,
+   "ci_low": -0.39,
+   "ci_high": 14.37,
+   "p": 0.06,
+   "p_text": "0.060"
+  },
+  {
+   "A": "Measured headphones only",
+   "B": "Full RLS (parametric)",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 46.31,
+   "eer_B": 39.43,
+   "diff": 6.88,
+   "ci_low": 5.17,
+   "ci_high": 8.48,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Measured headphones only",
+   "B": "Full RLS (parametric)",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 52.3,
+   "eer_B": 39.4,
+   "diff": 12.9,
+   "ci_low": 11.08,
+   "ci_high": 14.83,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Half headphones, half parametric",
+   "B": "Full RLS (parametric)",
+   "test": "2017_eval",
+   "eer_A": 18.16,
+   "eer_B": 15.41,
+   "diff": 2.75,
+   "ci_low": -0.85,
+   "ci_high": 5.88,
+   "p": 0.106,
+   "p_text": "0.106"
+  },
+  {
+   "A": "Half headphones, half parametric",
+   "B": "Full RLS (parametric)",
+   "test": "remasc_eval",
+   "eer_A": 45.78,
+   "eer_B": 34.51,
+   "diff": 11.27,
+   "ci_low": 4.89,
+   "ci_high": 15.16,
+   "p": 0.002,
+   "p_text": "0.002"
+  },
+  {
+   "A": "Half headphones, half parametric",
+   "B": "Full RLS (parametric)",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 40.77,
+   "eer_B": 39.43,
+   "diff": 1.34,
+   "ci_low": 0.3,
+   "ci_high": 2.18,
+   "p": 0.008,
+   "p_text": "0.008"
+  },
+  {
+   "A": "Half headphones, half parametric",
+   "B": "Full RLS (parametric)",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 46.34,
+   "eer_B": 39.4,
+   "diff": 6.93,
+   "ci_low": 5.84,
+   "ci_high": 8.04,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Measured headphones only",
+   "B": "Ours 2019 PA",
+   "test": "2017_eval",
+   "eer_A": 28.06,
+   "eer_B": 34.21,
+   "diff": -6.15,
+   "ci_low": -19.36,
+   "ci_high": 4.77,
+   "p": 0.314,
+   "p_text": "0.314"
+  },
+  {
+   "A": "Measured headphones only",
+   "B": "Ours 2019 PA",
+   "test": "remasc_eval",
+   "eer_A": 42.44,
+   "eer_B": 37.58,
+   "diff": 4.86,
+   "ci_low": -2.75,
+   "ci_high": 9.62,
+   "p": 0.196,
+   "p_text": "0.196"
+  },
+  {
+   "A": "Measured headphones only",
+   "B": "Ours 2019 PA",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 46.31,
+   "eer_B": 46.35,
+   "diff": -0.04,
+   "ci_low": -2.76,
+   "ci_high": 2.61,
+   "p": 0.998,
+   "p_text": "0.998"
+  },
+  {
+   "A": "Measured headphones only",
+   "B": "Ours 2019 PA",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 52.3,
+   "eer_B": 48.63,
+   "diff": 3.67,
+   "ci_low": 1.61,
+   "ci_high": 5.9,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Half headphones, half parametric",
+   "B": "Ours 2019 PA",
+   "test": "2017_eval",
+   "eer_A": 18.16,
+   "eer_B": 34.21,
+   "diff": -16.05,
+   "ci_low": -28.32,
+   "ci_high": -5.6,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Half headphones, half parametric",
+   "B": "Ours 2019 PA",
+   "test": "remasc_eval",
+   "eer_A": 45.78,
+   "eer_B": 37.58,
+   "diff": 8.2,
+   "ci_low": -2.23,
+   "ci_high": 13.92,
+   "p": 0.088,
+   "p_text": "0.088"
+  },
+  {
+   "A": "Half headphones, half parametric",
+   "B": "Ours 2019 PA",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 40.77,
+   "eer_B": 46.35,
+   "diff": -5.58,
+   "ci_low": -7.97,
+   "ci_high": -3.25,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Half headphones, half parametric",
+   "B": "Ours 2019 PA",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 46.34,
+   "eer_B": 48.63,
+   "diff": -2.3,
+   "ci_low": -4.31,
+   "ci_high": -0.41,
+   "p": 0.018,
+   "p_text": "0.018"
+  }
+ ],
+ "per_seed": {
+  "Measured headphones only | 2017_eval": [
+   28.43,
+   28.95,
+   26.81
+  ],
+  "Measured headphones only | remasc_eval": [
+   43.19,
+   44.48,
+   39.66
+  ],
+  "Measured headphones only | 2021pa_hidden_trim": [
+   46.59,
+   45.97,
+   46.38
+  ],
+  "Measured headphones only | 2021pa_hidden_notrim": [
+   52.4,
+   52.04,
+   52.47
+  ],
+  "Half headphones, half parametric | 2017_eval": [
+   18.47,
+   18.74,
+   17.26
+  ],
+  "Half headphones, half parametric | remasc_eval": [
+   47.07,
+   45.8,
+   44.48
+  ],
+  "Half headphones, half parametric | 2021pa_hidden_trim": [
+   42.6,
+   39.87,
+   39.86
+  ],
+  "Half headphones, half parametric | 2021pa_hidden_notrim": [
+   46.32,
+   47.96,
+   44.72
+  ],
+  "Full RLS (parametric) | 2017_eval": [
+   14.79,
+   16.02,
+   15.42
+  ],
+  "Full RLS (parametric) | remasc_eval": [
+   35.26,
+   35.55,
+   32.72
+  ],
+  "Full RLS (parametric) | 2021pa_hidden_trim": [
+   40.09,
+   41.26,
+   36.95
+  ],
+  "Full RLS (parametric) | 2021pa_hidden_notrim": [
+   38.63,
+   40.5,
+   39.08
+  ],
+  "Ours 2019 PA | 2017_eval": [
+   30.98,
+   39.29,
+   32.37
+  ],
+  "Ours 2019 PA | remasc_eval": [
+   35.55,
+   38.11,
+   39.09
+  ],
+  "Ours 2019 PA | 2021pa_hidden_trim": [
+   45.03,
+   47.96,
+   46.06
+  ],
+  "Ours 2019 PA | 2021pa_hidden_notrim": [
+   48.3,
+   51.28,
+   46.32
+  ]
+ }
+}
