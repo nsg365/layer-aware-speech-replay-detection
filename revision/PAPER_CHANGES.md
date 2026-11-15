@@ -72,3 +72,19 @@ The title line in `main.tex` is unchanged; the user sets the title in Overleaf.
 
 **References added:** chettri2019ensemble, muller2025replay (ReplayDF), zhang2026echofake, go2023pretraining;
 neri2025acoustic updated from arXiv to MMSP 2026.
+
+## Round 1b (2026-11-15): wording that leaned positive, corrected after the user asked
+
+1. "statistically indistinguishable" / "as good as" / "on par" (RLS vs ReMASC and vs 2017 train) → "not
+   significantly different from"; Sec. 6 adds that the intervals are wide, so this is not evidence of equality.
+   Abstract and conclusion now also state that 2017 train + dev (9.99%) beats RLS.
+2. Abstract threshold sentence: now says 2017 V2 Dev contains real replays, and gives the 2017-free
+   calibration-set operating point too (62.8% / 5.2%).
+3. Sec. 7: removed "the most of the four detectors" (an artefact of each detector's operating point); added
+   that the pairs are not directly comparable and that the thresholds use 2017 V2 Dev replays.
+4. P10: no longer listed as evidence in the Discussion; the paragraph says layers 0–4 were chosen before the
+   analysis and that the probes do not show the detector relies on the encoded response.
+5. Limitations: + the idea for RLS came from 2017 V2 Eval analyses, so 2017 V2 Eval is not a fully blind test
+   (AUDIT (a) caveat).
+6. Contribution 2: "fixed spectral features do not transfer at all" → "fall far behind in-domain training"
+   (the CQCC-GMM trained on ReMASC gets 26.9%, well above chance).
