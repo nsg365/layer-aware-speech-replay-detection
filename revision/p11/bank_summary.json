@@ -1,0 +1,28 @@
+{
+ "source": "AutoEq oratory1990 over-ear",
+ "autoeq_commit": "7ae0f56",
+ "n_files": 522,
+ "n_kept": 515,
+ "excluded": [
+  "Audio-Technica ATH-AD700X",
+  "Beyerdynamic DT 770 (Alpha earpads)",
+  "Beyerdynamic DT 770 M",
+  "Beyerdynamic DT 770 Pro (Dekoni hybrid earpads)",
+  "Beyerdynamic DT 770 Pro (worn earpads)",
+  "Beyerdynamic DT 770 Pro",
+  "Beyerdynamic DT770 Pro X Limited Edition"
+ ],
+ "exclude_patterns": [
+  "ATH-AD700",
+  "DT ?770"
+ ],
+ "median_db_at": {
+  "50": -2.52,
+  "100": -1.81,
+  "200": -3.37,
+  "1000": -2.84,
+  "3000": 4.02,
+  "6000": 1.79
+ },
+ "bank_file": "<DATA_ROOT>/external/p11_headphones.npz"
+}
