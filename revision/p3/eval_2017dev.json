@@ -1,0 +1,134 @@
+{
+  "ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 27.78
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 30.29
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 29.59
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 20.76
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 19.76
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 22.51
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 21.7
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 17.89
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 18.95
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 19.18
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 20.64
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_2017_dev": 18.83
+  }
+}
