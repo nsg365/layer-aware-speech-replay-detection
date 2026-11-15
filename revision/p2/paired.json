@@ -1,0 +1,550 @@
+{
+ "rows": [
+  {
+   "A": "Bass only",
+   "B": "Linear only (all three)",
+   "test": "2017_eval",
+   "eer_A": 23.45,
+   "eer_B": 17.17,
+   "diff": 6.28,
+   "ci_low": 1.42,
+   "ci_high": 13.25,
+   "p": 0.016,
+   "p_text": "0.016"
+  },
+  {
+   "A": "Bass only",
+   "B": "Linear only (all three)",
+   "test": "remasc_eval",
+   "eer_A": 47.49,
+   "eer_B": 36.48,
+   "diff": 11.01,
+   "ci_low": 5.73,
+   "ci_high": 22.91,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Bass only",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 58.23,
+   "eer_B": 49.45,
+   "diff": 8.78,
+   "ci_low": 7.01,
+   "ci_high": 10.51,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Bass only",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 57.46,
+   "eer_B": 40.76,
+   "diff": 16.7,
+   "ci_low": 15.11,
+   "ci_high": 18.48,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Treble only",
+   "B": "Linear only (all three)",
+   "test": "2017_eval",
+   "eer_A": 46.75,
+   "eer_B": 17.17,
+   "diff": 29.58,
+   "ci_low": 16.64,
+   "ci_high": 42.27,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Treble only",
+   "B": "Linear only (all three)",
+   "test": "remasc_eval",
+   "eer_A": 45.66,
+   "eer_B": 36.48,
+   "diff": 9.18,
+   "ci_low": 4.51,
+   "ci_high": 17.96,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Treble only",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 48.39,
+   "eer_B": 49.45,
+   "diff": -1.06,
+   "ci_low": -3.64,
+   "ci_high": 1.51,
+   "p": 0.38,
+   "p_text": "0.380"
+  },
+  {
+   "A": "Treble only",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 39.21,
+   "eer_B": 40.76,
+   "diff": -1.55,
+   "ci_low": -3.4,
+   "ci_high": 0.18,
+   "p": 0.074,
+   "p_text": "0.074"
+  },
+  {
+   "A": "Resonances only",
+   "B": "Linear only (all three)",
+   "test": "2017_eval",
+   "eer_A": 27.32,
+   "eer_B": 17.17,
+   "diff": 10.14,
+   "ci_low": -0.43,
+   "ci_high": 21.73,
+   "p": 0.066,
+   "p_text": "0.066"
+  },
+  {
+   "A": "Resonances only",
+   "B": "Linear only (all three)",
+   "test": "remasc_eval",
+   "eer_A": 39.2,
+   "eer_B": 36.48,
+   "diff": 2.72,
+   "ci_low": -3.87,
+   "ci_high": 9.71,
+   "p": 0.506,
+   "p_text": "0.506"
+  },
+  {
+   "A": "Resonances only",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 44.56,
+   "eer_B": 49.45,
+   "diff": -4.89,
+   "ci_low": -6.68,
+   "ci_high": -2.95,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Resonances only",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 42.61,
+   "eer_B": 40.76,
+   "diff": 1.86,
+   "ci_low": 0.3,
+   "ci_high": 3.55,
+   "p": 0.024,
+   "p_text": "0.024"
+  },
+  {
+   "A": "Bass + treble",
+   "B": "Linear only (all three)",
+   "test": "2017_eval",
+   "eer_A": 24.68,
+   "eer_B": 17.17,
+   "diff": 7.51,
+   "ci_low": 4.47,
+   "ci_high": 11.52,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Bass + treble",
+   "B": "Linear only (all three)",
+   "test": "remasc_eval",
+   "eer_A": 45.83,
+   "eer_B": 36.48,
+   "diff": 9.35,
+   "ci_low": 6.56,
+   "ci_high": 14.67,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Bass + treble",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 55.12,
+   "eer_B": 49.45,
+   "diff": 5.67,
+   "ci_low": 4.11,
+   "ci_high": 7.07,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Bass + treble",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 42.07,
+   "eer_B": 40.76,
+   "diff": 1.31,
+   "ci_low": 0.3,
+   "ci_high": 2.2,
+   "p": 0.018,
+   "p_text": "0.018"
+  },
+  {
+   "A": "High-pass control",
+   "B": "Linear only (all three)",
+   "test": "2017_eval",
+   "eer_A": 31.08,
+   "eer_B": 17.17,
+   "diff": 13.91,
+   "ci_low": 5.84,
+   "ci_high": 22.5,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "High-pass control",
+   "B": "Linear only (all three)",
+   "test": "remasc_eval",
+   "eer_A": 47.66,
+   "eer_B": 36.48,
+   "diff": 11.17,
+   "ci_low": 5.99,
+   "ci_high": 22.89,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "High-pass control",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 56.12,
+   "eer_B": 49.45,
+   "diff": 6.67,
+   "ci_low": 3.92,
+   "ci_high": 9.6,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "High-pass control",
+   "B": "Linear only (all three)",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 59.38,
+   "eer_B": 40.76,
+   "diff": 18.62,
+   "ci_low": 16.58,
+   "ci_high": 20.81,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "High-pass control",
+   "B": "Bass only",
+   "test": "2017_eval",
+   "eer_A": 31.08,
+   "eer_B": 23.45,
+   "diff": 7.63,
+   "ci_low": -0.66,
+   "ci_high": 11.42,
+   "p": 0.064,
+   "p_text": "0.064"
+  },
+  {
+   "A": "High-pass control",
+   "B": "Bass only",
+   "test": "remasc_eval",
+   "eer_A": 47.66,
+   "eer_B": 47.49,
+   "diff": 0.16,
+   "ci_low": -1.24,
+   "ci_high": 1.62,
+   "p": 0.918,
+   "p_text": "0.918"
+  },
+  {
+   "A": "High-pass control",
+   "B": "Bass only",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 56.12,
+   "eer_B": 58.23,
+   "diff": -2.11,
+   "ci_low": -4.17,
+   "ci_high": -0.02,
+   "p": 0.048,
+   "p_text": "0.048"
+  },
+  {
+   "A": "High-pass control",
+   "B": "Bass only",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 59.38,
+   "eer_B": 57.46,
+   "diff": 1.92,
+   "ci_low": 0.66,
+   "ci_high": 2.99,
+   "p": 0.002,
+   "p_text": "0.002"
+  },
+  {
+   "A": "Bass only",
+   "B": "Ours 2019 PA",
+   "test": "2017_eval",
+   "eer_A": 23.45,
+   "eer_B": 34.21,
+   "diff": -10.77,
+   "ci_low": -26.56,
+   "ci_high": 5.54,
+   "p": 0.202,
+   "p_text": "0.202"
+  },
+  {
+   "A": "Bass only",
+   "B": "Ours 2019 PA",
+   "test": "remasc_eval",
+   "eer_A": 47.49,
+   "eer_B": 37.58,
+   "diff": 9.91,
+   "ci_low": 7.19,
+   "ci_high": 14.96,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Bass only",
+   "B": "Ours 2019 PA",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 58.23,
+   "eer_B": 46.35,
+   "diff": 11.88,
+   "ci_low": 10.26,
+   "ci_high": 13.51,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Bass only",
+   "B": "Ours 2019 PA",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 57.46,
+   "eer_B": 48.63,
+   "diff": 8.82,
+   "ci_low": 7.61,
+   "ci_high": 10.12,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Resonances only",
+   "B": "Ours 2019 PA",
+   "test": "2017_eval",
+   "eer_A": 27.32,
+   "eer_B": 34.21,
+   "diff": -6.9,
+   "ci_low": -14.79,
+   "ci_high": -0.65,
+   "p": 0.026,
+   "p_text": "0.026"
+  },
+  {
+   "A": "Resonances only",
+   "B": "Ours 2019 PA",
+   "test": "remasc_eval",
+   "eer_A": 39.2,
+   "eer_B": 37.58,
+   "diff": 1.62,
+   "ci_low": -7.57,
+   "ci_high": 7.25,
+   "p": 0.834,
+   "p_text": "0.834"
+  },
+  {
+   "A": "Resonances only",
+   "B": "Ours 2019 PA",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 44.56,
+   "eer_B": 46.35,
+   "diff": -1.79,
+   "ci_low": -3.72,
+   "ci_high": 0.25,
+   "p": 0.1,
+   "p_text": "0.100"
+  },
+  {
+   "A": "Resonances only",
+   "B": "Ours 2019 PA",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 42.61,
+   "eer_B": 48.63,
+   "diff": -6.02,
+   "ci_low": -7.61,
+   "ci_high": -4.18,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  }
+ ],
+ "per_seed": {
+  "Bass only | 2017_eval": [
+   24.5,
+   23.34,
+   22.49
+  ],
+  "Bass only | remasc_eval": [
+   47.87,
+   46.74,
+   47.86
+  ],
+  "Bass only | 2021pa_hidden_trim": [
+   59.62,
+   60.34,
+   54.73
+  ],
+  "Bass only | 2021pa_hidden_notrim": [
+   58.11,
+   57.5,
+   56.76
+  ],
+  "Treble only | 2017_eval": [
+   47.24,
+   46.39,
+   46.62
+  ],
+  "Treble only | remasc_eval": [
+   45.52,
+   45.37,
+   46.08
+  ],
+  "Treble only | 2021pa_hidden_trim": [
+   48.01,
+   48.62,
+   48.52
+  ],
+  "Treble only | 2021pa_hidden_notrim": [
+   39.47,
+   39.31,
+   38.84
+  ],
+  "Resonances only | 2017_eval": [
+   27.8,
+   26.95,
+   27.2
+  ],
+  "Resonances only | remasc_eval": [
+   40.18,
+   39.61,
+   37.82
+  ],
+  "Resonances only | 2021pa_hidden_trim": [
+   45.03,
+   44.18,
+   44.47
+  ],
+  "Resonances only | 2021pa_hidden_notrim": [
+   43.49,
+   42.97,
+   41.37
+  ],
+  "Bass + treble | 2017_eval": [
+   23.97,
+   25.66,
+   24.42
+  ],
+  "Bass + treble | remasc_eval": [
+   45.76,
+   46.27,
+   45.47
+  ],
+  "Bass + treble | 2021pa_hidden_trim": [
+   53.5,
+   56.38,
+   55.47
+  ],
+  "Bass + treble | 2021pa_hidden_notrim": [
+   40.87,
+   43.22,
+   42.12
+  ],
+  "High-pass control | 2017_eval": [
+   31.14,
+   31.2,
+   30.89
+  ],
+  "High-pass control | remasc_eval": [
+   45.95,
+   47.59,
+   49.43
+  ],
+  "High-pass control | 2021pa_hidden_trim": [
+   55.6,
+   56.02,
+   56.75
+  ],
+  "High-pass control | 2021pa_hidden_notrim": [
+   59.47,
+   58.04,
+   60.62
+  ],
+  "Linear only (all three) | 2017_eval": [
+   18.48,
+   16.63,
+   16.41
+  ],
+  "Linear only (all three) | remasc_eval": [
+   36.22,
+   37.11,
+   36.12
+  ],
+  "Linear only (all three) | 2021pa_hidden_trim": [
+   47.14,
+   52.2,
+   49.0
+  ],
+  "Linear only (all three) | 2021pa_hidden_notrim": [
+   40.32,
+   42.35,
+   39.59
+  ],
+  "Full RLS | 2017_eval": [
+   14.79,
+   16.02,
+   15.42
+  ],
+  "Full RLS | remasc_eval": [
+   35.26,
+   35.55,
+   32.72
+  ],
+  "Full RLS | 2021pa_hidden_trim": [
+   40.09,
+   41.26,
+   36.95
+  ],
+  "Full RLS | 2021pa_hidden_notrim": [
+   38.63,
+   40.5,
+   39.08
+  ],
+  "Ours 2019 PA | 2017_eval": [
+   30.98,
+   39.29,
+   32.37
+  ],
+  "Ours 2019 PA | remasc_eval": [
+   35.55,
+   38.11,
+   39.09
+  ],
+  "Ours 2019 PA | 2021pa_hidden_trim": [
+   45.03,
+   47.96,
+   46.06
+  ],
+  "Ours 2019 PA | 2021pa_hidden_notrim": [
+   48.3,
+   51.28,
+   46.32
+  ]
+ }
+}
