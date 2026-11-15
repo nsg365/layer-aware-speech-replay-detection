@@ -86,8 +86,13 @@ def main():
     ap.add_argument("--batch_size", type=int, default=32)
     ap.add_argument("--num_workers", type=int, default=4)
     ap.add_argument("--folds", type=int, default=5)
+    ap.add_argument("--report_only", action="store_true", help="rewrite probe.md / r2_bands.png from probe.json")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
+    if args.report_only:
+        write_report({k: ({int(l) if l.isdigit() else l: v for l, v in d.items()} if k == "detection" else d)
+                      for k, d in json.load(open(os.path.join(args.out, "probe.json"))).items()}, args)
+        return
     device = get_device()
     proto = os.path.join(args.pa2019_dir, "ASVspoof2019_PA_cm_protocols", "ASVspoof2019.PA.cm.dev.trl.txt")
     genuine = [e.file_id for e in parse_protocol(proto) if e.label == 1]
@@ -152,7 +157,11 @@ def main():
         out["detection"][layer] = {"accuracy": round(float(((s > 0) == (y == 1)).mean() * 100), 2),
                                    "eer": round(float(eer(s, y)), 2)}
     json.dump(out, open(os.path.join(args.out, "probe.json"), "w"), indent=1)
+    write_report(out, args)
 
+
+def write_report(out, args):
+    n = out["meta"]["n_clips"]
     with open(os.path.join(args.out, "probe.md"), "w") as f:
         f.write(f"# P10: linear probes of WavLM-Base+ layers for the RLS loudspeaker ({n} clips, {args.folds}-fold)\n\n")
         f.write("## Held-out R2, scalar parameters (features of the pseudo-replay without / with second hop; genuine = control)\n\n")
@@ -167,7 +176,7 @@ def main():
         groups = [(lo < 300), (lo >= 300) & (lo < 3400), (lo >= 3400)]
         for layer in range(N_LAYERS):
             cells = []
-            for v in VERSIONS:
+            for v in ("nohop", "full", "genuine"):   # the header's order
                 r = np.array(out["r2_bands"][v][layer])
                 cells.append(" / ".join(f"{r[g].mean():.2f}" for g in groups))
             f.write(f"| {layer} | " + " | ".join(cells) + " |\n")
