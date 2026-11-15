@@ -209,3 +209,14 @@ free by about 22 Nov, otherwise it is the IJCNN addition). Two jobs at a time on
   after its per-attack failures). ReMASC Eval is partly blind (its headphone model is excluded, but the
   device type was seen in the ReMASC Core response estimates, Step 1g).
 - **GPU:** 6 runs × about 20 min alone ≈ 2 GPU h; longer while the other user's job shares the GPU.
+
+### P1 and P4 code (2026-11-15, before any run)
+
+- `augment/rls.py`: `DEFAULT_RANGES` (the original ranges), `sample_loudspeakers(..., ranges=)`,
+  `RandomLoudspeakers(..., ranges=)`, `parse_ranges`; `train_ecapa.py --rls_ranges`. Without overrides the
+  output is bit-identical (checked: full RLS, K=256, bass-only, measured-headphone mix).
+- **P1** (`revision/p1/run_p1.sh`, 8 configurations × 3 seeds ≈ 8 GPU h): widths halved/doubled around the log
+  centre as planned. One deviation, fixed now: the doubled treble range's upper end (10.9 kHz) is above Nyquist
+  and is clipped to 7.9 kHz, so "treble doubled" is 2864.5–7900 Hz (wider downwards only). The non-linearity
+  "strength" changes g and the polynomial bound together.
+- **P4** (`revision/p4/run_p4.sh`, 2 × 3 ≈ 2 GPU h): ranges exactly as planned; other parameters unchanged.

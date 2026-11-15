@@ -38,6 +38,25 @@ PARTS = ("linear", "nonlinear", "hop")
 LINEAR_SUBPARTS = ("bass", "treble", "peaks", "highpass")
 MAX_PEAKS = 5
 RIR_LEN = 8000  # 0.5 s
+# Loudspeaker parameter ranges (fixed once before the first result). Overridable per run for the sensitivity
+# sweep and the small/large loudspeaker variants (revision P1, P4): hp_fc, lp_fc, pk_q, nl_g as (lo, hi);
+# pk_gain and nl_a as the maximum absolute value.
+DEFAULT_RANGES = {"hp_fc": (80.0, 500.0), "lp_fc": (4000.0, 7800.0), "pk_gain": 12.0, "pk_q": (1.0, 5.0),
+                  "nl_g": (1.0, 10.0), "nl_a": 0.3}
+
+
+def parse_ranges(spec):
+    """'hp_fc=126.5:316.2,pk_gain=6' -> {'hp_fc': (126.5, 316.2), 'pk_gain': 6.0}; empty -> {}."""
+    out = {}
+    for item in filter(None, (spec or "").split(",")):
+        key, val = item.split("=")
+        if key not in DEFAULT_RANGES:
+            raise ValueError(f"unknown RLS range {key}; known: {', '.join(DEFAULT_RANGES)}")
+        vals = tuple(float(v) for v in val.split(":"))
+        if len(vals) != (2 if isinstance(DEFAULT_RANGES[key], tuple) else 1):
+            raise ValueError(f"{key} takes {'lo:hi' if isinstance(DEFAULT_RANGES[key], tuple) else 'one value'}")
+        out[key] = vals if len(vals) == 2 else vals[0]
+    return out
 
 
 def _log_uniform(n, lo, hi, gen, device):
@@ -53,19 +72,20 @@ def _choice(n, values, gen, device):
     return torch.tensor(values, dtype=torch.float32, device=device)[idx]
 
 
-def sample_loudspeakers(n, gen, device="cpu"):
+def sample_loudspeakers(n, gen, device="cpu", ranges=None):
     """Parameters of n random loudspeakers, as a dict of tensors with first dimension n."""
+    r = {**DEFAULT_RANGES, **(ranges or {})}
     n_peaks = torch.randint(2, MAX_PEAKS + 1, (n,), generator=gen, device=device)
     active = torch.arange(MAX_PEAKS, device=device)[None, :] < n_peaks[:, None]
     return {
-        "hp_fc": _log_uniform(n, 80, 500, gen, device), "hp_order": _choice(n, [2, 4], gen, device),
-        "lp_fc": _uniform(n, 4000, 7800, gen, device), "lp_order": _choice(n, [1, 2], gen, device),
+        "hp_fc": _log_uniform(n, *r["hp_fc"], gen, device), "hp_order": _choice(n, [2, 4], gen, device),
+        "lp_fc": _uniform(n, *r["lp_fc"], gen, device), "lp_order": _choice(n, [1, 2], gen, device),
         "pk_f0": _log_uniform(n * MAX_PEAKS, 200, 6000, gen, device).view(n, MAX_PEAKS),
-        "pk_gain": _uniform(n * MAX_PEAKS, -12, 12, gen, device).view(n, MAX_PEAKS) * active,
-        "pk_q": _log_uniform(n * MAX_PEAKS, 1, 5, gen, device).view(n, MAX_PEAKS),
+        "pk_gain": _uniform(n * MAX_PEAKS, -r["pk_gain"], r["pk_gain"], gen, device).view(n, MAX_PEAKS) * active,
+        "pk_q": _log_uniform(n * MAX_PEAKS, *r["pk_q"], gen, device).view(n, MAX_PEAKS),
         "nl_soft": torch.rand(n, generator=gen, device=device) < 0.5,
-        "nl_g": _log_uniform(n, 1, 10, gen, device),
-        "nl_a2": _uniform(n, -0.3, 0.3, gen, device), "nl_a3": _uniform(n, -0.3, 0.3, gen, device),
+        "nl_g": _log_uniform(n, *r["nl_g"], gen, device),
+        "nl_a2": _uniform(n, -r["nl_a"], r["nl_a"], gen, device), "nl_a3": _uniform(n, -r["nl_a"], r["nl_a"], gen, device),
     }
 
 
@@ -218,7 +238,7 @@ class RandomLoudspeakers:
     replaces the loudspeaker (all parts) by RawBoost algorithm 1, the baseline with the same channel control.
     """
     def __init__(self, n_devices=0, parts=PARTS, p_channel=0.5, seed=0, device="cpu", model="loudspeaker",
-                 measured_bank=None, p_measured=1.0):
+                 measured_bank=None, p_measured=1.0, ranges=None):
         unknown = set(parts) - set(PARTS) - set(LINEAR_SUBPARTS)
         if unknown or not parts:
             raise ValueError(f"parts must be a non-empty subset of {PARTS + LINEAR_SUBPARTS}, got {parts}")
@@ -227,7 +247,8 @@ class RandomLoudspeakers:
         self.n_devices, self.parts, self.p_channel, self.device = n_devices, tuple(parts), p_channel, device
         self.gen = torch.Generator(device=device)
         self.gen.manual_seed(seed)
-        self.bank = sample_loudspeakers(n_devices, self.gen, device) if n_devices > 0 else None
+        self.ranges = dict(ranges or {})
+        self.bank = sample_loudspeakers(n_devices, self.gen, device, self.ranges) if n_devices > 0 else None
         self.model = model
         self.rawboost = RawBoostLnL(seed, device) if model == "rawboost" else None
         self.measured, self.measured_names, self.p_measured = None, [], p_measured
@@ -238,7 +259,7 @@ class RandomLoudspeakers:
 
     def loudspeakers(self, n):
         if self.bank is None:
-            return sample_loudspeakers(n, self.gen, self.device)
+            return sample_loudspeakers(n, self.gen, self.device, self.ranges)
         return index_params(self.bank, torch.randint(self.n_devices, (n,), generator=self.gen, device=self.device))
 
     def pseudo_replay(self, x):
@@ -279,5 +300,6 @@ class RandomLoudspeakers:
             return f"Pseudo-replays: {self.rawboost.describe()} | room/microphone channel on {100 * self.p_channel:.0f}% of all clips"
         meas = ("" if self.measured is None else
                 f" | measured linear response on {100 * self.p_measured:.0f}% ({len(self.measured_names)} devices)")
+        rng = "" if not self.ranges else " | ranges " + ", ".join(f"{k}={v}" for k, v in self.ranges.items())
         return (f"RLS: {'a new loudspeaker per clip' if self.n_devices == 0 else f'{self.n_devices} loudspeakers'}"
-                f" | parts {'+'.join(self.parts)}{meas} | room/microphone channel on {100 * self.p_channel:.0f}% of all clips")
+                f" | parts {'+'.join(self.parts)}{meas}{rng} | room/microphone channel on {100 * self.p_channel:.0f}% of all clips")

@@ -56,7 +56,7 @@ from eval_cross_dataset import parse_2017_protocol
 from utils.audio import load_wav
 from models.ecapa import WavLMEarlyLayers, WavLMECAPA, WavLMBiResECAPA
 from models.adversarial import DomainAdversary, grl_coefficient
-from augment.rls import RandomLoudspeakers, PARTS as RLS_PARTS
+from augment.rls import RandomLoudspeakers, PARTS as RLS_PARTS, parse_ranges
 from augment.rawboost import RawBoostLnL
 from eval import evaluate_eer
 
@@ -441,6 +441,8 @@ def main():
                         help="Measured device responses (.npz from revision/p11/build_bank.py) for the linear part")
     parser.add_argument("--rls_p_measured", type=float, default=1.0,
                         help="With --rls_bank: probability that a pseudo-replay uses a measured response")
+    parser.add_argument("--rls_ranges", default="",
+                        help="Override loudspeaker parameter ranges, e.g. hp_fc=126.5:316.2,pk_gain=6 (revision P1, P4)")
     parser.add_argument("--rawboost_aug", type=float, default=0,
                         help="Probability of RawBoost algorithm 1 on any training clip, as plain augmentation (0 = off)")
     parser.add_argument("--epochs", type=int, default=10)
@@ -520,9 +522,10 @@ def main():
     if args.rls != "none":
         try:
             rls = RandomLoudspeakers(args.rls_devices, rls_parts, args.rls_channel, args.seed, device, args.rls_model,
-                                     measured_bank=args.rls_bank, p_measured=args.rls_p_measured)
+                                     measured_bank=args.rls_bank, p_measured=args.rls_p_measured,
+                                     ranges=parse_ranges(args.rls_ranges))
         except ValueError as e:
-            parser.error(f"--rls_parts: {e}")
+            parser.error(f"--rls_parts / --rls_ranges: {e}")
         train_items = add_pseudo_replays(train_items, args.rls, args.rls_ratio, args.seed)
         n_pseudo = sum(it[3] for it in train_items)
         n_gen = sum(it[1] == 1 for it in train_items)
@@ -711,7 +714,7 @@ def main():
         results[run_name].update({"rls": args.rls, "rls_ratio": args.rls_ratio, "rls_devices": args.rls_devices,
                                   "rls_parts": list(rls_parts), "rls_channel": args.rls_channel,
                                   "rls_model": args.rls_model, "rawboost_aug": args.rawboost_aug,
-                                  "rls_bank": args.rls_bank, "rls_p_measured": args.rls_p_measured if args.rls_bank else None,
+                                  "rls_ranges": args.rls_ranges or None, "rls_bank": args.rls_bank, "rls_p_measured": args.rls_p_measured if args.rls_bank else None,
                                   "select_last": args.select_last, "n_train_items": len(train_items)})
     if args.train_on == "remasc":
         results[run_name].update({f"remasc_{key}": sorted(val) if val else "all" for key, val in remasc_filter.items()})
