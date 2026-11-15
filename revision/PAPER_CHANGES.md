@@ -88,3 +88,10 @@ neri2025acoustic updated from arXiv to MMSP 2026.
    (AUDIT (a) caveat).
 6. Contribution 2: "fixed spectral features do not transfer at all" → "fall far behind in-domain training"
    (the CQCC-GMM trained on ReMASC gets 26.9%, well above chance).
+
+## Round 1c (2026-11-15): ReMASC vs 2017 V2 train wording, user's choice
+
+"on par with training on 2017's own training set" (abstract, intro, contribution 2, conclusion) → "better than
+training on 2017's own training set (21.5%, p = 0.018), though not significantly so once that model is trained
+for as long as our baselines" — Step 1a (SB, 90k examples) and P5 (360k). Both results stay together: the 90k
+model was under-trained (AUDIT (b)), so the first result alone would compare against a weakened baseline.
