@@ -1,10 +1,34 @@
 # Review round 2, Parts B and E (2026-11-16; analyses from existing scores, no training)
 
-## B1. Per-playback-group results for the single-device ReMASC detectors — needs one server scoring run
-The headphones-, iPod-, SRS-X11- and SRS-X5-only detectors (pb1–pb4, 1,300 clips per class, 3 seeds) were trained
-before score files were saved; only their EERs exist. `revision2/b1/score_playback_subsets.sh` scores the 12
-existing checkpoints on 2017 V2 Eval (inference only, ~10 min, no retraining). The per-group analysis
-(`revision/p4/p4_analysis.py` logic) runs once the files are pushed.
+## B1. Per-playback-group results for the single-device ReMASC detectors (`revision2/b1/paired.md`)
+Only the seed-0 checkpoint of each device survives on the server (no `_seed1/_seed2` files; the stored args
+confirm seed 0, 1,300 clips per class, final epoch), so B1 is **one seed per device**. Scored on 2017 V2 Eval with
+log-odds; three of the four EERs match the ablation record exactly (42.91, 26.67, 21.03), the iPod detector gives
+38.14 against 40.05 recorded (the record used probability scores, which tie at saturation).
+
+EER (%) per 2017 V2 playback-device group (all genuine clips against that group's replays):
+
+| Training | all | Studio monitors | PC speakers | Laptop/tablet/phone | Headphones | Line out |
+|---|---|---|---|---|---|---|
+| ReMASC headphones only | 42.9 | 53.8 | 39.4 | 29.3 | 55.9 | 50.3 |
+| ReMASC iPod only | 38.1 | 51.2 | 37.4 | **8.2** | 60.9 | 50.8 |
+| ReMASC SRS-X11 only | 26.7 | 25.4 | **2.9** | 27.7 | 44.1 | 46.6 |
+| ReMASC SRS-X5 only | 21.0 | **17.0** | 7.5 | 24.0 | 40.2 | 37.6 |
+| RLS, small-loudspeaker ranges | 29.9 | 47.9 | 7.0 | **5.4** | 36.7 | 53.3 |
+| RLS, large-loudspeaker ranges | 29.5 | 18.7 | 21.0 | 38.5 | 34.4 | 36.3 |
+| Full RLS | 15.4 | 15.9 | 8.3 | 10.7 | 25.7 | 42.1 |
+
+Answer to the reviewer's question: **iPod-only training does not fail on phone/laptop speaker replays.** It gives
+8.2 % on that group, not significantly different from small-loudspeaker RLS (5.4 %; +2.8 pp, CI [−2.7, +7.8]).
+Its poor overall result (38 %) comes from the other groups: studio monitors (51 %), PC speakers (37 %) and
+headphones (61 %). The Sony loudspeakers show the mirror image: 3–7 % on PC speakers and 17–25 % on monitors but
+24–28 % on phone/laptop speakers. So each training device catches the real devices that resemble it and misses
+the rest, exactly the pattern of the small/large RLS variants (P4); the Sony detectors do better overall only
+because 2017 V2 Eval has more monitor and PC-speaker replays (6,249) than phone/laptop ones (4,428). Headphone-only
+training catches nothing (29–56 % everywhere). Full RLS is the only single configuration that covers monitors, PC
+and phone speakers together. This replaces "real loudspeakers drive transfer" with the scoped statement in D3:
+transfer follows the match between training and test playback devices; with one seed per single-device detector
+the group-level intervals are wide and are given in the table.
 
 ## B2. Matched operating points (`revision2/b2/B2.md`, `sweep_2017.png`)
 CM threshold = the score below which 10 % (resp. 5 %) of 2017 V2 **Dev genuine clips** fall (Dev has no ASV

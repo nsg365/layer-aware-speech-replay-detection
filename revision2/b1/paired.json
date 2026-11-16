@@ -1,0 +1,81 @@
+{
+ "rows": [
+  {
+   "A": "ReMASC headphones only (1 seed)",
+   "B": "Small loudspeakers",
+   "test": "2017_eval",
+   "eer_A": 42.91,
+   "eer_B": 29.85,
+   "diff": 13.07,
+   "ci_low": 1.76,
+   "ci_high": 22.44,
+   "p": 0.028,
+   "p_text": "0.028"
+  },
+  {
+   "A": "ReMASC iPod only (1 seed)",
+   "B": "Small loudspeakers",
+   "test": "2017_eval",
+   "eer_A": 38.14,
+   "eer_B": 29.85,
+   "diff": 8.3,
+   "ci_low": 0.74,
+   "ci_high": 15.84,
+   "p": 0.036,
+   "p_text": "0.036"
+  },
+  {
+   "A": "ReMASC SRS-X11 only (1 seed)",
+   "B": "Small loudspeakers",
+   "test": "2017_eval",
+   "eer_A": 26.67,
+   "eer_B": 29.85,
+   "diff": -3.17,
+   "ci_low": -11.85,
+   "ci_high": 5.23,
+   "p": 0.448,
+   "p_text": "0.448"
+  },
+  {
+   "A": "ReMASC SRS-X5 only (1 seed)",
+   "B": "Small loudspeakers",
+   "test": "2017_eval",
+   "eer_A": 21.03,
+   "eer_B": 29.85,
+   "diff": -8.81,
+   "ci_low": -20.58,
+   "ci_high": 2.86,
+   "p": 0.136,
+   "p_text": "0.136"
+  }
+ ],
+ "per_seed": {
+  "ReMASC headphones only (1 seed) | 2017_eval": [
+   42.91
+  ],
+  "ReMASC iPod only (1 seed) | 2017_eval": [
+   38.14
+  ],
+  "ReMASC SRS-X11 only (1 seed) | 2017_eval": [
+   26.67
+  ],
+  "ReMASC SRS-X5 only (1 seed) | 2017_eval": [
+   21.03
+  ],
+  "Small loudspeakers | 2017_eval": [
+   30.2,
+   29.29,
+   30.05
+  ],
+  "Large loudspeakers | 2017_eval": [
+   29.89,
+   29.12,
+   29.49
+  ],
+  "Full RLS | 2017_eval": [
+   14.79,
+   16.02,
+   15.42
+  ]
+ }
+}

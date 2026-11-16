@@ -9,4 +9,6 @@
 | 2026-11-16 | B5 response figure with ranges (local) | `btp7thSem/bin/python revision2/b5/rls_responses_ranges.py` | this commit | generator seed 0 | `revision2/b5/rls_responses_ranges.{pdf,png}` |
 | 2026-11-16 | E2/E6 static source checks (local) | `btp7thSem/bin/python revision2/e2/check_source.py` | this commit | n/a | `revision2/e2/findings.md` (1 false positive: `\cmidrule{4-7}`) |
 | 2026-11-16 | E5 number audit (local) | `btp7thSem/bin/python revision2/e5/number_audit.py` | this commit | n/a | `revision2/e5/audit.md` |
-| pending | B1 2017 V2 Eval scores for the single-device ReMASC detectors (server, inference, ~10 min) | `./revision2/b1/score_playback_subsets.sh` | | 12 checkpoints | `revision2/b1/scores`, `eval_2017.json` |
+| 2026-11-16 | B1 2017 V2 Eval scores for the single-device ReMASC detectors (server, inference) | `./revision2/b1/score_playback_subsets.sh` | f7d219d | 4 surviving checkpoints, seed 0 each (`checkpoint_seeds.txt`) | `revision2/b1/scores`, `eval_2017.json`, `score.log` |
+| 2026-11-16 | B1 per-group analysis (local) | `btp7thSem/bin/python revision2/b1/b1_analysis.py` | this commit | 1 seed per device | `revision2/b1/paired.{md,json}` |
+| 2026-11-16 | E1 compile check (user's Overleaf log, pdfTeX 14:08) | n/a | bd7d62c | n/a | no undefined refs/cites, no float warnings; one overfull hbox 1.15 pt (Table 3); 12 pages |
