@@ -124,3 +124,14 @@ model was under-trained (AUDIT (b)), so the first result alone would compare aga
 - Table 6 rows: small 28.91 ± 0.73 / 29.85 ± 0.49 / 41.19 ± 0.85 / 36.73 ± 1.29 / 45.82 ± 1.43; large 49.92 ± 0.41 /
   29.50 ± 0.39 / 35.44 ± 0.88 / 48.05 ± 0.39 / 39.71 ± 0.76. Source: `revision/p4/paired.md`, `results.json`.
 - Deviation from the plan: per-group threshold-free EERs, not acceptance at the P3 thresholds (no 2017 Dev scores).
+
+## Round 4 (2026-11-16): P1 and P12
+
+- C15 (P1): of 8 halved/doubled ranges, 5 change 2017 V2 Eval by < 0.3 pp; worse: resonance gain halved 19.4%
+  (+4.0, p < 0.002), bass halved 18.1% (p 0.07), non-linearity doubled 17.0% (p 0.004); none significantly better
+  on 2017 V2 or ReMASC; real 2021 PA −4.8 to +3.5 pp (best 34.6%). Contribution 3 and Limitations extended.
+  Source: `revision/p1/paired.md`.
+- C16 (P12): worst-case loudspeakers: ReMASC 34.51 → 32.03 (−2.48, CI [−4.34, −1.04]); 2017 14.67 (n.s.); real 2021
+  40.18 (+0.75, p 0.03). Edge shares ≤ 19%. Table 6 row 32.53 ± 1.61 / 14.67 ± 1.19 / 32.03 ± 1.79 / 40.18 ± 3.98 /
+  40.68 ± 2.28. Source: `revision/p12/paired.md`, `run_p12.log`.
+- All `% PENDING` comments removed: every planned item 1–6 plus P10–P12 is now in the paper.

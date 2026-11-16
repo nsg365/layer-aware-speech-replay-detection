@@ -1,0 +1,94 @@
+{
+ "rows": [
+  {
+   "A": "Worst-case loudspeakers (0.5)",
+   "B": "Full RLS",
+   "test": "2017_eval",
+   "eer_A": 14.67,
+   "eer_B": 15.41,
+   "diff": -0.74,
+   "ci_low": -2.25,
+   "ci_high": 0.83,
+   "p": 0.332,
+   "p_text": "0.332"
+  },
+  {
+   "A": "Worst-case loudspeakers (0.5)",
+   "B": "Full RLS",
+   "test": "remasc_eval",
+   "eer_A": 32.03,
+   "eer_B": 34.51,
+   "diff": -2.48,
+   "ci_low": -4.34,
+   "ci_high": -1.04,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Worst-case loudspeakers (0.5)",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 40.18,
+   "eer_B": 39.43,
+   "diff": 0.75,
+   "ci_low": 0.08,
+   "ci_high": 1.27,
+   "p": 0.028,
+   "p_text": "0.028"
+  },
+  {
+   "A": "Worst-case loudspeakers (0.5)",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 40.68,
+   "eer_B": 39.4,
+   "diff": 1.28,
+   "ci_low": 0.8,
+   "ci_high": 1.73,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  }
+ ],
+ "per_seed": {
+  "Worst-case loudspeakers (0.5) | 2017_eval": [
+   14.19,
+   13.79,
+   16.02
+  ],
+  "Worst-case loudspeakers (0.5) | remasc_eval": [
+   30.49,
+   33.99,
+   31.6
+  ],
+  "Worst-case loudspeakers (0.5) | 2021pa_hidden_trim": [
+   44.31,
+   39.87,
+   36.36
+  ],
+  "Worst-case loudspeakers (0.5) | 2021pa_hidden_notrim": [
+   43.05,
+   38.51,
+   40.48
+  ],
+  "Full RLS | 2017_eval": [
+   14.79,
+   16.02,
+   15.42
+  ],
+  "Full RLS | remasc_eval": [
+   35.26,
+   35.55,
+   32.72
+  ],
+  "Full RLS | 2021pa_hidden_trim": [
+   40.09,
+   41.26,
+   36.95
+  ],
+  "Full RLS | 2021pa_hidden_notrim": [
+   38.63,
+   40.5,
+   39.08
+  ]
+ }
+}
