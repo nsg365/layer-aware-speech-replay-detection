@@ -168,3 +168,10 @@ No result removed; every number kept is unchanged. Text 10,390 → 9,388 words; 
 6. Padding paragraph and silence-matching paragraph shortened (P6 numbers kept: 6.8 / 6.3 / 12.4).
 7. Related work ("Replay corpora", "Shortcuts") and the conclusion tightened.
 Previous full text: git history (commit 8a0b95b).
+
+## Round 7 (2026-11-16): second trim (13 → 12 pages; the user's compile showed half a column of references on p. 13)
+
+About 300 words, no numbers changed, no result removed: corpus paragraph (counts already in Table 1), RawBoost
+paragraph, "second hop" sentences, ReMASC-genuine paragraph (its 2017 / 2021 numbers remain in Table 6), K sweep
+(seed spread ranges dropped), layers paragraph, and the introduction's roadmap paragraph (it repeated the
+contributions; its ReMASC-vs-2017 comparison is dropped there rather than kept without its qualification).
