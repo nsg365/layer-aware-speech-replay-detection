@@ -63,6 +63,8 @@ def main():
     parser.add_argument("--pa2021_subsets", default="hidden:trim,hidden:notrim",
                         help="Comma-separated subset[:trim|notrim] of the metadata (eval, progress, hidden). The "
                              "official README calls hidden:trim real-replayed and hidden:notrim simulated")
+    parser.add_argument("--extra_test", action="append", default=[],
+                        help="Extra test set NAME:AUDIO_DIR:LIST:EXT (LIST lines 'file_id label', label 1 = genuine); repeatable")
     parser.add_argument("--scores_dir", default=None, help="Also save per-clip scores here")
     parser.add_argument("--logits", action="store_true",
                         help="Score with the bonafide log-odds instead of the probability (no saturation ties)")
@@ -90,6 +92,10 @@ def main():
         for spec in args.pa2021_subsets.split(","):
             tests.append((f"2021pa_{spec.replace(':', '_')}", f"2021 PA {spec}", pa2021_audio_dir(args.pa2021_dir),
                           pa2021_items(args.pa2021_dir, spec), "flac"))
+    for spec in args.extra_test:
+        name, audio_dir, list_file, ext = spec.split(":")
+        items = [(l.split()[0], int(l.split()[1])) for l in open(list_file) if l.strip()]
+        tests.append((name, name, audio_dir, items, ext))
     if not tests:
         parser.error("Give --remasc_dir, --audio_2017 with --protocol_2017, --pa2019_dir and/or --pa2021_dir")
 
