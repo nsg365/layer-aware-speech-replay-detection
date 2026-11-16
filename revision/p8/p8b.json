@@ -1,0 +1,200 @@
+{
+ "n_runs": 138,
+ "n_old": 58,
+ "n_new": 80,
+ "seeds_per_subset": {
+  "3": 45
+ },
+ "mean_by_axis_k": {
+  "env k=1": {
+   "eer": 29.23,
+   "runs": 12
+  },
+  "env k=2": {
+   "eer": 23.45,
+   "runs": 18
+  },
+  "env k=3": {
+   "eer": 19.76,
+   "runs": 12
+  },
+  "env k=4": {
+   "eer": 18.24,
+   "runs": 3
+  },
+  "playback k=1": {
+   "eer": 33.38,
+   "runs": 12
+  },
+  "playback k=2": {
+   "eer": 21.33,
+   "runs": 18
+  },
+  "playback k=3": {
+   "eer": 17.02,
+   "runs": 12
+  },
+  "playback k=4": {
+   "eer": 16.46,
+   "runs": 3
+  },
+  "recorder k=1": {
+   "eer": 22.09,
+   "runs": 12
+  },
+  "recorder k=2": {
+   "eer": 18.59,
+   "runs": 18
+  },
+  "recorder k=3": {
+   "eer": 17.0,
+   "runs": 12
+  },
+  "recorder k=4": {
+   "eer": 17.48,
+   "runs": 3
+  },
+  "size k=0": {
+   "eer": 16.15,
+   "runs": 3
+  }
+ },
+ "playback_models": {
+  "count": {
+   "per_run": 0.331,
+   "per_subset": 0.357
+  },
+  "identity": {
+   "per_run": 0.605,
+   "per_subset": 0.652
+  },
+  "sony": {
+   "per_run": 0.804,
+   "per_subset": 0.867
+  }
+ },
+ "playback_subsets": [
+  {
+   "subset": [
+    "1"
+   ],
+   "eer": 41.2,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "2"
+   ],
+   "eer": 47.58,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "3"
+   ],
+   "eer": 26.17,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "4"
+   ],
+   "eer": 18.59,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "1",
+    "2"
+   ],
+   "eer": 35.9,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "1",
+    "3"
+   ],
+   "eer": 20.92,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "1",
+    "4"
+   ],
+   "eer": 15.61,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "2",
+    "3"
+   ],
+   "eer": 21.09,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "2",
+    "4"
+   ],
+   "eer": 13.95,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "3",
+    "4"
+   ],
+   "eer": 20.54,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "1",
+    "2",
+    "3"
+   ],
+   "eer": 19.57,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "1",
+    "2",
+    "4"
+   ],
+   "eer": 14.9,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "1",
+    "3",
+    "4"
+   ],
+   "eer": 16.86,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "2",
+    "3",
+    "4"
+   ],
+   "eer": 16.77,
+   "seeds": 3
+  },
+  {
+   "subset": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "eer": 16.46,
+   "seeds": 3
+  }
+ ]
+}

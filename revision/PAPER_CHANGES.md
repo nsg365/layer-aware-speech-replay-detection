@@ -135,3 +135,20 @@ model was under-trained (AUDIT (b)), so the first result alone would compare aga
   40.18 (+0.75, p 0.03). Edge shares ≤ 19%. Table 6 row 32.53 ± 1.61 / 14.67 ± 1.19 / 32.03 ± 1.79 / 40.18 ± 3.98 /
   40.68 ± 2.28. Source: `revision/p12/paired.md`, `run_p12.log`.
 - All `% PENDING` comments removed: every planned item 1–6 plus P10–P12 is now in the paper.
+
+## Round 5 (2026-11-16): P7, P8, P9
+
+- C17 (P7): once the training data transfer, layers matter: layers 0-12 worse than 0-4 on 2017 V2 (ReMASC 17.9 vs
+  15.2, +2.7 CI [+1.6, +4.4]; RLS 16.5 vs 15.4, +1.1 CI [+0.1, +2.0]); layer 0 alone worse on real 2021 PA with
+  ReMASC (31.8 vs 25.7) and on ReMASC Eval with RLS (37.6 vs 34.5); none better than 0-4 on 2017 V2 or ReMASC Eval;
+  RLS 0-12 slightly better on real 2021 (37.8 vs 39.4). New paragraph in Sec. 6. Source: `revision/p7/paired.md`.
+- C18 (P8a): Table 3 "Layers 0-12" (1 seed: 4.96 / 33.04) → 3 seeds 5.07 ± 0.24 / 34.79 ± 1.86; new row "Layer 0 only"
+  5.26 ± 0.09 / 35.13 ± 0.70; "(single runs)" removed. Bi-resolution LCNN stays 1 seed (caches gone; stated in Limitations).
+  Source: `revision/p8/results.json` + seed 0 from `outputs/ecapa_results.json`.
+- C19 (P8b): all 15 subsets per axis now 3 seeds (135 runs). Sony R² 0.80 per run (was 0.80), 0.87 per subset (was 0.86);
+  device count 0.33 / 0.36 (was 0.31 / 0.35); one playback device 32.66 → 33.38 (32.66 was the seed-0 mean);
+  one recorder 21.97 → 22.09. Figure redrawn; its 2017 V2 train reference line corrected 23.18 → 21.54 (Table 4).
+  Limitations: single-seed ablation sentence removed. Source: `revision/p8/p8b.md`.
+- C20 (P9): wider ranges (bass to 40 Hz, treble rise) are worse on ReMASC (39.2 / 40.5 vs 34.5) and 2017 V2 (17.2 p 0.06;
+  18.4 p 0.03); the far-field room lowers real 2021 PA to 36.2 (−3.3, CI [−4.3, −2.2]) and raises simulated 2021 to
+  48.9. ReMASC not blind for P9. Two Table 6 rows, new paragraph. Source: `revision/p9/paired.md`.

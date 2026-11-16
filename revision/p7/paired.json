@@ -1,0 +1,318 @@
+{
+ "rows": [
+  {
+   "A": "ReMASC, layers 0-12",
+   "B": "ReMASC, layers 0-4",
+   "test": "2017_eval",
+   "eer_A": 17.88,
+   "eer_B": 15.2,
+   "diff": 2.68,
+   "ci_low": 1.6,
+   "ci_high": 4.43,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "ReMASC, layers 0-12",
+   "B": "ReMASC, layers 0-4",
+   "test": "remasc_eval",
+   "eer_A": 15.05,
+   "eer_B": 14.47,
+   "diff": 0.58,
+   "ci_low": -1.0,
+   "ci_high": 1.42,
+   "p": 0.654,
+   "p_text": "0.654"
+  },
+  {
+   "A": "ReMASC, layers 0-12",
+   "B": "ReMASC, layers 0-4",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 25.66,
+   "eer_B": 25.74,
+   "diff": -0.07,
+   "ci_low": -0.67,
+   "ci_high": 0.41,
+   "p": 0.724,
+   "p_text": "0.724"
+  },
+  {
+   "A": "ReMASC, layers 0-12",
+   "B": "ReMASC, layers 0-4",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 25.63,
+   "eer_B": 24.38,
+   "diff": 1.25,
+   "ci_low": 0.76,
+   "ci_high": 1.71,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "ReMASC, layer 0",
+   "B": "ReMASC, layers 0-4",
+   "test": "2017_eval",
+   "eer_A": 16.61,
+   "eer_B": 15.2,
+   "diff": 1.41,
+   "ci_low": -1.38,
+   "ci_high": 5.98,
+   "p": 0.384,
+   "p_text": "0.384"
+  },
+  {
+   "A": "ReMASC, layer 0",
+   "B": "ReMASC, layers 0-4",
+   "test": "remasc_eval",
+   "eer_A": 13.49,
+   "eer_B": 14.47,
+   "diff": -0.99,
+   "ci_low": -2.41,
+   "ci_high": 0.55,
+   "p": 0.324,
+   "p_text": "0.324"
+  },
+  {
+   "A": "ReMASC, layer 0",
+   "B": "ReMASC, layers 0-4",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 31.83,
+   "eer_B": 25.74,
+   "diff": 6.09,
+   "ci_low": 4.91,
+   "ci_high": 7.14,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "ReMASC, layer 0",
+   "B": "ReMASC, layers 0-4",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 30.85,
+   "eer_B": 24.38,
+   "diff": 6.47,
+   "ci_low": 5.46,
+   "ci_high": 7.44,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "RLS, layers 0-12",
+   "B": "RLS, layers 0-4",
+   "test": "2017_eval",
+   "eer_A": 16.51,
+   "eer_B": 15.41,
+   "diff": 1.1,
+   "ci_low": 0.13,
+   "ci_high": 2.03,
+   "p": 0.024,
+   "p_text": "0.024"
+  },
+  {
+   "A": "RLS, layers 0-12",
+   "B": "RLS, layers 0-4",
+   "test": "remasc_eval",
+   "eer_A": 33.91,
+   "eer_B": 34.51,
+   "diff": -0.6,
+   "ci_low": -2.68,
+   "ci_high": 1.7,
+   "p": 0.45,
+   "p_text": "0.450"
+  },
+  {
+   "A": "RLS, layers 0-12",
+   "B": "RLS, layers 0-4",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 37.81,
+   "eer_B": 39.43,
+   "diff": -1.62,
+   "ci_low": -2.52,
+   "ci_high": -0.84,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "RLS, layers 0-12",
+   "B": "RLS, layers 0-4",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 40.13,
+   "eer_B": 39.4,
+   "diff": 0.73,
+   "ci_low": 0.23,
+   "ci_high": 1.21,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "RLS, layer 0",
+   "B": "RLS, layers 0-4",
+   "test": "2017_eval",
+   "eer_A": 16.06,
+   "eer_B": 15.41,
+   "diff": 0.65,
+   "ci_low": -2.03,
+   "ci_high": 3.37,
+   "p": 0.654,
+   "p_text": "0.654"
+  },
+  {
+   "A": "RLS, layer 0",
+   "B": "RLS, layers 0-4",
+   "test": "remasc_eval",
+   "eer_A": 37.57,
+   "eer_B": 34.51,
+   "diff": 3.06,
+   "ci_low": 1.69,
+   "ci_high": 4.54,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "RLS, layer 0",
+   "B": "RLS, layers 0-4",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 41.64,
+   "eer_B": 39.43,
+   "diff": 2.2,
+   "ci_low": 0.89,
+   "ci_high": 3.28,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "RLS, layer 0",
+   "B": "RLS, layers 0-4",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 40.84,
+   "eer_B": 39.4,
+   "diff": 1.44,
+   "ci_low": 0.36,
+   "ci_high": 2.4,
+   "p": 0.014,
+   "p_text": "0.014"
+  }
+ ],
+ "per_seed": {
+  "ReMASC, layers 0-4 | 2017_eval": [
+   15.41,
+   14.85,
+   15.33
+  ],
+  "ReMASC, layers 0-4 | remasc_eval": [
+   14.64,
+   14.86,
+   13.92
+  ],
+  "ReMASC, layers 0-4 | 2021pa_hidden_trim": [
+   24.66,
+   25.44,
+   27.11
+  ],
+  "ReMASC, layers 0-4 | 2021pa_hidden_notrim": [
+   23.52,
+   24.15,
+   25.48
+  ],
+  "ReMASC, layers 0-12 | 2017_eval": [
+   17.03,
+   18.64,
+   17.95
+  ],
+  "ReMASC, layers 0-12 | remasc_eval": [
+   15.63,
+   15.07,
+   14.45
+  ],
+  "ReMASC, layers 0-12 | 2021pa_hidden_trim": [
+   26.08,
+   25.05,
+   25.85
+  ],
+  "ReMASC, layers 0-12 | 2021pa_hidden_notrim": [
+   25.5,
+   25.71,
+   25.68
+  ],
+  "ReMASC, layer 0 | 2017_eval": [
+   17.4,
+   16.79,
+   15.64
+  ],
+  "ReMASC, layer 0 | remasc_eval": [
+   12.75,
+   12.94,
+   14.78
+  ],
+  "ReMASC, layer 0 | 2021pa_hidden_trim": [
+   32.29,
+   32.78,
+   30.4
+  ],
+  "ReMASC, layer 0 | 2021pa_hidden_notrim": [
+   31.43,
+   31.53,
+   29.58
+  ],
+  "RLS, layers 0-4 | 2017_eval": [
+   14.79,
+   16.02,
+   15.42
+  ],
+  "RLS, layers 0-4 | remasc_eval": [
+   35.26,
+   35.55,
+   32.72
+  ],
+  "RLS, layers 0-4 | 2021pa_hidden_trim": [
+   40.09,
+   41.26,
+   36.95
+  ],
+  "RLS, layers 0-4 | 2021pa_hidden_notrim": [
+   38.63,
+   40.5,
+   39.08
+  ],
+  "RLS, layers 0-12 | 2017_eval": [
+   16.64,
+   16.47,
+   16.41
+  ],
+  "RLS, layers 0-12 | remasc_eval": [
+   34.32,
+   32.77,
+   34.65
+  ],
+  "RLS, layers 0-12 | 2021pa_hidden_trim": [
+   39.18,
+   37.35,
+   36.92
+  ],
+  "RLS, layers 0-12 | 2021pa_hidden_notrim": [
+   39.92,
+   40.9,
+   39.58
+  ],
+  "RLS, layer 0 | 2017_eval": [
+   16.19,
+   16.04,
+   15.95
+  ],
+  "RLS, layer 0 | remasc_eval": [
+   34.42,
+   38.4,
+   39.9
+  ],
+  "RLS, layer 0 | 2021pa_hidden_trim": [
+   43.11,
+   41.5,
+   40.3
+  ],
+  "RLS, layer 0 | 2021pa_hidden_notrim": [
+   41.65,
+   40.65,
+   40.22
+  ]
+ }
+}
