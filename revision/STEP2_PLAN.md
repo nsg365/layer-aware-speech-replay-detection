@@ -232,3 +232,20 @@ free by about 22 Nov, otherwise it is the IJCNN addition). Two jobs at a time on
 - Checks: without `--rls_worst` all six existing configurations are bit-identical; with zero steps the search
   reproduces plain RLS; on a stand-in detector the loss rises with every step (0.91 → 1.87 → 3.34).
 - Run: `revision/p12/run_p12.sh`, 3 seeds, est. 2–3 GPU h alone.
+
+### P7, P8, P9 (2026-11-16, user asked for all three; settings fixed before any run)
+
+- **P7** (`revision/p7/run_p7.sh`, 12 runs, est. 4.5 GPU h): layers 0-12 and 0 alone × {ReMASC Core with SpeechBrain
+  ECAPA as Table 4; RLS only with our ECAPA as Table 6} × 3 seeds; also scored on 2021 PA with score files.
+- **P8** (`revision/p8/run_p8.sh a|b`): (a) seeds 1-2 of the untrimmed 2019 PA layers 0-12 and layer-0 runs and of
+  the bi-resolution LCNN + WSSL (minimize) row, est. 3 h; (b) seeds 1-2 for the 37 single-seed ablation subsets
+  and seeds 0-2 for the dropped recorder/environment pairs {1,2}, 80 runs with the unchanged ablation recipe,
+  est. 6 h. Launchers changed only to write elsewhere (`ABL_OUT_JSON`, `BIRES_OUT_JSON`; defaults unchanged);
+  runs already in outputs/ecapa_remasc_ablation.json are skipped.
+- **P9** (`revision/p9/run_p9.sh`, 6 runs, est. 2 h): `wide` = bass cut-off 40-500 Hz + high shelf at 3 kHz with
+  gain U(0, 10) dB; `wide_far` = wide + room RT60 0.3-1.0 s, DRR −6..6 dB for the second hop and the control
+  channel alike. ReMASC Eval is not blind for P9 (Step 1g estimates); 2021 PA is.
+- Code: `DEFAULT_RANGES` gains `treble_rise` (0 = off, not sampled), `hop_rt60`, `hop_drr`; `synthetic_rir` /
+  `apply_channel` take the room ranges. All seven earlier configurations (full, K=256, bass-only, measured mix,
+  pk_gain=24, RawBoost, worst-case) are bit-identical.
+- Total ≈ 15.5 GPU h; about 9-10 h wall-clock on two slots (slot 1: P7 then P9; slot 2: P8a then P8b).

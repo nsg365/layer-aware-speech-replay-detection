@@ -137,7 +137,7 @@ for MODE in ${VARIANTS}; do
         --tag "${TAG}" \
         --epochs "${EPOCHS}" \
         --save_dir "${CHECKPOINT_DIR}" \
-        --out_json "outputs/biresolution_results.json" \
+        --out_json "${BIRES_OUT_JSON:-outputs/biresolution_results.json}" \
         2>&1 | tee "${LOG_DIR}/biresolution_${MODE}${TAG}.log"
 done
 

@@ -78,7 +78,8 @@ else
     fi
 fi
 
-OUT_JSON="outputs/ecapa_remasc_ablation.json"
+OUT_JSON="${ABL_OUT_JSON:-outputs/ecapa_remasc_ablation.json}"  # revision P8 writes new seeds elsewhere
+DONE_JSON="outputs/ecapa_remasc_ablation.json"                    # runs already done there are skipped too
 # Same outputs/ root as run_ecapa.sh (the repo root's outputs/, else the one next to the code)
 if [ -z "${WORK_DIR:-}" ]; then
     if [ -d "${SCRIPT_DIR}/../outputs" ]; then
@@ -105,7 +106,7 @@ for subset in "${SUBSETS[@]}"; do
         SEED_TAG=""
         if [ "${seed}" != "0" ]; then SEED_TAG="_seed${seed}"; fi
         RUN="trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40${TAG}_n${PER_CLASS}${SEED_TAG}"
-        if [ -f "${OUT_JSON}" ] && grep -q "\"${RUN}\"" "${OUT_JSON}"; then
+        if { [ -f "${OUT_JSON}" ] && grep -q "\"${RUN}\"" "${OUT_JSON}"; } || { [ -f "${DONE_JSON}" ] && grep -q "\"${RUN}\"" "${DONE_JSON}"; }; then
             echo "=== ${RUN}: already done, skipping"
             continue
         fi

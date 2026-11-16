@@ -41,8 +41,12 @@ RIR_LEN = 8000  # 0.5 s
 # Loudspeaker parameter ranges (fixed once before the first result). Overridable per run for the sensitivity
 # sweep and the small/large loudspeaker variants (revision P1, P4): hp_fc, lp_fc, pk_q, nl_g as (lo, hi);
 # pk_gain and nl_a as the maximum absolute value.
+# treble_rise (revision P9): maximum gain (dB) of a first-order high shelf at 3 kHz, 0 = off (not sampled);
+# hop_rt60 / hop_drr: reverberation time (s) and direct-to-reverberant ratio (dB) of the synthetic room, used
+# for the second hop and for the control channel alike, so that the room never reveals the class.
 DEFAULT_RANGES = {"hp_fc": (80.0, 500.0), "lp_fc": (4000.0, 7800.0), "pk_gain": 12.0, "pk_q": (1.0, 5.0),
-                  "nl_g": (1.0, 10.0), "nl_a": 0.3}
+                  "nl_g": (1.0, 10.0), "nl_a": 0.3, "treble_rise": 0.0, "hop_rt60": (0.15, 0.7), "hop_drr": (0.0, 12.0)}
+SHELF_FC = 3000.0
 
 
 # Continuous loudspeaker parameters that the worst-case search (revision P12) may move, with their sampling scale
@@ -100,7 +104,7 @@ def sample_loudspeakers(n, gen, device="cpu", ranges=None):
     r = {**DEFAULT_RANGES, **(ranges or {})}
     n_peaks = torch.randint(2, MAX_PEAKS + 1, (n,), generator=gen, device=device)
     active = torch.arange(MAX_PEAKS, device=device)[None, :] < n_peaks[:, None]
-    return {
+    params = {
         "hp_fc": _log_uniform(n, *r["hp_fc"], gen, device), "hp_order": _choice(n, [2, 4], gen, device),
         "lp_fc": _uniform(n, *r["lp_fc"], gen, device), "lp_order": _choice(n, [1, 2], gen, device),
         "pk_f0": _log_uniform(n * MAX_PEAKS, 200, 6000, gen, device).view(n, MAX_PEAKS),
@@ -110,6 +114,9 @@ def sample_loudspeakers(n, gen, device="cpu", ranges=None):
         "nl_g": _log_uniform(n, *r["nl_g"], gen, device),
         "nl_a2": _uniform(n, -r["nl_a"], r["nl_a"], gen, device), "nl_a3": _uniform(n, -r["nl_a"], r["nl_a"], gen, device),
     }
+    if r["treble_rise"] > 0:  # drawn last, so the other parameters keep their random stream
+        params["sh_gain"] = _uniform(n, 0.0, r["treble_rise"], gen, device)
+    return params
 
 
 def sample_microphones(n, gen, device="cpu"):
@@ -149,6 +156,10 @@ def log_magnitude(params, n_fft, sr=SR, components=None):
     num = (1 + alpha * A) - 2 * cw * z1 + (1 - alpha * A) * z1 ** 2
     den = (1 + alpha / A) - 2 * cw * z1 + (1 - alpha / A) * z1 ** 2
     logmag = logmag + torch.log((num / den).abs().clamp(min=1e-6)).sum(dim=1)
+    if "sh_gain" in params:  # first-order high shelf: gain 1 well below SHELF_FC, 10^(sh_gain/20) well above
+        G2 = (10 ** (params["sh_gain"] / 10))[:, None]
+        x2 = (f / SHELF_FC) ** 2
+        logmag = logmag + 0.5 * torch.log((1 + G2 * x2) / (1 + x2))
     return logmag.clamp(min=math.log(1e-6))
 
 
@@ -223,23 +234,23 @@ def apply_nonlinearity(x, params, gen):
     return torch.where(params["nl_soft"][:, None], soft, poly) * peak
 
 
-def synthetic_rir(n, gen, device="cpu", sr=SR):
+def synthetic_rir(n, gen, device="cpu", sr=SR, rt60=(0.15, 0.7), drr=(0, 12)):
     """Room impulse responses (n, RIR_LEN): direct path, then exponentially decaying noise from 2-5 ms,
     RT60 Uniform(0.15, 0.7) s, direct-to-reverberant ratio Uniform(0, 12) dB."""
     t = torch.arange(RIR_LEN, device=device)[None, :] / sr
-    rt60 = _uniform(n, 0.15, 0.7, gen, device)[:, None]
+    rt60 = _uniform(n, *rt60, gen, device)[:, None]
     onset = _uniform(n, 0.002, 0.005, gen, device)[:, None]
     tail = torch.randn(n, RIR_LEN, generator=gen, device=device) * torch.exp(-6.9078 * t / rt60) * (t >= onset)
-    drr = 10 ** (_uniform(n, 0, 12, gen, device)[:, None] / 10)
+    drr = 10 ** (_uniform(n, *drr, gen, device)[:, None] / 10)
     tail = tail / tail.pow(2).sum(dim=1, keepdim=True).sqrt().clamp(min=1e-8) / drr.sqrt()
     tail[:, 0] = 1.0
     return tail
 
 
-def apply_channel(x, gen):
+def apply_channel(x, gen, rt60=(0.15, 0.7), drr=(0, 12)):
     """Second room and microphone: synthetic RIR, mild microphone response, noise at 20-45 dB SNR."""
     B, L = x.shape
-    rir = synthetic_rir(B, gen, x.device)
+    rir = synthetic_rir(B, gen, x.device, rt60=rt60, drr=drr)
     n_fft = 2 * ((L + RIR_LEN + 1) // 2)
     y = torch.fft.irfft(torch.fft.rfft(x, n=n_fft) * torch.fft.rfft(rir, n=n_fft), n=n_fft)[:, :L]
     y = apply_response(y, sample_microphones(B, gen, x.device))
@@ -271,6 +282,8 @@ class RandomLoudspeakers:
         self.gen = torch.Generator(device=device)
         self.gen.manual_seed(seed)
         self.ranges = dict(ranges or {})
+        r = {**DEFAULT_RANGES, **self.ranges}
+        self.room = {"rt60": r["hop_rt60"], "drr": r["hop_drr"]}
         self.bank = sample_loudspeakers(n_devices, self.gen, device, self.ranges) if n_devices > 0 else None
         self.model = model
         self.rawboost = RawBoostLnL(seed, device) if model == "rawboost" else None
@@ -304,7 +317,7 @@ class RandomLoudspeakers:
         if sub:
             y = apply_response(y, params, components=sub)
         if "hop" in self.parts:
-            y = apply_channel(y, self.gen)
+            y = apply_channel(y, self.gen, **self.room)
         return _match_rms(y, x)
 
     def worst_case_replay(self, x, loss_fn, steps=2, step_size=0.1):
@@ -347,7 +360,7 @@ class RandomLoudspeakers:
         with torch.no_grad():
             y = speaker({k: v.detach() for k, v in z.items()})
             if "hop" in self.parts:
-                y = _match_rms(apply_channel(y, self.gen), x)
+                y = _match_rms(apply_channel(y, self.gen, **self.room), x)
             edge = {k: float(((v <= 0) | (v >= 1)).float().mean()) for k, v in z.items()}
         return y, edge
 
@@ -376,7 +389,7 @@ class RandomLoudspeakers:
             wav[pseudo] = self.pseudo_replay(wav[pseudo])
         chan = torch.rand(wav.shape[0], generator=self.gen, device=self.device) < self.p_channel
         if chan.any():
-            wav[chan] = _match_rms(apply_channel(wav[chan], self.gen), wav[chan])
+            wav[chan] = _match_rms(apply_channel(wav[chan], self.gen, **self.room), wav[chan])
         return wav
 
     def describe(self):
