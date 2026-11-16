@@ -152,3 +152,19 @@ model was under-trained (AUDIT (b)), so the first result alone would compare aga
 - C20 (P9): wider ranges (bass to 40 Hz, treble rise) are worse on ReMASC (39.2 / 40.5 vs 34.5) and 2017 V2 (17.2 p 0.06;
   18.4 p 0.03); the far-field room lowers real 2021 PA to 36.2 (−3.3, CI [−4.3, −2.2]) and raises simulated 2021 to
   48.9. ReMASC not blind for P9. Two Table 6 rows, new paragraph. Source: `revision/p9/paired.md`.
+
+## Round 6 (2026-11-16): cuts for the 12-page limit (regular paper), approved by the user
+
+No result removed; every number kept is unchanged. Text 10,390 → 9,388 words; Tables 3 and 7 folded into the text.
+1. Table 9: the 2021 PA per-distance / per-device rows removed (not interpreted at that operating point).
+2. Sec. 6: the four paragraphs P1, P12, P9, P11 merged into one "Variations of RLS" paragraph.
+   **Correction while merging:** the P11 text said "both variants are worse than parametric RLS on every test set";
+   the half/half variant on 2017 V2 (18.2 vs 15.4, p 0.11) and the headphones-only variant on ReMASC (42.4 vs 34.5,
+   p 0.06) are not significant. Now the plain numbers, "significant on 2021 PA for both" (`revision/p11/paired.md`).
+3. Table 7 (ASV alone) → one sentence; the ASV-alone SASV-EERs (15.16 / 19.20 / 27.15) are dropped, as is the
+   sentence announcing SV-/SPF-/SASV-EER (the cascade SASV-EER is an operating point; Step 1c).
+4. Table 3 → numbers in the text (means only; the stds remain in git history and outputs/).
+5. Sec. 7 prose shortened (environment/recorder, 2019 PA Dev, 2021 PA, other thresholds).
+6. Padding paragraph and silence-matching paragraph shortened (P6 numbers kept: 6.8 / 6.3 / 12.4).
+7. Related work ("Replay corpora", "Shortcuts") and the conclusion tightened.
+Previous full text: git history (commit 8a0b95b).
