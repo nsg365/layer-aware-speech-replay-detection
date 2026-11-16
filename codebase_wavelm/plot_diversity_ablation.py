@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 
 FACTORS = (("playback", "Playback devices", "#2a78d6"), ("recorder", "Recorders", "#eb6834"),
            ("env", "Environments", "#1baf7a"))  # categorical slots 1-3 of the reference palette
-REFERENCES = ((34.32, "trained on 2019 PA"), (21.54, "trained on 2017 V2 train"))  # Table 4 means (log-odds scores)
+REFERENCES = ((34.32, "trained on 2019 PA"), (21.54, "2017 V2 train, 90k examples"), (19.48, "2017 V2 train, 360k examples"))  # Tables 3 and 5
 SONY = {"3", "4"}
 INK, MUTED, GRID = "#2b2b29", "#6b6b66", "#e4e3df"
 
