@@ -1,0 +1,4 @@
+trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb1_n1300_best.pt | seed 0 | playback 1 | per class 1300 | select_last True
+trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb2_n1300_best.pt | seed 0 | playback 2 | per class 1300 | select_last True
+trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb3_n1300_best.pt | seed 0 | playback 3 | per class 1300 | select_last True
+trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb4_n1300_best.pt | seed 0 | playback 4 | per class 1300 | select_last True
