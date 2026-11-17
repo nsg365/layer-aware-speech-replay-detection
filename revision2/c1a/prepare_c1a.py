@@ -102,7 +102,7 @@ def to16k(job):
         if sr != SR:
             y = librosa.resample(y, orig_sr=sr, target_sr=SR, res_type="soxr_hq")
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        sf.write(dst + ".part.wav", y, SR, subtype="FLOAT")
+        sf.write(dst + ".part.wav", y, SR, subtype="PCM_16")
         os.replace(dst + ".part.wav", dst)
         return dst, sr
     except Exception as e:
