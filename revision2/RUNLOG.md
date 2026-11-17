@@ -15,3 +15,7 @@
 | 2026-11-16 | C1b scoring, 2021 PA eval 10 % draw (server) | `./revision2/c1b/run_c1b.sh` | 77b8ded | draw seed 20261116; 12 checkpoints | `revision2/c1b/{list,meta}.txt`, `scores`, `eval.json`, `run_c1b.log` |
 | 2026-11-17 | C1b analysis (local) | `btp7thSem/bin/python revision2/c1b/c1b_analysis.py` | this commit | 3 seeds per detector | `revision2/c1b/c1b.{md,json}` |
 | 2026-11-17 | Part D draft + trims to fit 12 pages (user's compile of bdbaddd: 13 pages) | edits to `paper/main.tex` | this commit | n/a | `revision2/D_draft.diff` (first draft) |
+
+## 2026-11-17 C1a stage 1 finished, stage 2 written
+- Stage 1 (server, 10:28:29): ReplayDF commit 7e9b4124, 26,400 bona fide replay files (`benign/`), 52,910 meta.csv lines over all setups, `wav/` 11 GB. Listings in `revision2/c1a/listing/`. meta.csv (`|`-separated) gives `original_file` (the M-AILABS path, e.g. `de_DE/by_book/...`) for every replay, so the pairing replay <-> original is exact, not inferred.
+- Stage 2 scripts: `revision2/c1a/prepare_c1a.py` (plan / extract / convert) and `revision2/c1a/run_c1a.sh` (plus scoring of the same 12 checkpoints as C1b, `--extra_test replaydf_bonafide`). M-AILABS archives are streamed and only the needed originals are written; both classes are converted to 16 kHz mono; any missing or unreadable file stops the run (the scorer would otherwise silently score zeros). Tested on a 2-file fake set on the Mac (plan, extract from a .tgz, 48 kHz stereo -> 16 kHz mono, resume). Not run on real data yet.
