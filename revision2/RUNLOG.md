@@ -12,3 +12,6 @@
 | 2026-11-16 | B1 2017 V2 Eval scores for the single-device ReMASC detectors (server, inference) | `./revision2/b1/score_playback_subsets.sh` | f7d219d | 4 surviving checkpoints, seed 0 each (`checkpoint_seeds.txt`) | `revision2/b1/scores`, `eval_2017.json`, `score.log` |
 | 2026-11-16 | B1 per-group analysis (local) | `btp7thSem/bin/python revision2/b1/b1_analysis.py` | this commit | 1 seed per device | `revision2/b1/paired.{md,json}` |
 | 2026-11-16 | E1 compile check (user's Overleaf log, pdfTeX 14:08) | n/a | bd7d62c | n/a | no undefined refs/cites, no float warnings; one overfull hbox 1.15 pt (Table 3); 12 pages |
+| 2026-11-16 | C1b scoring, 2021 PA eval 10 % draw (server) | `./revision2/c1b/run_c1b.sh` | 77b8ded | draw seed 20261116; 12 checkpoints | `revision2/c1b/{list,meta}.txt`, `scores`, `eval.json`, `run_c1b.log` |
+| 2026-11-17 | C1b analysis (local) | `btp7thSem/bin/python revision2/c1b/c1b_analysis.py` | this commit | 3 seeds per detector | `revision2/c1b/c1b.{md,json}` |
+| 2026-11-17 | Part D draft + trims to fit 12 pages (user's compile of bdbaddd: 13 pages) | edits to `paper/main.tex` | this commit | n/a | `revision2/D_draft.diff` (first draft) |
