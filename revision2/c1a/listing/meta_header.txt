@@ -1,0 +1,1 @@
+original_file|recorded_file|label|architecture|language|mic|speaker|uid

@@ -1,0 +1,5 @@
+original_file|recorded_file|label|architecture|language|mic|speaker|uid
+de_DE/by_book/male/karlsson/odysseus/wavs/odysseus_12_f000141.wav|wav/09252b6aeda2/benign/de/1ae1fe7b6a4b.wav|bona-fide|bark|de|VideoMic Pro (+20dB)|Bose Mini II SE Soundlink|09252b6aeda2
+fake/de/tts_models_multilingual_multi-dataset_bark/grune_gesicht_15_f000124.wav|wav/09252b6aeda2/spoof/bark/de/9d0b999a7737.wav|spoof|bark|de|VideoMic Pro (+20dB)|Bose Mini II SE Soundlink|09252b6aeda2
+de_DE/by_book/female/angela_merkel/merkel_alone/wavs/Kanzlerin_07_12_f000013.wav|wav/09252b6aeda2/benign/de/9454796f98a3.wav|bona-fide|bark|de|VideoMic Pro (+20dB)|Bose Mini II SE Soundlink|09252b6aeda2
+fake/de/tts_models_multilingual_multi-dataset_bark/zweiplaneten_58_lasswitz_f000016.wav|wav/09252b6aeda2/spoof/bark/de/a01d2c8ccfc0.wav|spoof|bark|de|VideoMic Pro (+20dB)|Bose Mini II SE Soundlink|09252b6aeda2
