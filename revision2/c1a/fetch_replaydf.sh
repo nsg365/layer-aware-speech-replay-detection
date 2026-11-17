@@ -20,6 +20,7 @@ cd ReplayDF
 git lfs install --local >/dev/null
 echo "ReplayDF commit: $(git rev-parse --short HEAD)"
 # small text files first, copied into the repo for inspection (no audio is copied)
+set +o pipefail   # the listing pipelines below end in head/grep -c; an early-closed pipe is not an error here
 git lfs pull --include="README.md,aux/**,wav/*/meta.csv" || true
 cp README.md "${ROOT}/revision2/c1a/listing/README.md"
 ls wav | head -200 > "${ROOT}/revision2/c1a/listing/uids.txt"
@@ -27,13 +28,14 @@ ls aux | head -200 > "${ROOT}/revision2/c1a/listing/aux_uids.txt"
 first="$(ls wav | head -1)"
 ls "aux/${first}" > "${ROOT}/revision2/c1a/listing/aux_example_files.txt" 2>/dev/null || true
 head -5 "wav/${first}/meta.csv" > "${ROOT}/revision2/c1a/listing/meta_example.csv"
-cat wav/*/meta.csv | head -1 > "${ROOT}/revision2/c1a/listing/meta_header.txt"
+head -1 "wav/${first}/meta.csv" > "${ROOT}/revision2/c1a/listing/meta_header.txt"
 cat wav/*/meta.csv | wc -l > "${ROOT}/revision2/c1a/listing/meta_rows.txt"
 git lfs ls-files | awk '{print $3}' | grep "/benign/" | sed 's#wav/\([^/]*\)/benign/##' | head -20 > "${ROOT}/revision2/c1a/listing/benign_names_example.txt"
 git lfs ls-files | awk '{print $3}' | grep -c "/benign/" > "${ROOT}/revision2/c1a/listing/benign_count.txt"
 git lfs ls-files -s | grep "/benign/" | awk '{s+=$4} END {print s/1e9 " GB (approx)"}' > "${ROOT}/revision2/c1a/listing/benign_size.txt" || true
 echo "benign files: $(cat "${ROOT}/revision2/c1a/listing/benign_count.txt") | meta rows: $(cat "${ROOT}/revision2/c1a/listing/meta_rows.txt")"
 # the audio itself (bona fide replays only)
+set -o pipefail
 git lfs pull --include="wav/*/benign/**"
 du -sh wav | tee -a "${ROOT}/revision2/c1a/listing/benign_size.txt"
 echo "Done: C1a stage 1 ($(date '+%F %T'))"
