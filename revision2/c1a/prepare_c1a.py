@@ -15,6 +15,7 @@ import sys
 import csv
 import glob
 import tarfile
+import unicodedata
 import argparse
 import collections
 import numpy as np
@@ -67,15 +68,27 @@ def cmd_extract(a):
     out = os.path.join(a.out, "orig")
     todo = {p for p in needed if not os.path.isfile(os.path.join(out, p))}
     print(f"{lang}: {len(needed)} needed, {len(todo)} still to extract", flush=True)
-    seen = 0
+    # match 1: the path from by_book/ on (archive prefix may differ: './', 'de_DE/'); match 2, only when that
+    # fails: the file name, if it is unique among the needed files. Unicode is NFC-normalised on both sides
+    # (accented directory names). Every match is logged in matched_<LANGDIR>.tsv with the archive path.
+    nfc = lambda s: unicodedata.normalize("NFC", s)
+    base_count = collections.Counter(nfc(os.path.basename(p)) for p in needed)
+    by_path = {nfc(p): p for p in todo}
+    by_base = {nfc(os.path.basename(p)): p for p in todo if base_count[nfc(os.path.basename(p))] == 1}
+    seen, examples, matched = 0, [], []
     if todo:
         with tarfile.open(fileobj=sys.stdin.buffer, mode="r|gz") as tar:
             for m in tar:
                 seen += 1
                 if not m.isfile():
                     continue
-                i = m.name.find("by_book/")   # archive prefix may differ ('./', 'de_DE/'): match from by_book/
-                key = f"{lang}/{m.name[i:]}" if i >= 0 else None
+                name = nfc(m.name)
+                if len(examples) < 5 and name.endswith(".wav"):
+                    examples.append(m.name)
+                i = name.find("by_book/")
+                key, how = (by_path.get(f"{lang}/{name[i:]}") if i >= 0 else None), "path"
+                if key not in todo:
+                    key, how = by_base.get(os.path.basename(name)), "file name"
                 if key in todo:
                     dst = os.path.join(out, key)   # our own path, never the archive's
                     os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -83,9 +96,13 @@ def cmd_extract(a):
                         g.write(tar.extractfile(m).read())
                     os.replace(dst + ".part", dst)
                     todo.discard(key)
+                    matched.append((key, m.name, how))
                     if not todo:
                         break
-    print(f"{lang}: archive members read {seen}, missing {len(todo)}", flush=True)
+    with open(os.path.join(HERE, f"matched_{lang}.tsv"), "a") as f:
+        f.writelines(f"{k}\t{n}\t{h}\n" for k, n, h in matched)
+    print(f"{lang}: archive members read {seen}, matched {dict(collections.Counter(h for *_, h in matched))}, "
+          f"missing {len(todo)} | archive path examples: {examples[:3]}", flush=True)
     if todo:
         open(os.path.join(HERE, f"missing_{lang}.txt"), "w").write("\n".join(sorted(todo)) + "\n")
         sys.exit(f"ERROR: {len(todo)} originals of {lang} not found in the archive (missing_{lang}.txt)")
