@@ -33,13 +33,23 @@ for lang in $(cat revision2/c1a/langs.txt); do
     url="${MAILABS_URL}/${lang}.tgz"
     echo "${lang}: $(curl -sIL "${url}" | grep -i '^content-length' | tail -1 | tr -d '\r')"
 done
+# (de_DE, en_UK, en_US, es_ES were streamed in the first run; a dropped connection on fr_FR showed that streaming
+# cannot resume, so each remaining archive is downloaded to disk with resume, read, then deleted)
 for lang in $(cat revision2/c1a/langs.txt); do
     [ -f "${OUT}/orig/.done_${lang}" ] && { echo "${lang}: done earlier"; continue; }
-    echo "${lang}: streaming $(date '+%T')"
-    set +o pipefail   # the reader stops early once every needed file is found; curl then exits on a closed pipe
-    curl -sSL --retry 5 "${MAILABS_URL}/${lang}.tgz" | ${PREP} extract --lang "${lang}" || true
-    set -o pipefail
-    [ -f "${OUT}/orig/.done_${lang}" ] || { echo "ERROR: ${lang} incomplete (rerun to resume)"; exit 1; }
+    url="${MAILABS_URL}/${lang}.tgz"; tgz="${EXT_DIR}/mailabs_${lang}.tgz"
+    size="$(curl -sIL "${url}" | grep -i '^content-length' | tail -1 | tr -dc '0-9')"
+    for try in $(seq 1 20); do
+        have="$(stat -c %s "${tgz}" 2>/dev/null || echo 0)"
+        [ "${have}" = "${size}" ] && break
+        echo "${lang}: downloading, try ${try}, have ${have} of ${size} bytes $(date '+%T')"
+        curl -sSL -C - -o "${tgz}" "${url}" || sleep 30
+    done
+    [ "$(stat -c %s "${tgz}")" = "${size}" ] || { echo "ERROR: ${lang} download incomplete (rerun to resume)"; exit 1; }
+    echo "${lang}: extracting $(date '+%T')"
+    ${PREP} extract --lang "${lang}" --tgz "${tgz}" || true
+    [ -f "${OUT}/orig/.done_${lang}" ] || { echo "ERROR: ${lang} originals not all found (archive kept: ${tgz})"; exit 1; }
+    rm -f "${tgz}"
 done
 
 # 3. convert and list

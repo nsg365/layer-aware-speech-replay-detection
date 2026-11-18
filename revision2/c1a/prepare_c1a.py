@@ -77,14 +77,17 @@ def cmd_extract(a):
     by_base = {nfc(os.path.basename(p)): p for p in todo if base_count[nfc(os.path.basename(p))] == 1}
     seen, examples, matched = 0, [], []
     if todo:
-        with tarfile.open(fileobj=sys.stdin.buffer, mode="r|gz") as tar:
+        try:
+            tar = tarfile.open(a.tgz, mode="r|gz") if a.tgz else tarfile.open(fileobj=sys.stdin.buffer, mode="r|gz")
             for m in tar:
                 seen += 1
                 if not m.isfile():
                     continue
                 name = nfc(m.name)
-                if len(examples) < 5 and name.endswith(".wav"):
+                if len(examples) < 3 and name.endswith(".wav"):
                     examples.append(m.name)
+                    if len(examples) == 3:
+                        print(f"{lang}: archive path examples {examples}", flush=True)
                 i = name.find("by_book/")
                 key, how = (by_path.get(f"{lang}/{name[i:]}") if i >= 0 else None), "path"
                 if key not in todo:
@@ -99,6 +102,8 @@ def cmd_extract(a):
                     matched.append((key, m.name, how))
                     if not todo:
                         break
+        except (tarfile.TarError, EOFError, OSError) as e:   # truncated download: report what was found
+            print(f"{lang}: archive ended early ({type(e).__name__}: {e})", flush=True)
     with open(os.path.join(HERE, f"matched_{lang}.tsv"), "a") as f:
         f.writelines(f"{k}\t{n}\t{h}\n" for k, n, h in matched)
     print(f"{lang}: archive members read {seen}, matched {dict(collections.Counter(h for *_, h in matched))}, "
@@ -171,6 +176,7 @@ def main():
     p.add_argument("--replaydf", required=True, help="ReplayDF clone (stage 1)")
     p.add_argument("--out", required=True, help="output directory outside the repository")
     p.add_argument("--lang", help="extract: M-AILABS archive name, e.g. de_DE")
+    p.add_argument("--tgz", help="extract: the archive file (default: read it from stdin)")
     p.add_argument("--workers", type=int, default=16)
     a = p.parse_args()
     {"plan": cmd_plan, "extract": cmd_extract, "convert": cmd_convert}[a.cmd](a)
