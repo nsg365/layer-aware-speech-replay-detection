@@ -134,13 +134,25 @@ def to16k(job):
 def cmd_convert(a):
     from multiprocessing import Pool
     pairs = read_pairs()
+    # a recording listed more than once in meta.csv: identical rows are kept once (count logged); the same
+    # recording with different metadata stops the script
+    rows = collections.defaultdict(set)
+    for p in pairs:
+        rows[p["recorded_file"]].add(tuple(sorted(p.items())))
+    conflict = [k for k, v in rows.items() if len(v) > 1]
+    if conflict:
+        sys.exit(f"ERROR: {len(conflict)} recordings with conflicting meta.csv rows, e.g. {conflict[:3]}")
+    n_rows = len(pairs)
+    pairs = [dict(next(iter(v))) for v in rows.values()]
+    print(f"meta.csv bona fide rows {n_rows}, distinct recordings {len(pairs)} (exact duplicate rows dropped: "
+          f"{n_rows - len(pairs)})")
     jobs, items, meta = [], [], []
     for orig in sorted({p["original_file"] for p in pairs}):
         fid = "orig/" + orig[:-len(".wav")]
         jobs.append((os.path.join(a.out, "orig", orig), os.path.join(a.out, "16k", fid + ".wav")))
         items.append((fid, 1)); meta.append((fid, 1, "-", "-", "-", "-", fid))
     for p in pairs:
-        fid = f"replay/{p['uid']}/" + os.path.splitext(os.path.basename(p["recorded_file"]))[0]
+        fid = "replay/" + os.path.splitext(p["recorded_file"])[0].split("wav/", 1)[1]   # replay/<uid>/benign/<lang>/<name>
         jobs.append((os.path.join(a.replaydf, p["recorded_file"]), os.path.join(a.out, "16k", fid + ".wav")))
         items.append((fid, 0))
         meta.append((fid, 0, p["uid"], p["language"], p["mic"], p["speaker"], "orig/" + p["original_file"][:-4]))
