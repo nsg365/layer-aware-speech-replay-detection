@@ -1,0 +1,134 @@
+{
+  "ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 15.9
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 16.46
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 14.63
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 8.72
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 7.58
+  },
+  "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 8.82
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 8.48
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 7.76
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 7.09
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 4.37
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 4.89
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 5.08
+  }
+}
