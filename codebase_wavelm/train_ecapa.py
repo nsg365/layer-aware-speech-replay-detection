@@ -443,6 +443,8 @@ def main():
                         help="With --rls_bank: probability that a pseudo-replay uses a measured response")
     parser.add_argument("--rls_ranges", default="",
                         help="Override loudspeaker parameter ranges, e.g. hp_fc=126.5:316.2,pk_gain=6 (revision P1, P4)")
+    parser.add_argument("--rls_spline_targets", default=None,
+                        help="--rls_parts spline (round 3, E3): .npy of target spectral deviations (dB) for the control")
     parser.add_argument("--rls_worst", type=float, default=0,
                         help="Share of pseudo-replays made by the worst-case loudspeaker search (revision P12; 0 = off)")
     parser.add_argument("--rls_worst_steps", type=int, default=2, help="Signed-gradient steps of the worst-case search")
@@ -529,7 +531,7 @@ def main():
         try:
             rls = RandomLoudspeakers(args.rls_devices, rls_parts, args.rls_channel, args.seed, device, args.rls_model,
                                      measured_bank=args.rls_bank, p_measured=args.rls_p_measured,
-                                     ranges=parse_ranges(args.rls_ranges))
+                                     ranges=parse_ranges(args.rls_ranges), spline_targets=args.rls_spline_targets)
         except ValueError as e:
             parser.error(f"--rls_parts / --rls_ranges: {e}")
         train_items = add_pseudo_replays(train_items, args.rls, args.rls_ratio, args.seed)

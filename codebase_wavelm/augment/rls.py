@@ -33,6 +33,12 @@ from augment.rawboost import RawBoostLnL
 
 SR = 16000
 PARTS = ("linear", "nonlinear", "hop")
+# Round 3, E3: a strength-matched control in place of the linear response: random smooth filters (cubic spline in
+# log-frequency through 6-10 random knots), each rescaled to a spectral deviation drawn from a given list (the
+# deviations of RLS linear responses), as one minimum-phase filter. Not loudspeaker-shaped.
+CONTROL_PARTS = ("spline",)
+DEV_BAND = (300.0, 7000.0)   # band of the spectral-deviation measure
+DEV_GRID = 512               # log-spaced frequencies in DEV_BAND
 # Sub-components of the linear response, for the component ablation (revision P2); "highpass" is a control:
 # a first-order high-pass at the loudspeaker's bass cut-off, without any loudspeaker shape.
 LINEAR_SUBPARTS = ("bass", "treble", "peaks", "highpass")
@@ -206,6 +212,51 @@ def apply_response(x, params, pad=4096, components=None):
     return torch.fft.irfft(torch.fft.rfft(x, n=n_fft) * H, n=n_fft)[:, :L]
 
 
+def apply_logmag(x, logmag_fn, pad=4096):
+    """Filter waveforms (B, L) with minimum-phase filters whose natural-log magnitudes logmag_fn(n_fft) gives."""
+    L = x.shape[1]
+    n_fft = 2 * ((L + pad + 1) // 2)
+    H = minimum_phase(logmag_fn(n_fft), n_fft)
+    return torch.fft.irfft(torch.fft.rfft(x, n=n_fft) * H, n=n_fft)[:, :L]
+
+
+def dev_grid_index(n_fft, sr=SR):
+    """FFT-bin indices nearest to DEV_GRID log-spaced frequencies in DEV_BAND."""
+    f = torch.logspace(math.log10(DEV_BAND[0]), math.log10(DEV_BAND[1]), DEV_GRID)
+    return (f / (sr / 2) * (n_fft // 2)).round().long()
+
+
+def spectral_deviation(logmag, n_fft, sr=SR):
+    """Mean absolute deviation from flat (dB) over DEV_BAND on a log-frequency grid, after shifting each response
+    to 0 dB mean over that grid. logmag: (B, n_fft // 2 + 1) natural-log magnitudes."""
+    db = logmag[:, dev_grid_index(n_fft, sr).to(logmag.device)] * (20 / math.log(10))
+    return (db - db.mean(dim=1, keepdim=True)).abs().mean(dim=1)
+
+
+def spline_logmag(n, n_fft, gen, targets, sr=SR):
+    """(n, n_fft // 2 + 1) natural-log magnitudes of random smooth filters: a natural cubic spline in log-frequency
+    through K ~ U{6..10} knots at sorted log-uniform frequencies in [50, 7800] Hz with N(0, 1) values, constant
+    outside the knots, then scaled so that its spectral_deviation equals a value drawn from targets (dB)."""
+    import numpy as np
+    from scipy.interpolate import CubicSpline
+    device = targets.device
+    f = torch.linspace(0, sr / 2, n_fft // 2 + 1).clamp(min=1.0).numpy()
+    lf = np.log(np.clip(f, 50.0, 7800.0))
+    out = np.empty((n, len(f)), dtype=np.float64)
+    ks = torch.randint(6, 11, (n,), generator=gen, device=device).cpu().numpy()
+    for i in range(n):
+        knots = torch.empty(int(ks[i]), device=device).uniform_(math.log(50.0), math.log(7800.0), generator=gen)
+        vals = torch.randn(int(ks[i]), generator=gen, device=device)
+        x, order = torch.sort(knots)
+        x, v = x.cpu().double().numpy(), vals[order].cpu().double().numpy()
+        x = x + np.arange(len(x)) * 1e-6   # strictly increasing
+        out[i] = CubicSpline(x, v, bc_type="natural")(np.clip(lf, x[0], x[-1]))
+    lm = torch.tensor(out, dtype=torch.float32, device=device)
+    dev = spectral_deviation(lm, n_fft, sr).clamp(min=1e-6)
+    tgt = targets[torch.randint(len(targets), (n,), generator=gen, device=device)]
+    return lm * (tgt / dev)[:, None]
+
+
 def load_measured_bank(path, device="cpu"):
     """(N, 8001) natural-log magnitudes on a 1 Hz grid 0-8000 Hz, and the device names."""
     import numpy as np
@@ -272,12 +323,17 @@ class RandomLoudspeakers:
     replaces the loudspeaker (all parts) by RawBoost algorithm 1, the baseline with the same channel control.
     """
     def __init__(self, n_devices=0, parts=PARTS, p_channel=0.5, seed=0, device="cpu", model="loudspeaker",
-                 measured_bank=None, p_measured=1.0, ranges=None):
-        unknown = set(parts) - set(PARTS) - set(LINEAR_SUBPARTS)
+                 measured_bank=None, p_measured=1.0, ranges=None, spline_targets=None):
+        unknown = set(parts) - set(PARTS) - set(LINEAR_SUBPARTS) - set(CONTROL_PARTS)
         if unknown or not parts:
-            raise ValueError(f"parts must be a non-empty subset of {PARTS + LINEAR_SUBPARTS}, got {parts}")
-        if "linear" in parts and set(parts) & set(LINEAR_SUBPARTS):
-            raise ValueError("give either linear or its sub-components, not both")
+            raise ValueError(f"parts must be a non-empty subset of {PARTS + LINEAR_SUBPARTS + CONTROL_PARTS}, got {parts}")
+        if ("linear" in parts and set(parts) & set(LINEAR_SUBPARTS)) or ("spline" in parts and
+                                                                     ("linear" in parts or set(parts) & set(LINEAR_SUBPARTS))):
+            raise ValueError("give one of: linear, its sub-components, or the spline control")
+        if ("spline" in parts) != (spline_targets is not None):
+            raise ValueError("the spline control needs spline_targets (a .npy of target deviations, dB), and only it")
+        self.spline_targets = (None if spline_targets is None else
+                               torch.tensor(__import__("numpy").load(spline_targets), dtype=torch.float32, device=device))
         self.n_devices, self.parts, self.p_channel, self.device = n_devices, tuple(parts), p_channel, device
         self.gen = torch.Generator(device=device)
         self.gen.manual_seed(seed)
@@ -316,6 +372,8 @@ class RandomLoudspeakers:
         sub = [p for p in self.parts if p in LINEAR_SUBPARTS]
         if sub:
             y = apply_response(y, params, components=sub)
+        if "spline" in self.parts:
+            y = apply_logmag(y, lambda n_fft: spline_logmag(y.shape[0], n_fft, self.gen, self.spline_targets))
         if "hop" in self.parts:
             y = apply_channel(y, self.gen, **self.room)
         return _match_rms(y, x)
