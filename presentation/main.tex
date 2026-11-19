@@ -476,32 +476,68 @@ any range half as wide or twice as wide never helps.
 }
 
 % ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Where RLS fails}
+\begin{frame}{Where RLS works, and where it fails}
 \centering
-\small
-\begin{tabular}{lcccc}
+\footnotesize
+\begin{tabular}{lccccc}
 \toprule
-EER (\%), trained on & 2017 V2 eval & ReMASC eval & 2021 PA real subset & 2021 PA eval, 10\% draw \\
+EER (\%), trained on & 2017 V2 eval & ReplayDF & ReMASC eval & 2021 PA real subset & 2021 PA eval, 10\% \\
 \midrule
-2019 PA & 34.2 & 37.6 & 46.4 & 50.1 \\
-ReMASC Core (real) & 16.6 & \emph{15.7} & 26.4 & 30.0 \\
-RLS (simulation only) & \textbf{15.4} & 34.5 & 39.4 & 40.0 \\
+2019 PA & 34.2 & 15.7 & 37.6 & 46.4 & 50.1 \\
+ReMASC Core (real) & 16.6 & 7.8 & \emph{15.7} & 26.4 & 30.0 \\
+RLS (simulation only) & \textbf{15.4} & \textbf{4.8} & 34.5 & 39.4 & 40.0 \\
 \bottomrule
 \end{tabular}
 \vspace{4mm}
 \begin{itemize}
-  \item RLS matches real replays on 2017 V2 only. On ReMASC and 2021 PA it is far behind real-replay training.
+  \item ReplayDF: 109 loudspeaker--microphone setups I had never used. RLS is the best detector there.
+  \item On ReMASC and 2021 PA it is far behind real-replay training.
   \item Its min t-DCF there is 0.97, almost the same as having no detector (1.0).
-  \item New test: a random 10\% of the full 2021 PA evaluation set (72,132 trials), drawn before scoring. Same ordering.
-  \item ReplayDF (109 new loudspeaker--microphone setups, 6 languages): \pending{scoring in progress}
+  \item Last column: a random 10\% of the full 2021 PA evaluation set (72,132 trials), drawn before scoring.
 \end{itemize}
-{\small\color{muted} Last column: the detectors of the next section (SpeechBrain ECAPA for 2019 PA and ReMASC).}
+{\small\color{muted} ReplayDF and 2021 PA 10\%: the detectors of the next section (SpeechBrain ECAPA for 2019 PA and ReMASC).}
 \end{frame}
 \note{
 I want to be clear about where it does not work. On ReMASC and on the real 2021 data, RLS is much worse than training
 on real replays. In terms of t-DCF it is almost useless there. I also ran a new test that nobody had looked at: a
-random 10 percent of the full 2021 evaluation set, drawn before scoring. Same picture. So RLS covers the kind of devices
-in 2017 V2, but not all real devices. The ReplayDF test is still running on the server.
+random 10 percent of the full 2021 evaluation set, drawn before scoring. Same picture. ReplayDF is the opposite case:
+109 setups I had never touched, and there RLS is the best of the four. So RLS covers the devices in 2017 V2 and in ReplayDF, but not the ones in ReMASC and 2021 PA.
+}
+
+% source: revision2/c1a/c1a.md
+\begin{frame}{Is ReplayDF too easy?}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\small
+\begin{tabular}{lcc}
+\toprule
+EER (\%) & ReplayDF & 2017 V2 \\
+\midrule
+Room + microphone only (no loudspeaker) & 24.3 & 38.0 \\
+Non-linearity only & 28.1 & 48.7 \\
+Linear response only & 12.6 & 17.2 \\
+\textbf{Full RLS} & \textbf{4.8} & \textbf{15.4} \\
+\midrule
+Clip duration, level, noise floor as scores & 42--48 & \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{itemize}
+  \item The genuine clips are studio audiobook audio. They never went through a room or a microphone.
+  \item So the test is easier: even the no-loudspeaker control gets 24\%.
+  \item But the loudspeaker still does most of the work: full RLS is 19.5 points below the control.
+  \item This is the only fully blind test of RLS: its settings were fixed long before.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+\note{
+When I saw the ReplayDF numbers, even the 2019 PA detector did well, which it never does on real data. The reason is
+that the genuine clips are clean studio recordings, while every replay went through a room and a microphone. So I
+checked with the control model that has a room and microphone but no loudspeaker. It does get 24 percent here, so the
+test is easier than the others. But full RLS is about 20 points better than that control, so the loudspeaker part is
+still doing most of the work.
 }
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -599,7 +635,7 @@ on data from that setting.
   \item Detectors trained on simulated 2019 PA data fail on real replays, partly because of shortcuts like trailing silence.
   \item Changing the model did not fix this. Changing the training data did.
   \item What transfers is the playback device: each training device catches the real devices that resemble it.
-  \item Random Loudspeaker Simulation reaches 15.4\% on 2017 V2 with no replay recordings, in the same range as real replays. It does not transfer to ReMASC or 2021 PA.
+  \item Random Loudspeaker Simulation reaches 15.4\% on 2017 V2 with no replay recordings, in the same range as real replays, and is the best detector on 109 unseen ReplayDF setups. It does not transfer to ReMASC or 2021 PA.
   \item In a full speaker verification system, replays without a loudspeaker get through every detector.
 \end{enumerate}
 \end{frame}
@@ -615,7 +651,7 @@ problem.
 \textbf{Limitations}
 \begin{itemize}
   \item RLS does not cover all real devices: it fails on ReMASC and 2021 PA.
-  \item The idea for RLS came from analysing 2017 V2, so 2017 V2 is not a fully blind test for it.
+  \item The idea for RLS came from analysing 2017 V2, so 2017 V2 is not a fully blind test for it. ReplayDF is, but its studio-quality genuine clips make it easier.
   \item ReMASC eval has only 11 speakers; the single-device detectors have one seed each.
 \end{itemize}
 \vspace{2mm}

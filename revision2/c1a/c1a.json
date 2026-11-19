@@ -38,6 +38,33 @@
     4.89,
     5.08
    ]
+  },
+  "RLS: second hop only (control)": {
+   "mean": 24.25,
+   "sd": 1.29,
+   "seeds": [
+    25.35,
+    24.58,
+    22.83
+   ]
+  },
+  "RLS: non-linearity only": {
+   "mean": 28.13,
+   "sd": 3.87,
+   "seeds": [
+    24.95,
+    27.0,
+    32.45
+   ]
+  },
+  "RLS: linear response only": {
+   "mean": 12.55,
+   "sd": 1.2,
+   "seeds": [
+    13.92,
+    12.03,
+    11.7
+   ]
   }
  },
  "per_language": {
@@ -72,6 +99,30 @@
    "fr": 3.53,
    "it": 6.74,
    "pl": 2.22
+  },
+  "RLS: second hop only (control)": {
+   "de": 26.15,
+   "en": 28.37,
+   "es": 20.55,
+   "fr": 34.5,
+   "it": 24.19,
+   "pl": 14.35
+  },
+  "RLS: non-linearity only": {
+   "de": 27.06,
+   "en": 33.28,
+   "es": 25.26,
+   "fr": 28.29,
+   "it": 26.53,
+   "pl": 27.54
+  },
+  "RLS: linear response only": {
+   "de": 11.77,
+   "en": 10.24,
+   "es": 11.16,
+   "fr": 11.28,
+   "it": 12.82,
+   "pl": 15.16
   }
  },
  "per_setup": {
@@ -106,6 +157,30 @@
    "q3": 3.89,
    "max": 21.53,
    "setups_over_30": 0
+  },
+  "RLS: second hop only (control)": {
+   "min": 0.0,
+   "q1": 7.08,
+   "median": 17.78,
+   "q3": 30.14,
+   "max": 71.39,
+   "setups_over_30": 29
+  },
+  "RLS: non-linearity only": {
+   "min": 8.47,
+   "q1": 19.31,
+   "median": 25.97,
+   "q3": 33.89,
+   "max": 79.44,
+   "setups_over_30": 42
+  },
+  "RLS: linear response only": {
+   "min": 0.0,
+   "q1": 1.25,
+   "median": 4.03,
+   "q3": 11.67,
+   "max": 47.08,
+   "setups_over_30": 7
   }
  },
  "paired": [
@@ -156,6 +231,36 @@
    "ci": [
     -9.71,
     -6.0
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "RLS: second hop only (control)",
+   "diff": -19.47,
+   "ci": [
+    -22.23,
+    -17.01
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS: linear response only",
+   "B": "RLS: second hop only (control)",
+   "diff": -11.7,
+   "ci": [
+    -16.01,
+    -7.74
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "RLS: linear response only",
+   "diff": -7.77,
+   "ci": [
+    -10.14,
+    -5.38
    ],
    "p": "< 0.002"
   }
@@ -234,5 +339,23 @@
    "RLS (simulation only)": 12.36
   }
  ],
- "rls_better_than_remasc_setups": 70
+ "rls_better_than_remasc_setups": 70,
+ "properties": {
+  "duration": {
+   "eer_high_is_genuine": 54.15,
+   "eer_low_is_genuine": 45.85
+  },
+  "rms_db": {
+   "eer_high_is_genuine": 51.73,
+   "eer_low_is_genuine": 48.27
+  },
+  "peak_db": {
+   "eer_high_is_genuine": 53.04,
+   "eer_low_is_genuine": 46.96
+  },
+  "noise_floor_db": {
+   "eer_high_is_genuine": 57.68,
+   "eer_low_is_genuine": 42.32
+  }
+ }
 }

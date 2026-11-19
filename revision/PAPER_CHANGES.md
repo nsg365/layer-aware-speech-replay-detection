@@ -175,3 +175,22 @@ About 300 words, no numbers changed, no result removed: corpus paragraph (counts
 paragraph, "second hop" sentences, ReMASC-genuine paragraph (its 2017 / 2021 numbers remain in Table 6), K sweep
 (seed spread ranges dropped), layers paragraph, and the introduction's roadmap paragraph (it repeated the
 contributions; its ReMASC-vs-2017 comparison is dropped there rather than kept without its qualification).
+
+## Round 8 (2026-11-19): C1a, the ReplayDF blind test (review round 2, Part C) — **conclusion changed**
+
+**C12 (changed conclusion).** Before: "RLS does not transfer to ReMASC Eval or to the real 2021 PA subset" (abstract,
+conclusion), with 2017 V2 the only corpus where it worked, and that one not blind. Now: on ReplayDF (109
+loudspeaker–microphone setups never used in this work; RLS ranges fixed long before) RLS is the best of the four
+detectors, 4.78 ± 0.37 vs ReMASC Core 7.78 ± 0.70 (−3.00, CI [−4.33, −1.71], bootstrap over setups), 2017 V2 train
+8.37, 2019 PA 15.66. It still does not transfer to ReMASC Eval or real 2021 PA; that statement stays.
+Qualification added in the same paragraph and in Limitations: the genuine class (M-AILABS studio audio) never passed
+through a room or microphone, so the test is easier; the second-hop-only control gets 24.25 here (38.04 on 2017 V2)
+and non-linearity only 28.13 (48.69). Clip properties as scores: 42.3–48.3. Full RLS − control −19.47, CI
+[−22.23, −17.01]; linear only 12.55. Source: `revision2/c1a/c1a.md` (diagnostic `run_c1a_diag.sh`, added after the
+first result and reported as run).
+Changed text: abstract (198 words), contributions (RLS bullet), Sec. 3.1 first sentence, new Sec. 6.2 paragraph
+"A blind test on 109 new setups", Limitations, Conclusions.
+Offsetting cuts (no number changed in a table, no result removed): Sec. 4.3 model/training changes paragraph (in-domain
+numbers and the environment-probe accuracy dropped from the prose), RawBoost paragraph (its ReMASC/2021 numbers remain
+in Table 6), WavLM probing paragraph (layer-4 R², 0.00 on untouched clips, and layer 0 on 2021 PA dropped). Net about
++75 words over 7686df9; page count to be checked in Overleaf.
