@@ -1,0 +1,101 @@
+{
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hop": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 25.35
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hop_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 24.58
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hop_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 22.83
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_non": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 24.95
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_non_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 27.0
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_non_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 32.45
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_lin": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 13.92
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_lin_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 12.03
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_lin_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 11.7
+  }
+}
