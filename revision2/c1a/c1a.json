@@ -1,0 +1,238 @@
+{
+ "n_genuine": 13398,
+ "n_replay": 26160,
+ "n_setups": 109,
+ "eer": {
+  "2019 PA": {
+   "mean": 15.66,
+   "sd": 0.93,
+   "seeds": [
+    15.9,
+    16.46,
+    14.63
+   ]
+  },
+  "2017 V2 train": {
+   "mean": 8.37,
+   "sd": 0.69,
+   "seeds": [
+    8.72,
+    7.58,
+    8.82
+   ]
+  },
+  "ReMASC Core": {
+   "mean": 7.78,
+   "sd": 0.7,
+   "seeds": [
+    8.48,
+    7.76,
+    7.09
+   ]
+  },
+  "RLS (simulation only)": {
+   "mean": 4.78,
+   "sd": 0.37,
+   "seeds": [
+    4.37,
+    4.89,
+    5.08
+   ]
+  }
+ },
+ "per_language": {
+  "2019 PA": {
+   "de": 16.3,
+   "en": 9.95,
+   "es": 15.69,
+   "fr": 13.71,
+   "it": 17.4,
+   "pl": 15.65
+  },
+  "2017 V2 train": {
+   "de": 8.59,
+   "en": 6.57,
+   "es": 10.13,
+   "fr": 9.14,
+   "it": 8.85,
+   "pl": 4.66
+  },
+  "ReMASC Core": {
+   "de": 10.45,
+   "en": 7.32,
+   "es": 5.09,
+   "fr": 6.46,
+   "it": 10.04,
+   "pl": 3.83
+  },
+  "RLS (simulation only)": {
+   "de": 7.58,
+   "en": 3.77,
+   "es": 4.15,
+   "fr": 3.53,
+   "it": 6.74,
+   "pl": 2.22
+  }
+ },
+ "per_setup": {
+  "2019 PA": {
+   "min": 1.11,
+   "q1": 7.64,
+   "median": 12.36,
+   "q3": 17.5,
+   "max": 65.97,
+   "setups_over_30": 7
+  },
+  "2017 V2 train": {
+   "min": 0.0,
+   "q1": 1.25,
+   "median": 3.06,
+   "q3": 6.94,
+   "max": 57.78,
+   "setups_over_30": 2
+  },
+  "ReMASC Core": {
+   "min": 0.14,
+   "q1": 1.67,
+   "median": 3.19,
+   "q3": 6.11,
+   "max": 50.0,
+   "setups_over_30": 2
+  },
+  "RLS (simulation only)": {
+   "min": 0.0,
+   "q1": 1.11,
+   "median": 2.22,
+   "q3": 3.89,
+   "max": 21.53,
+   "setups_over_30": 0
+  }
+ },
+ "paired": [
+  {
+   "A": "RLS (simulation only)",
+   "B": "2019 PA",
+   "diff": -10.88,
+   "ci": [
+    -12.71,
+    -9.19
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "2017 V2 train",
+   "diff": -3.59,
+   "ci": [
+    -5.3,
+    -1.98
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "ReMASC Core",
+   "diff": -3.0,
+   "ci": [
+    -4.33,
+    -1.71
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "ReMASC Core",
+   "B": "2017 V2 train",
+   "diff": -0.59,
+   "ci": [
+    -1.98,
+    1.0
+   ],
+   "p": "0.414"
+  },
+  {
+   "A": "ReMASC Core",
+   "B": "2019 PA",
+   "diff": -7.88,
+   "ci": [
+    -9.71,
+    -6.0
+   ],
+   "p": "< 0.002"
+  }
+ ],
+ "rls_worst_setups": [
+  {
+   "uid": "848b3883f811",
+   "speaker": "SteelSeries Arctis 3 2019 Headset",
+   "mic": "SteelSeries Arctis 3 2019 Headset",
+   "2019 PA": 50.83,
+   "2017 V2 train": 27.64,
+   "ReMASC Core": 50.0,
+   "RLS (simulation only)": 21.53
+  },
+  {
+   "uid": "0afe9a9f46a3",
+   "speaker": "Built-in speaker MacBook Air 2011",
+   "mic": "Sennheiser Momentum 2 mic",
+   "2019 PA": 65.97,
+   "2017 V2 train": 57.78,
+   "ReMASC Core": 42.5,
+   "RLS (simulation only)": 21.25
+  },
+  {
+   "uid": "f8d8b766284b",
+   "speaker": "MacBook Pro 13 2017 built-in speakers",
+   "mic": "AudioTechnica AT2022",
+   "2019 PA": 10.56,
+   "2017 V2 train": 7.64,
+   "ReMASC Core": 10.56,
+   "RLS (simulation only)": 14.44
+  },
+  {
+   "uid": "8f4967522fa6",
+   "speaker": "Mackie MR5",
+   "mic": "AudioTechnica AT2022",
+   "2019 PA": 21.39,
+   "2017 V2 train": 33.06,
+   "ReMASC Core": 17.08,
+   "RLS (simulation only)": 13.47
+  },
+  {
+   "uid": "c5b702c6639c",
+   "speaker": "S2-010",
+   "mic": "MacBook Pro 13 2020 Microphone",
+   "2019 PA": 25.0,
+   "2017 V2 train": 3.75,
+   "ReMASC Core": 5.42,
+   "RLS (simulation only)": 13.19
+  },
+  {
+   "uid": "d154dc243923",
+   "speaker": "Sound Intone MS200 Headphones",
+   "mic": "Yeti USB",
+   "2019 PA": 15.97,
+   "2017 V2 train": 27.08,
+   "ReMASC Core": 23.75,
+   "RLS (simulation only)": 12.92
+  },
+  {
+   "uid": "41fe2dd222e1",
+   "speaker": "MacBook Pro 13 2017 built-in speakers",
+   "mic": "AudioTechnica capacitor AT4033a",
+   "2019 PA": 10.69,
+   "2017 V2 train": 5.42,
+   "ReMASC Core": 4.31,
+   "RLS (simulation only)": 12.78
+  },
+  {
+   "uid": "dc573e363937",
+   "speaker": "Mackie MR5",
+   "mic": "AudioTechnica AT4033a",
+   "2019 PA": 21.81,
+   "2017 V2 train": 19.03,
+   "ReMASC Core": 13.89,
+   "RLS (simulation only)": 12.36
+  }
+ ],
+ "rls_better_than_remasc_setups": 70
+}
