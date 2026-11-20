@@ -1,0 +1,20 @@
+{
+  "lcnn_trim40_min360k": {
+    "eer_replaydf_bonafide": 49.01
+  },
+  "lcnn_trim40_min360k_seed1": {
+    "eer_replaydf_bonafide": 44.95
+  },
+  "lcnn_trim40_min360k_seed2": {
+    "eer_replaydf_bonafide": 45.6
+  },
+  "aasist_trim40_min360k": {
+    "eer_replaydf_bonafide": 19.73
+  },
+  "aasist_trim40_min360k_seed1": {
+    "eer_replaydf_bonafide": 20.21
+  },
+  "aasist_trim40_min360k_seed2": {
+    "eer_replaydf_bonafide": 17.75
+  }
+}

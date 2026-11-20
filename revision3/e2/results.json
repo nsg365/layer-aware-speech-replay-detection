@@ -1,0 +1,263 @@
+{
+  "ecapa_wavlm_L0-4_c512_trim40_e2qC": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 5,
+    "eer_2019_dev": 17.46,
+    "eer_2017_eval": 24.12,
+    "layer_weights": {
+      "layer_0": 0.2565,
+      "layer_1": 0.2179,
+      "layer_2": 0.1791,
+      "layer_3": 0.1733,
+      "layer_4": 0.1731
+    },
+    "eer_remasc_eval": 27.96
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_e2qC_seed1": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 17,
+    "eer_2019_dev": 17.46,
+    "eer_2017_eval": 22.67,
+    "layer_weights": {
+      "layer_0": 0.2898,
+      "layer_1": 0.2224,
+      "layer_2": 0.1675,
+      "layer_3": 0.1553,
+      "layer_4": 0.165
+    },
+    "eer_remasc_eval": 28.94
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_e2qC_seed2": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 5,
+    "eer_2019_dev": 17.39,
+    "eer_2017_eval": 20.19,
+    "layer_weights": {
+      "layer_0": 0.2641,
+      "layer_1": 0.2114,
+      "layer_2": 0.1741,
+      "layer_3": 0.1708,
+      "layer_4": 0.1796
+    },
+    "eer_remasc_eval": 29.36
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_e2qB": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 11,
+    "eer_2019_dev": 16.45,
+    "eer_2017_eval": 24.65,
+    "layer_weights": {
+      "layer_0": 0.3202,
+      "layer_1": 0.1934,
+      "layer_2": 0.1723,
+      "layer_3": 0.1546,
+      "layer_4": 0.1595
+    },
+    "eer_remasc_eval": 32.96
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_e2qB_seed1": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 13,
+    "eer_2019_dev": 16.84,
+    "eer_2017_eval": 20.65,
+    "layer_weights": {
+      "layer_0": 0.3268,
+      "layer_1": 0.1894,
+      "layer_2": 0.1723,
+      "layer_3": 0.153,
+      "layer_4": 0.1585
+    },
+    "eer_remasc_eval": 30.35
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_e2qB_seed2": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 16,
+    "eer_2019_dev": 16.41,
+    "eer_2017_eval": 25.04,
+    "layer_weights": {
+      "layer_0": 0.3281,
+      "layer_1": 0.1909,
+      "layer_2": 0.1697,
+      "layer_3": 0.151,
+      "layer_4": 0.1603
+    },
+    "eer_remasc_eval": 33.9
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_e2qA": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 0,
+    "best_epoch": 14,
+    "eer_2019_dev": 14.67,
+    "eer_2017_eval": 33.2,
+    "layer_weights": {
+      "layer_0": 0.2302,
+      "layer_1": 0.2656,
+      "layer_2": 0.1924,
+      "layer_3": 0.1591,
+      "layer_4": 0.1527
+    },
+    "eer_remasc_eval": 35.31
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_e2qA_seed1": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 9,
+    "eer_2019_dev": 15.0,
+    "eer_2017_eval": 35.21,
+    "layer_weights": {
+      "layer_0": 0.2353,
+      "layer_1": 0.259,
+      "layer_2": 0.1868,
+      "layer_3": 0.161,
+      "layer_4": 0.1579
+    },
+    "eer_remasc_eval": 39.52
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_e2qA_seed2": {
+    "backend": "ours",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 9,
+    "eer_2019_dev": 14.04,
+    "eer_2017_eval": 33.98,
+    "layer_weights": {
+      "layer_0": 0.2316,
+      "layer_1": 0.2625,
+      "layer_2": 0.1844,
+      "layer_3": 0.1594,
+      "layer_4": 0.1621
+    },
+    "eer_remasc_eval": 39.94
+  }
+}

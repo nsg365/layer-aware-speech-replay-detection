@@ -1,0 +1,35 @@
+{
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 100.0
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 100.0
+  },
+  "ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 100.0
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb1_n1300_seed1": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": 19.4,
+    "eer_2017_eval": 38.81,
+    "layer_weights": {
+      "layer_0": 0.2024,
+      "layer_1": 0.1988,
+      "layer_2": 0.2012,
+      "layer_3": 0.1998,
+      "layer_4": 0.1977
+    },
+    "eer_remasc_eval": 33.19,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 2600,
+    "init_ckpt": null,
+    "lr": 0.001,
+    "remasc_playback": [
+      "1"
+    ],
+    "remasc_recorders": "all",
+    "remasc_envs": "all",
+    "remasc_per_class": 1300
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb1_n1300_seed2": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": 15.69,
+    "eer_2017_eval": 39.52,
+    "layer_weights": {
+      "layer_0": 0.2045,
+      "layer_1": 0.2009,
+      "layer_2": 0.2012,
+      "layer_3": 0.1966,
+      "layer_4": 0.1968
+    },
+    "eer_remasc_eval": 33.28,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 2600,
+    "init_ckpt": null,
+    "lr": 0.001,
+    "remasc_playback": [
+      "1"
+    ],
+    "remasc_recorders": "all",
+    "remasc_envs": "all",
+    "remasc_per_class": 1300
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb2_n1300_seed1": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": NaN,
+    "eer_2017_eval": 41.9,
+    "layer_weights": {
+      "layer_0": 0.1993,
+      "layer_1": 0.1981,
+      "layer_2": 0.2011,
+      "layer_3": 0.2006,
+      "layer_4": 0.2011
+    },
+    "eer_remasc_eval": 30.12,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 2600,
+    "init_ckpt": null,
+    "lr": 0.001,
+    "remasc_playback": [
+      "2"
+    ],
+    "remasc_recorders": "all",
+    "remasc_envs": "all",
+    "remasc_per_class": 1300
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb2_n1300_seed2": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": NaN,
+    "eer_2017_eval": 39.52,
+    "layer_weights": {
+      "layer_0": 0.198,
+      "layer_1": 0.1991,
+      "layer_2": 0.1997,
+      "layer_3": 0.2007,
+      "layer_4": 0.2023
+    },
+    "eer_remasc_eval": 27.1,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 2600,
+    "init_ckpt": null,
+    "lr": 0.001,
+    "remasc_playback": [
+      "2"
+    ],
+    "remasc_recorders": "all",
+    "remasc_envs": "all",
+    "remasc_per_class": 1300
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb3_n1300_seed1": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": 3.2,
+    "eer_2017_eval": 27.43,
+    "layer_weights": {
+      "layer_0": 0.2046,
+      "layer_1": 0.1947,
+      "layer_2": 0.2022,
+      "layer_3": 0.2004,
+      "layer_4": 0.1982
+    },
+    "eer_remasc_eval": 35.17,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 2600,
+    "init_ckpt": null,
+    "lr": 0.001,
+    "remasc_playback": [
+      "3"
+    ],
+    "remasc_recorders": "all",
+    "remasc_envs": "all",
+    "remasc_per_class": 1300
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb3_n1300_seed2": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": 4.57,
+    "eer_2017_eval": 25.9,
+    "layer_weights": {
+      "layer_0": 0.2032,
+      "layer_1": 0.1985,
+      "layer_2": 0.2014,
+      "layer_3": 0.1987,
+      "layer_4": 0.1982
+    },
+    "eer_remasc_eval": 28.89,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 2600,
+    "init_ckpt": null,
+    "lr": 0.001,
+    "remasc_playback": [
+      "3"
+    ],
+    "remasc_recorders": "all",
+    "remasc_envs": "all",
+    "remasc_per_class": 1300
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb4_n1300_seed1": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 1,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": 8.19,
+    "eer_2017_eval": 16.33,
+    "layer_weights": {
+      "layer_0": 0.2039,
+      "layer_1": 0.2037,
+      "layer_2": 0.1984,
+      "layer_3": 0.1971,
+      "layer_4": 0.1969
+    },
+    "eer_remasc_eval": 20.3,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 2600,
+    "init_ckpt": null,
+    "lr": 0.001,
+    "remasc_playback": [
+      "4"
+    ],
+    "remasc_recorders": "all",
+    "remasc_envs": "all",
+    "remasc_per_class": 1300
+  },
+  "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb4_n1300_seed2": {
+    "backend": "speechbrain",
+    "arch": "single",
+    "skip": null,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "channels": 512,
+    "trim_db": 40.0,
+    "adv_env_weight": 0,
+    "env_acc_train_best_epoch": null,
+    "max_len": 64000,
+    "seed": 2,
+    "best_epoch": 10,
+    "eer_remasc_core_dev": 13.01,
+    "eer_2017_eval": 18.78,
+    "layer_weights": {
+      "layer_0": 0.2064,
+      "layer_1": 0.2029,
+      "layer_2": 0.2002,
+      "layer_3": 0.1953,
+      "layer_4": 0.1953
+    },
+    "eer_remasc_eval": 23.56,
+    "train_on": "remasc",
+    "train_fraction": 1.0,
+    "n_train": 2600,
+    "init_ckpt": null,
+    "lr": 0.001,
+    "remasc_playback": [
+      "4"
+    ],
+    "remasc_recorders": "all",
+    "remasc_envs": "all",
+    "remasc_per_class": 1300
+  }
+}

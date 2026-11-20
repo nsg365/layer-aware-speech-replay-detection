@@ -11,3 +11,28 @@
 - E5 `codebase_wavelm/train_baseline.py`: `--rls only` (AASIST on the GPU batch; LCNN per clip in the workers before the CQT, per-instance seed), `--extra_test`, `--score_only`; `run_e5.sh`. Unit test of the LCNN path with 2 workers on fake clips.
 - `revision3/common.sh` logs GPU utilisation every 30 s to revision3/gpu_*.csv; `revision3/gpu_summary.sh` summarises.
 - Precision: fp16 autocast for the frozen WavLM, as in every earlier run (decision 1); RLS in fp32.
+| 2026-11-19 | E3 | `ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl` | d0b3bb9 | 0 | 30 min | revision3/e3/ |
+| 2026-11-19 | E3 | `ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl_seed1` | d0b3bb9 | 1 | 43 min | revision3/e3/ |
+| 2026-11-19 | E2 | `ecapa_wavlm_L0-4_c512_trim40_e2qC` | d0b3bb9 | 0 | 66 min | revision3/e2/ |
+| 2026-11-19 | E3 | `ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl_seed2` | d0b3bb9 | 2 | 50 min | revision3/e3/ |
+| 2026-11-19 | E4 | `trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb1_n1300_seed1` | d0b3bb9 | 1 | 4 min | revision3/e4/ |
+| 2026-11-19 | E4 | `trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb1_n1300_seed2` | d0b3bb9 | 2 | 4 min | revision3/e4/ |
+| 2026-11-19 | E4 | `trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb2_n1300_seed1` | d0b3bb9 | 1 | 4 min | revision3/e4/ |
+| 2026-11-19 | E4 | `trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb2_n1300_seed2` | d0b3bb9 | 2 | 4 min | revision3/e4/ |
+| 2026-11-19 | E4 | `trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb3_n1300_seed1` | d0b3bb9 | 1 | 4 min | revision3/e4/ |
+| 2026-11-19 | E4 | `trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb3_n1300_seed2` | d0b3bb9 | 2 | 4 min | revision3/e4/ |
+| 2026-11-19 | E4 | `trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb4_n1300_seed1` | d0b3bb9 | 1 | 4 min | revision3/e4/ |
+| 2026-11-19 | E4 | `trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb4_n1300_seed2` | d0b3bb9 | 2 | 4 min | revision3/e4/ |
+| 2026-11-19 | E2 | `ecapa_wavlm_L0-4_c512_trim40_e2qC_seed1` | d0b3bb9 | 1 | 76 min | revision3/e2/ |
+| 2026-11-19 | E2 | `ecapa_wavlm_L0-4_c512_trim40_e2qC_seed2` | d0b3bb9 | 2 | 57 min | revision3/e2/ |
+| 2026-11-19 | E5 | `lcnn_trim40_rlsonly` | d0b3bb9 | 0 | 114 min | revision3/e5/ |
+| 2026-11-19 | E2 | `ecapa_wavlm_L0-4_c512_trim40_e2qB` | d0b3bb9 | 0 | 65 min | revision3/e2/ |
+| 2026-11-19 | E2 | `ecapa_wavlm_L0-4_c512_trim40_e2qB_seed1` | d0b3bb9 | 1 | 65 min | revision3/e2/ |
+| 2026-11-19 | E5 | `lcnn_trim40_rlsonly_seed1` | d0b3bb9 | 1 | 113 min | revision3/e5/ |
+| 2026-11-19 | E2 | `ecapa_wavlm_L0-4_c512_trim40_e2qB_seed2` | d0b3bb9 | 2 | 52 min | revision3/e2/ |
+| 2026-11-19 | E2 | `ecapa_wavlm_L0-4_c512_trim40_e2qA` | d0b3bb9 | 0 | 72 min | revision3/e2/ |
+| 2026-11-20 | E2 | `ecapa_wavlm_L0-4_c512_trim40_e2qA_seed1` | d0b3bb9 | 1 | 75 min | revision3/e2/ |
+| 2026-11-20 | E2 | `ecapa_wavlm_L0-4_c512_trim40_e2qA_seed2` | d0b3bb9 | 2 | 75 min | revision3/e2/ |
+| 2026-11-20 | E5 | `aasist_trim40_rlsonly` | d0b3bb9 | 0 | 210 min | revision3/e5/ |
+| 2026-11-20 | E5 | `aasist_trim40_rlsonly_seed1` | d0b3bb9 | 1 | 97 min | revision3/e5/ |
+| 2026-11-20 | E5 | `aasist_trim40_rlsonly_seed2` | d0b3bb9 | 2 | 97 min | revision3/e5/ |

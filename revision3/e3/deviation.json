@@ -1,0 +1,166 @@
+{
+ "seed": 20261119,
+ "draws": 1000,
+ "n_fft": 68096,
+ "band_hz": [
+  300.0,
+  7000.0
+ ],
+ "grid": 512,
+ "variants": {
+  "second hop only (no loudspeaker filter)": {
+   "median": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "note": "no linear filter"
+  },
+  "non-linearity only": {
+   "median": 0.0,
+   "q1": 0.0,
+   "q3": 0.0,
+   "note": "no linear filter"
+  },
+  "linear response only": {
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12
+  },
+  "bass roll-off only": {
+   "median": 0.06,
+   "q1": 0.0,
+   "q3": 0.49
+  },
+  "treble roll-off only": {
+   "median": 0.74,
+   "q1": 0.55,
+   "q3": 1.06
+  },
+  "resonances only": {
+   "median": 2.1,
+   "q1": 1.4,
+   "q3": 2.87
+  },
+  "bass + treble roll-off": {
+   "median": 0.88,
+   "q1": 0.63,
+   "q3": 1.21
+  },
+  "control: first-order high-pass": {
+   "median": 0.32,
+   "q1": 0.14,
+   "q3": 0.69
+  },
+  "linear + non-linearity": {
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "note": "same linear response distribution as linear response only"
+  },
+  "full RLS": {
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "note": "same linear response distribution as linear response only"
+  },
+  "non-linearity halved": {
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "note": "same linear response distribution as linear response only"
+  },
+  "non-linearity doubled": {
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "note": "same linear response distribution as linear response only"
+  },
+  "half of the replays worst-case (before the search)": {
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "note": "same linear response distribution as linear response only"
+  },
+  "simulation only from ReMASC Core genuine clips": {
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "note": "same linear response distribution as linear response only"
+  },
+  "bass cut-off halved": {
+   "median": 2.28,
+   "q1": 1.64,
+   "q3": 2.99
+  },
+  "bass cut-off doubled": {
+   "median": 2.7,
+   "q1": 1.9,
+   "q3": 4.1
+  },
+  "treble cut-off halved": {
+   "median": 2.32,
+   "q1": 1.7,
+   "q3": 3.1
+  },
+  "treble cut-off doubled": {
+   "median": 2.46,
+   "q1": 1.81,
+   "q3": 3.28
+  },
+  "resonance gain halved": {
+   "median": 1.46,
+   "q1": 1.12,
+   "q3": 1.92
+  },
+  "resonance gain doubled": {
+   "median": 4.18,
+   "q1": 2.9,
+   "q3": 5.67
+  },
+  "small-loudspeaker ranges": {
+   "median": 2.33,
+   "q1": 1.77,
+   "q3": 3.11
+  },
+  "large-loudspeaker ranges": {
+   "median": 1.22,
+   "q1": 0.9,
+   "q3": 1.61
+  },
+  "wider: bass to 40 Hz, treble rise": {
+   "median": 2.42,
+   "q1": 1.76,
+   "q3": 3.27
+  },
+  "wider + far-field room (loudspeaker as wider)": {
+   "median": 2.42,
+   "q1": 1.76,
+   "q3": 3.27
+  },
+  "RawBoost instead of the loudspeaker (h_1)": {
+   "median": 5.32,
+   "q1": 3.66,
+   "q3": 8.26
+  },
+  "measured headphones (all replays)": {
+   "median": 2.93,
+   "q1": 2.34,
+   "q3": 3.55
+  },
+  "measured headphones (half)": {
+   "median": 2.58,
+   "q1": 1.95,
+   "q3": 3.32
+  },
+  "spline control (E3b)": {
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "note": "matched to linear response only by construction"
+  }
+ },
+ "second_hop_microphone_response": {
+  "median": 0.79,
+  "q1": 0.59,
+  "q3": 1.06
+ }
+}
