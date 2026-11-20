@@ -1,0 +1,692 @@
+{
+ "full_rls": {
+  "mean": 15.41,
+  "sd": 0.62,
+  "seeds": [
+   14.79,
+   16.02,
+   15.42
+  ],
+  "n": 3
+ },
+ "rows": {
+  "2019 PA": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40",
+    "ecapa_wavlm_L0-4_c512_trim40_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_seed2"
+   ],
+   "eer_2017": {
+    "mean": 34.21,
+    "sd": 4.45,
+    "seeds": [
+     30.98,
+     39.29,
+     32.37
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 18.8,
+    "ci": [
+     8.89,
+     30.52
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "ReMASC Core": {
+   "runs": [
+    "trainremasc_ecapa_wavlm_L0-4_c512_trim40",
+    "trainremasc_ecapa_wavlm_L0-4_c512_trim40_seed1",
+    "trainremasc_ecapa_wavlm_L0-4_c512_trim40_seed2"
+   ],
+   "eer_2017": {
+    "mean": 16.63,
+    "sd": 0.76,
+    "seeds": [
+     16.02,
+     16.4,
+     17.49
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 1.22,
+    "ci": [
+     -3.49,
+     5.55
+    ],
+    "p": "0.674",
+    "significant": false
+   }
+  },
+  "2017 V2 train (360k)": {
+   "runs": [
+    "train2017_ecapa_wavlm_L0-4_c512_trim40_ep120",
+    "train2017_ecapa_wavlm_L0-4_c512_trim40_ep120_seed1",
+    "train2017_ecapa_wavlm_L0-4_c512_trim40_ep120_seed2"
+   ],
+   "eer_2017": {
+    "mean": 19.48,
+    "sd": 2.83,
+    "seeds": [
+     17.01,
+     22.57,
+     18.86
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 4.07,
+    "ci": [
+     -2.81,
+     12.03
+    ],
+    "p": "0.298",
+    "significant": false
+   }
+  },
+  "2017 V2 train + dev (360k)": {
+   "runs": [
+    "train2017_ecapa_wavlm_L0-4_c512_trim40_trainplusdev_ep77",
+    "train2017_ecapa_wavlm_L0-4_c512_trim40_trainplusdev_ep77_seed1",
+    "train2017_ecapa_wavlm_L0-4_c512_trim40_trainplusdev_ep77_seed2"
+   ],
+   "eer_2017": {
+    "mean": 9.99,
+    "sd": 0.8,
+    "seeds": [
+     10.27,
+     9.09,
+     10.62
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": -5.42,
+    "ci": [
+     -10.17,
+     -0.27
+    ],
+    "p": "0.038",
+    "significant": true
+   }
+  },
+  "2019 PA, quality A only": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_e2qA",
+    "ecapa_wavlm_L0-4_c512_trim40_e2qA_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_e2qA_seed2"
+   ],
+   "eer_2017": {
+    "mean": 34.13,
+    "sd": 1.01,
+    "seeds": [
+     33.2,
+     35.21,
+     33.98
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 18.72,
+    "ci": [
+     10.18,
+     28.65
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "2019 PA, quality B only": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_e2qB",
+    "ecapa_wavlm_L0-4_c512_trim40_e2qB_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_e2qB_seed2"
+   ],
+   "eer_2017": {
+    "mean": 23.45,
+    "sd": 2.43,
+    "seeds": [
+     24.65,
+     20.65,
+     25.04
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 8.04,
+    "ci": [
+     2.21,
+     15.03
+    ],
+    "p": "0.010",
+    "significant": true
+   }
+  },
+  "2019 PA, quality C only": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_e2qC",
+    "ecapa_wavlm_L0-4_c512_trim40_e2qC_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_e2qC_seed2"
+   ],
+   "eer_2017": {
+    "mean": 22.32,
+    "sd": 1.99,
+    "seeds": [
+     24.12,
+     22.67,
+     20.19
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 6.91,
+    "ci": [
+     -0.78,
+     16.42
+    ],
+    "p": "0.078",
+    "significant": false
+   }
+  },
+  "Second hop only": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hop",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hop_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hop_seed2"
+   ],
+   "eer_2017": {
+    "mean": 38.04,
+    "sd": 1.96,
+    "seeds": [
+     40.22,
+     37.46,
+     36.43
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 22.63,
+    "ci": [
+     15.09,
+     29.93
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "Non-linearity only": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_non",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_non_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_non_seed2"
+   ],
+   "eer_2017": {
+    "mean": 48.69,
+    "sd": 1.46,
+    "seeds": [
+     48.86,
+     47.15,
+     50.06
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 33.28,
+    "ci": [
+     22.0,
+     43.87
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "Linear response only": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_lin",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_lin_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_lin_seed2"
+   ],
+   "eer_2017": {
+    "mean": 17.17,
+    "sd": 1.14,
+    "seeds": [
+     18.48,
+     16.63,
+     16.41
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 1.76,
+    "ci": [
+     -4.61,
+     8.09
+    ],
+    "p": "0.714",
+    "significant": false
+   }
+  },
+  "bass only": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_bas",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_bas_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_bas_seed2"
+   ],
+   "eer_2017": {
+    "mean": 23.45,
+    "sd": 1.01,
+    "seeds": [
+     24.5,
+     23.34,
+     22.49
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 8.04,
+    "ci": [
+     -0.4,
+     19.51
+    ],
+    "p": "0.066",
+    "significant": false
+   },
+   "vs_linear": {
+    "diff": 6.28,
+    "ci": [
+     1.42,
+     13.25
+    ],
+    "p": "0.016",
+    "significant": true
+   }
+  },
+  "treble only": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_tre",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_tre_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_tre_seed2"
+   ],
+   "eer_2017": {
+    "mean": 46.75,
+    "sd": 0.44,
+    "seeds": [
+     47.24,
+     46.39,
+     46.62
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 31.34,
+    "ci": [
+     21.15,
+     41.4
+    ],
+    "p": "< 0.002",
+    "significant": true
+   },
+   "vs_linear": {
+    "diff": 29.58,
+    "ci": [
+     16.64,
+     42.27
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "resonances only": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_pea",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_pea_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_pea_seed2"
+   ],
+   "eer_2017": {
+    "mean": 27.32,
+    "sd": 0.44,
+    "seeds": [
+     27.8,
+     26.95,
+     27.2
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 11.91,
+    "ci": [
+     4.64,
+     20.74
+    ],
+    "p": "< 0.002",
+    "significant": true
+   },
+   "vs_linear": {
+    "diff": 10.14,
+    "ci": [
+     -0.43,
+     21.73
+    ],
+    "p": "0.066",
+    "significant": false
+   }
+  },
+  "bass + treble": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_bastre",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_bastre_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_bastre_seed2"
+   ],
+   "eer_2017": {
+    "mean": 24.68,
+    "sd": 0.87,
+    "seeds": [
+     23.97,
+     25.66,
+     24.42
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 9.27,
+    "ci": [
+     3.39,
+     16.3
+    ],
+    "p": "0.002",
+    "significant": true
+   },
+   "vs_linear": {
+    "diff": 7.51,
+    "ci": [
+     4.47,
+     11.52
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "high-pass": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hig",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hig_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hig_seed2"
+   ],
+   "eer_2017": {
+    "mean": 31.08,
+    "sd": 0.16,
+    "seeds": [
+     31.14,
+     31.2,
+     30.89
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 15.67,
+    "ci": [
+     6.24,
+     25.29
+    ],
+    "p": "< 0.002",
+    "significant": true
+   },
+   "vs_linear": {
+    "diff": 13.91,
+    "ci": [
+     5.84,
+     22.5
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "spline control (E3)": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl_seed2"
+   ],
+   "eer_2017": {
+    "mean": 28.79,
+    "sd": 2.05,
+    "seeds": [
+     28.68,
+     30.89,
+     26.81
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 13.38,
+    "ci": [
+     5.34,
+     21.26
+    ],
+    "p": "< 0.002",
+    "significant": true
+   },
+   "vs_linear": {
+    "diff": 11.62,
+    "ci": [
+     -0.18,
+     22.9
+    ],
+    "p": "0.056",
+    "significant": false
+   }
+  },
+  "Linear + non-linearity": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_linnon",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_linnon_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_linnon_seed2"
+   ],
+   "eer_2017": {
+    "mean": 15.69,
+    "sd": 0.84,
+    "seeds": [
+     16.64,
+     15.41,
+     15.02
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 0.28,
+    "ci": [
+     -3.41,
+     3.85
+    ],
+    "p": "0.972",
+    "significant": false
+   }
+  },
+  "RawBoost instead of the loudspeaker": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_rawboost",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_rawboost_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_rawboost_seed2"
+   ],
+   "eer_2017": {
+    "mean": 37.13,
+    "sd": 1.15,
+    "seeds": [
+     37.98,
+     35.83,
+     37.59
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 21.72,
+    "ci": [
+     14.0,
+     28.97
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "Small-loudspeaker ranges": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p4small",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p4small_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p4small_seed2"
+   ],
+   "eer_2017": {
+    "mean": 29.85,
+    "sd": 0.48,
+    "seeds": [
+     30.2,
+     29.29,
+     30.05
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 14.44,
+    "ci": [
+     5.31,
+     26.09
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "Large-loudspeaker ranges": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p4large",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p4large_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p4large_seed2"
+   ],
+   "eer_2017": {
+    "mean": 29.5,
+    "sd": 0.38,
+    "seeds": [
+     29.89,
+     29.12,
+     29.49
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 14.09,
+    "ci": [
+     8.17,
+     20.49
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "2019 PA + RawBoost": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rawboostaug",
+    "ecapa_wavlm_L0-4_c512_trim40_rawboostaug_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rawboostaug_seed2"
+   ],
+   "eer_2017": {
+    "mean": 28.86,
+    "sd": 2.38,
+    "seeds": [
+     26.12,
+     30.28,
+     30.2
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 13.45,
+    "ci": [
+     7.12,
+     20.37
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "2019 PA + RLS": {
+   "runs": [
+    "ecapa_wavlm_L0-4_c512_trim40_rlsadd",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsadd_seed1",
+    "ecapa_wavlm_L0-4_c512_trim40_rlsadd_seed2"
+   ],
+   "eer_2017": {
+    "mean": 28.38,
+    "sd": 2.18,
+    "seeds": [
+     25.96,
+     28.97,
+     30.2
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 12.97,
+    "ci": [
+     2.99,
+     24.58
+    ],
+    "p": "0.006",
+    "significant": true
+   }
+  },
+  "ReMASC Core + RLS": {
+   "runs": [
+    "trainremasc_ecapa_wavlm_L0-4_c512_trim40_rlsadd",
+    "trainremasc_ecapa_wavlm_L0-4_c512_trim40_rlsadd_seed1",
+    "trainremasc_ecapa_wavlm_L0-4_c512_trim40_rlsadd_seed2"
+   ],
+   "eer_2017": {
+    "mean": 13.92,
+    "sd": 1.08,
+    "seeds": [
+     12.96,
+     15.09,
+     13.71
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": -1.49,
+    "ci": [
+     -5.28,
+     2.23
+    ],
+    "p": "0.352",
+    "significant": false
+   }
+  },
+  "Sim. only from ReMASC genuine": {
+   "runs": [
+    "trainremasc_ecapa_wavlm_L0-4_c512_trim40_rlsonly",
+    "trainremasc_ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1",
+    "trainremasc_ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2"
+   ],
+   "eer_2017": {
+    "mean": 20.57,
+    "sd": 0.44,
+    "seeds": [
+     20.1,
+     20.65,
+     20.97
+    ],
+    "n": 3
+   },
+   "vs_full_rls": {
+    "diff": 5.16,
+    "ci": [
+     -0.54,
+     10.34
+    ],
+    "p": "0.072",
+    "significant": false
+   }
+  }
+ }
+}

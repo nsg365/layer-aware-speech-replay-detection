@@ -53,7 +53,8 @@ def main():
                label="playback, no Sony speaker")
     for y, label in REFERENCES:
         ax.axhline(y, color=MUTED, linewidth=1, linestyle="--")
-        ax.text(4.25, y + 0.6, label, ha="right", va="bottom", fontsize=7, color=MUTED)
+        below = "360k" in label  # the two 2017 V2 lines are 2 pp apart: label the lower one beneath its line
+        ax.text(4.25, y - 0.6 if below else y + 0.6, label, ha="right", va="top" if below else "bottom", fontsize=7, color=MUTED)
     ax.set_xticks([1, 2, 3, 4])
     ax.set_xlim(0.75, 4.3)
     ax.set_ylim(10, 65)

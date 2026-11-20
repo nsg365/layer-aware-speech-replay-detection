@@ -71,19 +71,20 @@ def sweep_2017():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(figsize=(4.2, 3.2))
+    plt.rcParams.update({"font.size": 7})  # drawn at print size
+    fig, ax = plt.subplots(figsize=(3.0, 2.5))
     for det, c in curves.items():
-        ax.plot(grid, c, color=COLORS[det], lw=2, label=det)
+        ax.plot(grid, c, color=COLORS[det], lw=1.5, label=det)
         for lab, mk in (("Dev 90%", "o"), ("Dev 95%", "s")):
             x = np.mean([p[lab][0] for p in points[det]]); y = np.mean([p[lab][1] for p in points[det]])
-            ax.plot(x, y, mk, color=COLORS[det], ms=7, mec="white", mew=1)
-    ax.plot([], [], "o", color="#2b2b29", ms=7, label="threshold: 90% of Dev genuine pass")
-    ax.plot([], [], "s", color="#2b2b29", ms=7, label="threshold: 95% of Dev genuine pass")
-    ax.axhline(90.5, color="#9a9a9a", lw=1, ls="--"); ax.text(99, 92, "ASV alone: 90.5% of replays", fontsize=7, color="#6b6b66", ha="right")
+            ax.plot(x, y, mk, color=COLORS[det], ms=5, mec="white", mew=0.8)
+    ax.plot([], [], "o", color="#2b2b29", ms=5, label="90% of Dev genuine pass")
+    ax.plot([], [], "s", color="#2b2b29", ms=5, label="95% of Dev genuine pass")
+    ax.axhline(90.5, color="#9a9a9a", lw=1, ls="--"); ax.text(99, 92, "ASV alone: 90.5% of replays", fontsize=6, color="#6b6b66", ha="right")
     ax.set_xlabel("real users accepted (%)"); ax.set_ylabel("replays accepted (%)")
     ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.grid(color="#e4e3df", lw=0.8); ax.set_axisbelow(True)
     for s in ("top", "right"): ax.spines[s].set_visible(False)
-    ax.legend(fontsize=7, frameon=False, loc="upper left")
+    ax.legend(fontsize=6, frameon=False, loc="upper left", handlelength=1.5)
     fig.tight_layout()
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(OUT, f"sweep_2017.{ext}"), dpi=200)
