@@ -158,7 +158,7 @@ The in-domain EER more than doubles while the 2017 error does not move: most of 
 
 \subsection{Model and Training Changes}
 
-\noindent Changing the model or the training did not close the cross-corpus gap (2017 V2 Eval EER, 3 seeds unless stated): all 13 WavLM layers (34.79\%) or layer 0 alone (35.13\%) instead of layers 0--4 (34.47\%, untrimmed); a bi-resolution ECAPA with a within-sample similarity loss \cite{muralikrishna2023thesis} (37.06\%); gradient reversal \cite{ganin2015grl} against the 27 simulated environments (33.86\% against 34.32\%, trimmed); and a mean teacher \cite{tarvainen2017meanteacher} with unlabelled 2017 V2 audio (5 seeds, 30.23\%, seeds 19.8--38.8\%; Welch's $p \approx 0.3$).
+\noindent Changing the model or the training did not close the cross-corpus gap (2017 V2 Eval EER, 3 seeds unless stated): all 13 WavLM layers (34.79\%) or layer 0 alone (35.13\%) instead of layers 0--4 (34.47\%, untrimmed); gradient reversal \cite{ganin2015grl} against the 27 simulated environments (33.86\% against 34.32\%, trimmed); and a mean teacher \cite{tarvainen2017meanteacher} with unlabelled 2017 V2 audio (5 seeds, 30.23\%, seeds 19.8--38.8\%; Welch's $p \approx 0.3$).
 
 % ---------------------------------------------------------------------------------------------
 \section{\uppercase{Real Training Data}}
