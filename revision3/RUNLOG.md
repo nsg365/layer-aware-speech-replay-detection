@@ -36,3 +36,8 @@
 | 2026-11-20 | E5 | `aasist_trim40_rlsonly` | d0b3bb9 | 0 | 210 min | revision3/e5/ |
 | 2026-11-20 | E5 | `aasist_trim40_rlsonly_seed1` | d0b3bb9 | 1 | 97 min | revision3/e5/ |
 | 2026-11-20 | E5 | `aasist_trim40_rlsonly_seed2` | d0b3bb9 | 2 | 97 min | revision3/e5/ |
+
+## 2026-11-20 checks after the first pass
+- **E3 failed (not a result):** all three spline-control runs diverged (layer weights NaN, every EER 100.00 = NaN scores). Cause, reproduced on the Mac: natural cubic splines through nearly coincident random knots gave spikes up to ~1e6 dB in a few draws (1 in 2,000 non-finite after the minimum-phase step). Fix (before any usable E3 number existed): knot positions as uniform order statistics in ln-frequency with a minimum spacing of 0.1 (~1/7 octave), result clipped to [-120, +30] dB; 5,000 test draws: none non-finite, 30 (0.6 %) touch a clip limit (almost all outside 300-7000 Hz), every in-band deviation equals its target. Failed outputs kept in revision3/e3/failed_nan/. The deviation table (E3a) is unaffected.
+- **E5 LCNN seed 2 killed** (`Killed`, run_e5_lcnn.log, 2026-11-19 ~22:45, during 2019 PA Dev scoring of an early epoch; most likely host memory with E2 running beside it). Rerun.
+- GPU utilisation (revision3/gpu_*.csv): 94-100 % mean in every script, so the two streams shared the GPU rather than adding throughput (wall times per run roughly doubled: E2 52-76 min vs ~37 estimated).

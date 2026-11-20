@@ -39,6 +39,7 @@ PARTS = ("linear", "nonlinear", "hop")
 CONTROL_PARTS = ("spline",)
 DEV_BAND = (300.0, 7000.0)   # band of the spectral-deviation measure
 DEV_GRID = 512               # log-spaced frequencies in DEV_BAND
+SPLINE_MIN_GAP = 0.1         # minimum knot spacing in ln-frequency (about 1/7 octave)
 # Sub-components of the linear response, for the component ablation (revision P2); "highpass" is a control:
 # a first-order high-pass at the loudspeaker's bass cut-off, without any loudspeaker shape.
 LINEAR_SUBPARTS = ("bass", "treble", "peaks", "highpass")
@@ -235,8 +236,10 @@ def spectral_deviation(logmag, n_fft, sr=SR):
 
 def spline_logmag(n, n_fft, gen, targets, sr=SR):
     """(n, n_fft // 2 + 1) natural-log magnitudes of random smooth filters: a natural cubic spline in log-frequency
-    through K ~ U{6..10} knots at sorted log-uniform frequencies in [50, 7800] Hz with N(0, 1) values, constant
-    outside the knots, then scaled so that its spectral_deviation equals a value drawn from targets (dB)."""
+    through K ~ U{6..10} knots with N(0, 1) values, constant outside the knots, then scaled so that its
+    spectral_deviation equals a value drawn from targets (dB). Knot positions: uniform order statistics in
+    ln-frequency over [50, 7800] Hz with a minimum spacing of SPLINE_MIN_GAP (without it, two nearly coincident knots
+    gave spikes of up to 1e6 dB and NaN training; first E3 run). Result clipped to [-120, +30] dB."""
     import numpy as np
     from scipy.interpolate import CubicSpline
     device = targets.device
@@ -245,16 +248,16 @@ def spline_logmag(n, n_fft, gen, targets, sr=SR):
     out = np.empty((n, len(f)), dtype=np.float64)
     ks = torch.randint(6, 11, (n,), generator=gen, device=device).cpu().numpy()
     for i in range(n):
-        knots = torch.empty(int(ks[i]), device=device).uniform_(math.log(50.0), math.log(7800.0), generator=gen)
-        vals = torch.randn(int(ks[i]), generator=gen, device=device)
-        x, order = torch.sort(knots)
-        x, v = x.cpu().double().numpy(), vals[order].cpu().double().numpy()
-        x = x + np.arange(len(x)) * 1e-6   # strictly increasing
+        k = int(ks[i])
+        span = math.log(7800.0) - math.log(50.0) - (k - 1) * SPLINE_MIN_GAP
+        u = torch.sort(torch.empty(k, device=device).uniform_(0.0, span, generator=gen))[0]
+        x = (math.log(50.0) + u.cpu().double().numpy() + np.arange(k) * SPLINE_MIN_GAP)
+        v = torch.randn(k, generator=gen, device=device).cpu().double().numpy()
         out[i] = CubicSpline(x, v, bc_type="natural")(np.clip(lf, x[0], x[-1]))
     lm = torch.tensor(out, dtype=torch.float32, device=device)
     dev = spectral_deviation(lm, n_fft, sr).clamp(min=1e-6)
     tgt = targets[torch.randint(len(targets), (n,), generator=gen, device=device)]
-    return lm * (tgt / dev)[:, None]
+    return (lm * (tgt / dev)[:, None]).clamp(min=math.log(1e-6), max=30 * math.log(10) / 20)
 
 
 def load_measured_bank(path, device="cpu"):
