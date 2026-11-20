@@ -1,0 +1,324 @@
+{
+ "eer": {
+  "AASIST RLS (simulation only)": {
+   "2017_eval": {
+    "mean": 24.69,
+    "sd": 0.61,
+    "seeds": [
+     24.75,
+     25.28,
+     24.05
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 46.55,
+    "sd": 2.57,
+    "seeds": [
+     49.48,
+     45.52,
+     44.67
+    ],
+    "n": 3
+   },
+   "2021pa_hidden_trim": {
+    "mean": 41.76,
+    "sd": 1.37,
+    "seeds": [
+     41.48,
+     43.25,
+     40.54
+    ],
+    "n": 3
+   },
+   "2021pa_hidden_notrim": {
+    "mean": 42.1,
+    "sd": 0.78,
+    "seeds": [
+     41.46,
+     42.96,
+     41.87
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": {
+    "mean": 10.43,
+    "sd": 0.73,
+    "seeds": [
+     10.76,
+     10.94,
+     9.6
+    ],
+    "n": 3
+   }
+  },
+  "AASIST 2019 PA (Table 3)": {
+   "2017_eval": {
+    "mean": 27.76,
+    "sd": 2.32,
+    "seeds": [
+     25.9,
+     30.35,
+     27.04
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 52.7,
+    "sd": 1.63,
+    "seeds": [
+     54.52,
+     52.22,
+     51.37
+    ],
+    "n": 3
+   },
+   "2021pa_hidden_trim": {
+    "mean": 43.45,
+    "sd": 4.87,
+    "seeds": [
+     38.36,
+     48.08,
+     43.9
+    ],
+    "n": 3
+   },
+   "2021pa_hidden_notrim": {
+    "mean": 41.42,
+    "sd": 2.07,
+    "seeds": [
+     39.04,
+     42.54,
+     42.69
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": {
+    "mean": 19.23,
+    "sd": 1.3,
+    "seeds": [
+     19.73,
+     20.21,
+     17.75
+    ],
+    "n": 3
+   }
+  },
+  "LCNN RLS (simulation only)": {
+   "2017_eval": {
+    "mean": 37.59,
+    "sd": 3.5,
+    "seeds": [
+     35.12,
+     40.06
+    ],
+    "n": 2
+   },
+   "remasc_eval": {
+    "mean": 40.99,
+    "sd": 0.26,
+    "seeds": [
+     40.8,
+     41.17
+    ],
+    "n": 2
+   },
+   "2021pa_hidden_trim": {
+    "mean": 39.03,
+    "sd": 2.67,
+    "seeds": [
+     37.14,
+     40.92
+    ],
+    "n": 2
+   },
+   "2021pa_hidden_notrim": {
+    "mean": 40.08,
+    "sd": 2.46,
+    "seeds": [
+     38.34,
+     41.82
+    ],
+    "n": 2
+   },
+   "replaydf_bonafide": {
+    "mean": 13.98,
+    "sd": 1.17,
+    "seeds": [
+     13.15,
+     14.8
+    ],
+    "n": 2
+   }
+  },
+  "LCNN 2019 PA (Table 3)": {
+   "2017_eval": {
+    "mean": 40.99,
+    "sd": 0.21,
+    "seeds": [
+     41.08,
+     40.76,
+     41.14
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 51.35,
+    "sd": 4.46,
+    "seeds": [
+     56.27,
+     47.59,
+     50.19
+    ],
+    "n": 3
+   },
+   "2021pa_hidden_trim": {
+    "mean": 52.57,
+    "sd": 0.34,
+    "seeds": [
+     52.26,
+     52.5,
+     52.93
+    ],
+    "n": 3
+   },
+   "2021pa_hidden_notrim": {
+    "mean": 61.29,
+    "sd": 0.51,
+    "seeds": [
+     61.71,
+     61.44,
+     60.72
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": {
+    "mean": 46.53,
+    "sd": 2.18,
+    "seeds": [
+     49.01,
+     44.95,
+     45.61
+    ],
+    "n": 3
+   }
+  }
+ },
+ "paired": {
+  "aasist": {
+   "2017_eval": {
+    "diff": -3.07,
+    "ci": [
+     -9.65,
+     3.53
+    ],
+    "p": "0.362",
+    "significant": false
+   },
+   "remasc_eval": {
+    "diff": -6.15,
+    "ci": [
+     -15.29,
+     0.3
+    ],
+    "p": "0.070",
+    "significant": false
+   },
+   "2021pa_hidden_trim": {
+    "diff": -1.69,
+    "ci": [
+     -4.06,
+     0.52
+    ],
+    "p": "0.158",
+    "significant": false
+   },
+   "2021pa_hidden_notrim": {
+    "diff": 0.67,
+    "ci": [
+     -0.83,
+     2.09
+    ],
+    "p": "0.436",
+    "significant": false
+   },
+   "replaydf_bonafide": {
+    "diff": -8.8,
+    "ci": [
+     -11.18,
+     -6.54
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  },
+  "lcnn": {
+   "2017_eval": {
+    "diff": -3.4,
+    "ci": [
+     -12.5,
+     4.86
+    ],
+    "p": "0.406",
+    "significant": false
+   },
+   "remasc_eval": {
+    "diff": -10.37,
+    "ci": [
+     -22.43,
+     -0.45
+    ],
+    "p": "0.040",
+    "significant": true
+   },
+   "2021pa_hidden_trim": {
+    "diff": -13.54,
+    "ci": [
+     -15.5,
+     -11.45
+    ],
+    "p": "< 0.002",
+    "significant": true
+   },
+   "2021pa_hidden_notrim": {
+    "diff": -21.21,
+    "ci": [
+     -23.63,
+     -18.84
+    ],
+    "p": "< 0.002",
+    "significant": true
+   },
+   "replaydf_bonafide": {
+    "diff": -32.55,
+    "ci": [
+     -36.44,
+     -28.76
+    ],
+    "p": "< 0.002",
+    "significant": true
+   }
+  }
+ },
+ "verdict": {
+  "aasist": {
+   "n_rls_seeds": 3,
+   "significantly_better": [
+    "replaydf_bonafide"
+   ],
+   "significantly_worse": [],
+   "clearly_better": false
+  },
+  "lcnn": {
+   "n_rls_seeds": 2,
+   "significantly_better": [
+    "remasc_eval",
+    "2021pa_hidden_trim",
+    "replaydf_bonafide"
+   ],
+   "significantly_worse": [],
+   "clearly_better": false
+  }
+ },
+ "rule": "not both clearly better: the advice is scoped to the learned front-ends tested"
+}

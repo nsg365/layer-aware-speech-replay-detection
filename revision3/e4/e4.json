@@ -1,0 +1,408 @@
+{
+ "per_group": {
+  "ATH-AD700X headphones": {
+   "Studio monitors": {
+    "mean": 49.57,
+    "sd": 3.65,
+    "seeds": [
+     53.78,
+     47.62,
+     47.3
+    ]
+   },
+   "PC / multimedia speakers": {
+    "mean": 38.1,
+    "sd": 2.19,
+    "seeds": [
+     39.44,
+     35.58,
+     39.28
+    ]
+   },
+   "Laptop, tablet, phone speakers": {
+    "mean": 26.02,
+    "sd": 3.11,
+    "seeds": [
+     29.34,
+     23.19,
+     25.51
+    ]
+   },
+   "Headphones": {
+    "mean": 56.98,
+    "sd": 1.08,
+    "seeds": [
+     55.85,
+     57.1,
+     58.0
+    ]
+   },
+   "Line output": {
+    "mean": 52.42,
+    "sd": 1.95,
+    "seeds": [
+     50.29,
+     52.85,
+     54.11
+    ]
+   }
+  },
+  "iPod Touch": {
+   "Studio monitors": {
+    "mean": 53.28,
+    "sd": 1.78,
+    "seeds": [
+     51.23,
+     54.46,
+     54.14
+    ]
+   },
+   "PC / multimedia speakers": {
+    "mean": 43.52,
+    "sd": 7.48,
+    "seeds": [
+     37.35,
+     51.84,
+     41.38
+    ]
+   },
+   "Laptop, tablet, phone speakers": {
+    "mean": 9.55,
+    "sd": 1.34,
+    "seeds": [
+     8.18,
+     10.86,
+     9.61
+    ]
+   },
+   "Headphones": {
+    "mean": 61.22,
+    "sd": 2.25,
+    "seeds": [
+     60.89,
+     63.61,
+     59.15
+    ]
+   },
+   "Line output": {
+    "mean": 50.63,
+    "sd": 0.29,
+    "seeds": [
+     50.8,
+     50.8,
+     50.29
+    ]
+   }
+  },
+  "Sony SRS-X11": {
+   "Studio monitors": {
+    "mean": 26.17,
+    "sd": 1.04,
+    "seeds": [
+     25.42,
+     27.36,
+     25.73
+    ]
+   },
+   "PC / multimedia speakers": {
+    "mean": 2.18,
+    "sd": 0.63,
+    "seeds": [
+     2.85,
+     2.07,
+     1.61
+    ]
+   },
+   "Laptop, tablet, phone speakers": {
+    "mean": 26.55,
+    "sd": 1.66,
+    "seeds": [
+     27.66,
+     27.35,
+     24.63
+    ]
+   },
+   "Headphones": {
+    "mean": 44.26,
+    "sd": 1.33,
+    "seeds": [
+     44.05,
+     43.04,
+     45.69
+    ]
+   },
+   "Line output": {
+    "mean": 47.58,
+    "sd": 0.93,
+    "seeds": [
+     46.6,
+     47.69,
+     48.45
+    ]
+   }
+  },
+  "Sony SRS-X5": {
+   "Studio monitors": {
+    "mean": 15.64,
+    "sd": 1.54,
+    "seeds": [
+     16.95,
+     13.94,
+     16.04
+    ]
+   },
+   "PC / multimedia speakers": {
+    "mean": 7.06,
+    "sd": 0.53,
+    "seeds": [
+     7.48,
+     6.46,
+     7.25
+    ]
+   },
+   "Laptop, tablet, phone speakers": {
+    "mean": 18.78,
+    "sd": 4.8,
+    "seeds": [
+     23.97,
+     14.5,
+     17.86
+    ]
+   },
+   "Headphones": {
+    "mean": 36.29,
+    "sd": 3.47,
+    "seeds": [
+     40.22,
+     33.65,
+     35.0
+    ]
+   },
+   "Line output": {
+    "mean": 38.62,
+    "sd": 0.91,
+    "seeds": [
+     37.58,
+     39.26,
+     39.01
+    ]
+   }
+  }
+ },
+ "overall_2017": {
+  "ATH-AD700X headphones": {
+   "log_odds_seeds": [
+    42.91,
+    38.81,
+    39.52
+   ],
+   "recorded_table4_seeds": [
+    42.91,
+    39.54,
+    41.16
+   ]
+  },
+  "iPod Touch": {
+   "log_odds_seeds": [
+    38.14,
+    41.9,
+    39.52
+   ],
+   "recorded_table4_seeds": [
+    40.05,
+    60.95,
+    41.75
+   ]
+  },
+  "Sony SRS-X11": {
+   "log_odds_seeds": [
+    26.67,
+    27.43,
+    25.9
+   ],
+   "recorded_table4_seeds": [
+    26.67,
+    25.79,
+    26.04
+   ]
+  },
+  "Sony SRS-X5": {
+   "log_odds_seeds": [
+    21.03,
+    16.33,
+    18.78
+   ],
+   "recorded_table4_seeds": [
+    21.03,
+    16.72,
+    18.01
+   ]
+  }
+ },
+ "distance": {
+  "ATH-AD700X headphones": {
+   "Studio monitors": 4.26,
+   "PC / multimedia speakers": 8.18,
+   "Laptop, tablet, phone speakers": 13.01,
+   "Headphones": 3.53,
+   "Line output": 3.51
+  },
+  "iPod Touch": {
+   "Studio monitors": 6.97,
+   "PC / multimedia speakers": 8.59,
+   "Laptop, tablet, phone speakers": 10.65,
+   "Headphones": 4.8,
+   "Line output": 5.31
+  },
+  "Sony SRS-X11": {
+   "Studio monitors": 3.29,
+   "PC / multimedia speakers": 4.84,
+   "Laptop, tablet, phone speakers": 12.35,
+   "Headphones": 2.84,
+   "Line output": 2.49
+  },
+  "Sony SRS-X5": {
+   "Studio monitors": 2.96,
+   "PC / multimedia speakers": 5.94,
+   "Laptop, tablet, phone speakers": 12.16,
+   "Headphones": 2.27,
+   "Line output": 1.58
+  }
+ },
+ "points": [
+  {
+   "device": "ATH-AD700X headphones",
+   "group": "Studio monitors",
+   "distance_db": 4.262,
+   "eer": 49.57
+  },
+  {
+   "device": "ATH-AD700X headphones",
+   "group": "PC / multimedia speakers",
+   "distance_db": 8.179,
+   "eer": 38.1
+  },
+  {
+   "device": "ATH-AD700X headphones",
+   "group": "Laptop, tablet, phone speakers",
+   "distance_db": 13.008,
+   "eer": 26.02
+  },
+  {
+   "device": "ATH-AD700X headphones",
+   "group": "Headphones",
+   "distance_db": 3.531,
+   "eer": 56.98
+  },
+  {
+   "device": "ATH-AD700X headphones",
+   "group": "Line output",
+   "distance_db": 3.515,
+   "eer": 52.42
+  },
+  {
+   "device": "iPod Touch",
+   "group": "Studio monitors",
+   "distance_db": 6.967,
+   "eer": 53.28
+  },
+  {
+   "device": "iPod Touch",
+   "group": "PC / multimedia speakers",
+   "distance_db": 8.593,
+   "eer": 43.52
+  },
+  {
+   "device": "iPod Touch",
+   "group": "Laptop, tablet, phone speakers",
+   "distance_db": 10.651,
+   "eer": 9.55
+  },
+  {
+   "device": "iPod Touch",
+   "group": "Headphones",
+   "distance_db": 4.796,
+   "eer": 61.22
+  },
+  {
+   "device": "iPod Touch",
+   "group": "Line output",
+   "distance_db": 5.308,
+   "eer": 50.63
+  },
+  {
+   "device": "Sony SRS-X11",
+   "group": "Studio monitors",
+   "distance_db": 3.29,
+   "eer": 26.17
+  },
+  {
+   "device": "Sony SRS-X11",
+   "group": "PC / multimedia speakers",
+   "distance_db": 4.837,
+   "eer": 2.18
+  },
+  {
+   "device": "Sony SRS-X11",
+   "group": "Laptop, tablet, phone speakers",
+   "distance_db": 12.352,
+   "eer": 26.55
+  },
+  {
+   "device": "Sony SRS-X11",
+   "group": "Headphones",
+   "distance_db": 2.843,
+   "eer": 44.26
+  },
+  {
+   "device": "Sony SRS-X11",
+   "group": "Line output",
+   "distance_db": 2.491,
+   "eer": 47.58
+  },
+  {
+   "device": "Sony SRS-X5",
+   "group": "Studio monitors",
+   "distance_db": 2.959,
+   "eer": 15.64
+  },
+  {
+   "device": "Sony SRS-X5",
+   "group": "PC / multimedia speakers",
+   "distance_db": 5.942,
+   "eer": 7.06
+  },
+  {
+   "device": "Sony SRS-X5",
+   "group": "Laptop, tablet, phone speakers",
+   "distance_db": 12.16,
+   "eer": 18.78
+  },
+  {
+   "device": "Sony SRS-X5",
+   "group": "Headphones",
+   "distance_db": 2.274,
+   "eer": 36.29
+  },
+  {
+   "device": "Sony SRS-X5",
+   "group": "Line output",
+   "distance_db": 1.576,
+   "eer": 38.62
+  }
+ ],
+ "spearman": {
+  "rho": -0.268,
+  "ci": [
+   -0.544,
+   0.14
+  ],
+  "p_permutation": 0.2576,
+  "n_points": 20
+ },
+ "rule": "no significant positive correlation: 'each device catches what resembles it' is removed everywhere",
+ "spearman_without_line_output": {
+  "rho": -0.25,
+  "n_points": 16
+ }
+}

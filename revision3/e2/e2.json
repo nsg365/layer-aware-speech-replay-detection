@@ -1,0 +1,298 @@
+{
+ "eer": {
+  "Quality A (perfect) only": {
+   "2019_dev": {
+    "mean": 14.57,
+    "sd": 0.49,
+    "seeds": [
+     14.67,
+     15.0,
+     14.04
+    ],
+    "n": 3
+   },
+   "2017_eval": {
+    "mean": 34.13,
+    "sd": 1.01,
+    "seeds": [
+     33.2,
+     35.21,
+     33.98
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 38.26,
+    "sd": 2.56,
+    "seeds": [
+     35.31,
+     39.52,
+     39.94
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": {
+    "mean": 16.37,
+    "sd": 1.1,
+    "seeds": [
+     17.63,
+     15.6,
+     15.88
+    ],
+    "n": 3
+   }
+  },
+  "Quality B (high) only": {
+   "2019_dev": {
+    "mean": 16.57,
+    "sd": 0.24,
+    "seeds": [
+     16.45,
+     16.84,
+     16.41
+    ],
+    "n": 3
+   },
+   "2017_eval": {
+    "mean": 23.45,
+    "sd": 2.43,
+    "seeds": [
+     24.65,
+     20.65,
+     25.04
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 32.4,
+    "sd": 1.84,
+    "seeds": [
+     32.96,
+     30.35,
+     33.9
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": {
+    "mean": 17.25,
+    "sd": 2.5,
+    "seeds": [
+     19.47,
+     14.54,
+     17.74
+    ],
+    "n": 3
+   }
+  },
+  "Quality C (low) only": {
+   "2019_dev": {
+    "mean": 17.44,
+    "sd": 0.04,
+    "seeds": [
+     17.46,
+     17.46,
+     17.39
+    ],
+    "n": 3
+   },
+   "2017_eval": {
+    "mean": 22.32,
+    "sd": 1.99,
+    "seeds": [
+     24.12,
+     22.67,
+     20.19
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 28.75,
+    "sd": 0.72,
+    "seeds": [
+     27.96,
+     28.94,
+     29.36
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": {
+    "mean": 14.09,
+    "sd": 2.63,
+    "seeds": [
+     16.65,
+     14.24,
+     11.39
+    ],
+    "n": 3
+   }
+  },
+  "2019 PA, all classes (Table 6)": {
+   "2019_dev": null,
+   "2017_eval": {
+    "mean": 34.21,
+    "sd": 4.45,
+    "seeds": [
+     30.98,
+     39.29,
+     32.37
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 37.58,
+    "sd": 1.83,
+    "seeds": [
+     35.55,
+     38.11,
+     39.09
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": null
+  },
+  "Full RLS, simulation only (Table 6)": {
+   "2019_dev": null,
+   "2017_eval": {
+    "mean": 15.41,
+    "sd": 0.62,
+    "seeds": [
+     14.79,
+     16.02,
+     15.42
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 34.51,
+    "sd": 1.56,
+    "seeds": [
+     35.26,
+     35.55,
+     32.72
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": {
+    "mean": 4.78,
+    "sd": 0.37,
+    "seeds": [
+     4.37,
+     4.89,
+     5.08
+    ],
+    "n": 3
+   }
+  }
+ },
+ "paired": {
+  "Quality A (perfect) only - 2019 PA, all classes (Table 6) | 2017_eval": {
+   "diff": -0.08,
+   "ci": [
+    -5.14,
+    4.13
+   ],
+   "p": "0.950",
+   "significant": false
+  },
+  "Quality A (perfect) only - 2019 PA, all classes (Table 6) | remasc_eval": {
+   "diff": 0.67,
+   "ci": [
+    -1.47,
+    3.25
+   ],
+   "p": "0.456",
+   "significant": false
+  },
+  "Quality A (perfect) only - Full RLS, simulation only (Table 6) | 2017_eval": {
+   "diff": 18.72,
+   "ci": [
+    10.18,
+    28.65
+   ],
+   "p": "< 0.002",
+   "significant": true
+  },
+  "Quality A (perfect) only - Full RLS, simulation only (Table 6) | remasc_eval": {
+   "diff": 3.75,
+   "ci": [
+    -4.92,
+    16.11
+   ],
+   "p": "0.442",
+   "significant": false
+  },
+  "Quality B (high) only - 2019 PA, all classes (Table 6) | 2017_eval": {
+   "diff": -10.77,
+   "ci": [
+    -19.23,
+    -3.98
+   ],
+   "p": "< 0.002",
+   "significant": true
+  },
+  "Quality B (high) only - 2019 PA, all classes (Table 6) | remasc_eval": {
+   "diff": -5.18,
+   "ci": [
+    -13.44,
+    -1.64
+   ],
+   "p": "0.008",
+   "significant": true
+  },
+  "Quality B (high) only - Full RLS, simulation only (Table 6) | 2017_eval": {
+   "diff": 8.04,
+   "ci": [
+    2.21,
+    15.03
+   ],
+   "p": "0.010",
+   "significant": true
+  },
+  "Quality B (high) only - Full RLS, simulation only (Table 6) | remasc_eval": {
+   "diff": -2.11,
+   "ci": [
+    -10.93,
+    5.77
+   ],
+   "p": "0.486",
+   "significant": false
+  },
+  "Quality C (low) only - 2019 PA, all classes (Table 6) | 2017_eval": {
+   "diff": -11.89,
+   "ci": [
+    -21.09,
+    -5.15
+   ],
+   "p": "< 0.002",
+   "significant": true
+  },
+  "Quality C (low) only - 2019 PA, all classes (Table 6) | remasc_eval": {
+   "diff": -8.83,
+   "ci": [
+    -16.06,
+    -3.09
+   ],
+   "p": "< 0.002",
+   "significant": true
+  },
+  "Quality C (low) only - Full RLS, simulation only (Table 6) | 2017_eval": {
+   "diff": 6.91,
+   "ci": [
+    -0.78,
+    16.42
+   ],
+   "p": "0.078",
+   "significant": false
+  },
+  "Quality C (low) only - Full RLS, simulation only (Table 6) | remasc_eval": {
+   "diff": -5.76,
+   "ci": [
+    -10.69,
+    0.07
+   ],
+   "p": "0.054",
+   "significant": false
+  }
+ },
+ "rule": "close to RLS on 2017 V2 (not significantly different): Quality C (low) only"
+}

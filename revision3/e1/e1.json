@@ -1,0 +1,141 @@
+{
+ "n_genuine": 13398,
+ "n_replay": 26160,
+ "eer": {
+  "2019 PA": {
+   "mean": 9.51,
+   "sd": 0.53,
+   "seeds": [
+    9.05,
+    10.09,
+    9.4
+   ]
+  },
+  "2017 V2 train": {
+   "mean": 15.05,
+   "sd": 0.61,
+   "seeds": [
+    14.39,
+    15.19,
+    15.58
+   ]
+  },
+  "ReMASC Core": {
+   "mean": 14.16,
+   "sd": 2.34,
+   "seeds": [
+    15.99,
+    14.97,
+    11.52
+   ]
+  },
+  "RLS (simulation only)": {
+   "mean": 12.09,
+   "sd": 2.08,
+   "seeds": [
+    10.32,
+    11.56,
+    14.39
+   ]
+  },
+  "Second hop only (control)": {
+   "mean": 79.5,
+   "sd": 0.97,
+   "seeds": [
+    79.33,
+    80.55,
+    78.64
+   ]
+  }
+ },
+ "eer_c1a_studio_genuine": {
+  "2019 PA": 15.66,
+  "2017 V2 train": 8.37,
+  "ReMASC Core": 7.78,
+  "RLS (simulation only)": 4.78,
+  "Second hop only (control)": 24.25
+ },
+ "replay_score_check_max_abs_diff": {
+  "2019 PA": 0.0,
+  "2017 V2 train": 0.0,
+  "ReMASC Core": 0.0,
+  "RLS (simulation only)": 0.0,
+  "Second hop only (control)": 0.001207
+ },
+ "paired": [
+  {
+   "A": "Second hop only (control)",
+   "B": "RLS (simulation only)",
+   "diff": 67.41,
+   "ci": [
+    63.08,
+    71.93
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "ReMASC Core",
+   "diff": -2.07,
+   "ci": [
+    -3.73,
+    -0.34
+   ],
+   "p": "0.022"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "2017 V2 train",
+   "diff": -2.96,
+   "ci": [
+    -5.6,
+    -0.56
+   ],
+   "p": "0.016"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "2019 PA",
+   "diff": 2.58,
+   "ci": [
+    0.74,
+    4.47
+   ],
+   "p": "0.010"
+  },
+  {
+   "A": "ReMASC Core",
+   "B": "2017 V2 train",
+   "diff": -0.89,
+   "ci": [
+    -2.93,
+    1.14
+   ],
+   "p": "0.352"
+  }
+ ],
+ "rule": "A: control - RLS >= 10 pp: ReplayDF supports the loudspeaker claim (abstract)",
+ "mailabs_source_format": [
+  {
+   "format": "WAV",
+   "subtype": "PCM_16",
+   "samplerate": 16000,
+   "channels": 1,
+   "clips": 13292
+  },
+  {
+   "format": "WAV",
+   "subtype": "PCM_16",
+   "samplerate": 22050,
+   "channels": 1,
+   "clips": 57
+  },
+  {
+   "format": "WAV",
+   "subtype": "PCM_16",
+   "samplerate": 44100,
+   "channels": 1,
+   "clips": 49
+  }
+ ]
+}
