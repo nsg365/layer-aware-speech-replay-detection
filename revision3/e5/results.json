@@ -123,5 +123,30 @@
     "eer_2021pa_hidden_trim": 40.54,
     "eer_2021pa_hidden_notrim": 41.87,
     "eer_replaydf_bonafide": 9.6
+  },
+  "lcnn_trim40_rlsonly_seed2": {
+    "model": "lcnn",
+    "train_on": "2019pa",
+    "trim_db": 40.0,
+    "seed": 2,
+    "epochs": 30,
+    "min_samples": 0,
+    "batch_size": 64,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "max_len": 64000,
+    "n_train": 10800,
+    "remasc_per_class": 0,
+    "scores": "log-odds",
+    "rls": "only",
+    "rls_channel": 0.5,
+    "examples": 322560,
+    "best_epoch": 30,
+    "eer_2019_dev": 26.19,
+    "eer_2017_eval": 36.98,
+    "eer_remasc_eval": 45.47,
+    "eer_2021pa_hidden_trim": 40.12,
+    "eer_2021pa_hidden_notrim": 41.06,
+    "eer_replaydf_bonafide": 12.25
   }
 }
