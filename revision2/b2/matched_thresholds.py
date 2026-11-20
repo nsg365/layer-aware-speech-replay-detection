@@ -72,7 +72,7 @@ def sweep_2017():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 7})  # drawn at print size
-    fig, ax = plt.subplots(figsize=(3.0, 2.5))
+    fig, ax = plt.subplots(figsize=(2.7, 2.4))
     for det, c in curves.items():
         ax.plot(grid, c, color=COLORS[det], lw=1.5, label=det)
         for lab, mk in (("Dev 90%", "o"), ("Dev 95%", "s")):
@@ -84,7 +84,7 @@ def sweep_2017():
     ax.set_xlabel("real users accepted (%)"); ax.set_ylabel("replays accepted (%)")
     ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.grid(color="#e4e3df", lw=0.8); ax.set_axisbelow(True)
     for s in ("top", "right"): ax.spines[s].set_visible(False)
-    ax.legend(fontsize=6, frameon=False, loc="upper left", handlelength=1.5)
+    ax.legend(fontsize=6.5, frameon=False, loc="upper left", handlelength=1.4, borderaxespad=0.2)
     fig.tight_layout()
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(OUT, f"sweep_2017.{ext}"), dpi=200)

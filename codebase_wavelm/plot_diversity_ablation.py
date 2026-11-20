@@ -38,7 +38,7 @@ def main():
 
     plt.rcParams.update({"font.size": 8, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
                          "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK})
-    fig, ax = plt.subplots(figsize=(3.4, 2.5))
+    fig, ax = plt.subplots(figsize=(4.0, 2.5))
     for i, (axis, label, color) in enumerate(FACTORS):
         ks = sorted(k for a, k in runs if a == axis)
         offset = (i - 1) * 0.08
@@ -53,8 +53,10 @@ def main():
                label="playback, no Sony speaker")
     for y, label in REFERENCES:
         ax.axhline(y, color=MUTED, linewidth=1, linestyle="--")
-        below = "360k" in label  # the two 2017 V2 lines are 2 pp apart: label the lower one beneath its line
-        ax.text(4.25, y - 0.6 if below else y + 0.6, label, ha="right", va="top" if below else "bottom", fontsize=7, color=MUTED)
+        # labels outside the axes, right of each line (the two 2017 V2 lines are 2 pp apart: nudge apart)
+        dy = {"360k": -1.2, "90k": 1.2}.get(next((t for t in ("360k", "90k") if t in label), ""), 0)
+        ax.text(4.35, y + dy, label.replace("2017 V2 train, ", "2017 V2, ").replace(" examples", ""), ha="left", va="center",
+                fontsize=6.5, color=MUTED, clip_on=False)
     ax.set_xticks([1, 2, 3, 4])
     ax.set_xlim(0.75, 4.3)
     ax.set_ylim(10, 65)
@@ -64,8 +66,8 @@ def main():
     ax.set_axisbelow(True)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.62, 1.0), fontsize=7)
-    fig.tight_layout()
+    ax.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.02, 1.03), fontsize=6.5, handlelength=1.3)
+    fig.tight_layout(rect=(0, 0, 0.82, 1))
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     fig.savefig(args.out, dpi=300, facecolor="white")
     print(f"Saved {args.out}")

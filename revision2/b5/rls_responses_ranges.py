@@ -36,7 +36,7 @@ def main():
     f = np.fft.rfftfreq(N_FFT, 1 / SR)
     db = normalise(f, (20 / math.log(10)) * log_magnitude(sample_loudspeakers(50, torch.Generator().manual_seed(0)), N_FFT).numpy())
     plt.rcParams.update({"font.size": 7})  # drawn at print size (one column, 3.4 in)
-    fig, ax = plt.subplots(figsize=(3.4, 2.45))
+    fig, ax = plt.subplots(figsize=(3.4, 2.75))
     keep = f >= 30
     for i, curve in enumerate(db):
         ax.plot(f[keep], curve[keep], color="#9a9a9a", lw=0.5, alpha=0.55, label="RLS (50 random)" if i == 0 else None)
@@ -44,18 +44,23 @@ def main():
     for y0, (lab, lo, hi, c) in zip((-37, -33, -29), RANGES):
         c = "#4a4a48"  # neutral: the device colours belong to the ReMASC curves
         ax.plot([lo, hi], [y0, y0], color=c, lw=2.5, solid_capstyle="butt")
-        ax.text(hi * 1.08, y0, "bass cut-off, " + short.get(lab, lab.replace("small-loudspeaker variant ", "small: ")), fontsize=6, va="center", color=c)
+        ax.text(hi * 1.08, y0, "bass cut-off, " + short.get(lab, lab.replace("small-loudspeaker variant ", "small: ")).split(": ")[0], fontsize=6, va="center", color=c)
     est = os.path.join(ROOT, "revision", "step1", "server", "audio_stats.json")
     r = json.load(open(est))["remasc_device_response_estimates"]
     fe = np.array(r["freqs_hz"])
     for d, v in sorted(r["devices"].items()):
         ke = fe >= 30
         ax.plot(fe[ke], normalise(fe, np.array(v["db"]))[ke], color=COLORS[d], lw=1.4, label=NAMES[d])
+    g17 = os.path.join(ROOT, "revision3", "e4", "groups_2017.json")  # 2017 V2 Eval group estimates (round 3, E4)
+    if os.path.exists(g17):
+        g = json.load(open(g17)); fg = np.array(g["freqs_hz"]); kg = fg >= 30
+        ax.plot(fg[kg], normalise(fg, np.array(g["groups"]["Headphones"]["db"]))[kg], color="black", lw=1.2, ls="--",
+                label="2017 V2 headphone group")
     ax.set_xscale("log"); ax.set_xlim(30, 8000); ax.set_ylim(-40, 20)
     ax.set_xticks([50, 100, 200, 500, 1000, 2000, 5000]); ax.set_xticklabels(["50", "100", "200", "500", "1k", "2k", "5k"])
-    ax.set_xlabel("Frequency (Hz)"); ax.set_ylabel("Magnitude (dB; 0 = mean 300–3400 Hz)")
+    ax.set_xlabel("Frequency (Hz)"); ax.set_ylabel("Magnitude (dB)\n0 dB = mean over 300–3400 Hz")
     ax.grid(True, which="both", color="#e5e5e5", lw=0.5)
-    ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=3, columnspacing=0.8, handlelength=1.5)
+    ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.22), ncol=2, columnspacing=0.8, handlelength=1.5)
     fig.tight_layout()
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(OUT, f"rls_responses_ranges.{ext}"), dpi=200)
