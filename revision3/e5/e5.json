@@ -106,49 +106,54 @@
   },
   "LCNN RLS (simulation only)": {
    "2017_eval": {
-    "mean": 37.59,
-    "sd": 3.5,
+    "mean": 37.39,
+    "sd": 2.5,
     "seeds": [
      35.12,
-     40.06
+     40.06,
+     36.98
     ],
-    "n": 2
+    "n": 3
    },
    "remasc_eval": {
-    "mean": 40.99,
-    "sd": 0.26,
+    "mean": 42.48,
+    "sd": 2.6,
     "seeds": [
      40.8,
-     41.17
+     41.17,
+     45.47
     ],
-    "n": 2
+    "n": 3
    },
    "2021pa_hidden_trim": {
-    "mean": 39.03,
-    "sd": 2.67,
+    "mean": 39.39,
+    "sd": 1.99,
     "seeds": [
      37.14,
-     40.92
+     40.92,
+     40.12
     ],
-    "n": 2
+    "n": 3
    },
    "2021pa_hidden_notrim": {
-    "mean": 40.08,
-    "sd": 2.46,
+    "mean": 40.41,
+    "sd": 1.83,
     "seeds": [
      38.34,
-     41.82
+     41.82,
+     41.06
     ],
-    "n": 2
+    "n": 3
    },
    "replaydf_bonafide": {
-    "mean": 13.98,
-    "sd": 1.17,
+    "mean": 13.4,
+    "sd": 1.29,
     "seeds": [
      13.15,
-     14.8
+     14.8,
+     12.25
     ],
-    "n": 2
+    "n": 3
    }
   },
   "LCNN 2019 PA (Table 3)": {
@@ -254,46 +259,46 @@
   },
   "lcnn": {
    "2017_eval": {
-    "diff": -3.4,
+    "diff": -3.6,
     "ci": [
-     -12.5,
-     4.86
+     -12.59,
+     4.54
     ],
-    "p": "0.406",
+    "p": "0.392",
     "significant": false
    },
    "remasc_eval": {
-    "diff": -10.37,
+    "diff": -8.87,
     "ci": [
-     -22.43,
-     -0.45
+     -21.3,
+     0.98
     ],
-    "p": "0.040",
-    "significant": true
+    "p": "0.082",
+    "significant": false
    },
    "2021pa_hidden_trim": {
-    "diff": -13.54,
+    "diff": -13.17,
     "ci": [
-     -15.5,
-     -11.45
+     -15.13,
+     -11.11
     ],
     "p": "< 0.002",
     "significant": true
    },
    "2021pa_hidden_notrim": {
-    "diff": -21.21,
+    "diff": -20.88,
     "ci": [
-     -23.63,
-     -18.84
+     -23.3,
+     -18.58
     ],
     "p": "< 0.002",
     "significant": true
    },
    "replaydf_bonafide": {
-    "diff": -32.55,
+    "diff": -33.13,
     "ci": [
-     -36.44,
-     -28.76
+     -36.85,
+     -29.52
     ],
     "p": "< 0.002",
     "significant": true
@@ -310,9 +315,8 @@
    "clearly_better": false
   },
   "lcnn": {
-   "n_rls_seeds": 2,
+   "n_rls_seeds": 3,
    "significantly_better": [
-    "remasc_eval",
     "2021pa_hidden_trim",
     "replaydf_bonafide"
    ],

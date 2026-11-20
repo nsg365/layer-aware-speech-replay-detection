@@ -1,0 +1,289 @@
+{
+ "eer": {
+  "Spline control (E3b)": {
+   "2017_eval": {
+    "mean": 28.79,
+    "sd": 2.05,
+    "seeds": [
+     28.68,
+     30.89,
+     26.81
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 41.14,
+    "sd": 2.45,
+    "seeds": [
+     43.72,
+     40.84,
+     38.86
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": {
+    "mean": 14.41,
+    "sd": 1.94,
+    "seeds": [
+     13.84,
+     16.57,
+     12.82
+    ],
+    "n": 3
+   }
+  },
+  "Linear response only (Table 6)": {
+   "2017_eval": {
+    "mean": 17.17,
+    "sd": 1.14,
+    "seeds": [
+     18.48,
+     16.63,
+     16.41
+    ],
+    "n": 3
+   },
+   "remasc_eval": {
+    "mean": 36.48,
+    "sd": 0.55,
+    "seeds": [
+     36.22,
+     37.11,
+     36.12
+    ],
+    "n": 3
+   },
+   "replaydf_bonafide": {
+    "mean": 12.55,
+    "sd": 1.2,
+    "seeds": [
+     13.92,
+     12.03,
+     11.7
+    ],
+    "n": 3
+   }
+  }
+ },
+ "paired": {
+  "2017_eval": {
+   "diff": 11.62,
+   "ci": [
+    -0.18,
+    22.9
+   ],
+   "p": "0.056",
+   "significant": false
+  },
+  "remasc_eval": {
+   "diff": 4.66,
+   "ci": [
+    -1.21,
+    11.88
+   ],
+   "p": "0.114",
+   "significant": false
+  }
+ },
+ "rule": "neither case (gap >= 5 points but not significant, or < 5 but significant): reported as it is; the 'loudspeaker-like shape' claim needs the first case and does not stand as written",
+ "points": [
+  {
+   "name": "linear response only",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_lin",
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "eer": 17.17,
+   "sd": 1.14
+  },
+  {
+   "name": "linear + non-linearity",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_linnon",
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "eer": 15.69,
+   "sd": 0.84
+  },
+  {
+   "name": "full RLS",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly",
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "eer": 15.41,
+   "sd": 0.62
+  },
+  {
+   "name": "bass roll-off only",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_bas",
+   "median": 0.06,
+   "q1": 0.0,
+   "q3": 0.49,
+   "eer": 23.45,
+   "sd": 1.01
+  },
+  {
+   "name": "treble roll-off only",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_tre",
+   "median": 0.74,
+   "q1": 0.55,
+   "q3": 1.06,
+   "eer": 46.75,
+   "sd": 0.44
+  },
+  {
+   "name": "resonances only",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_pea",
+   "median": 2.1,
+   "q1": 1.4,
+   "q3": 2.87,
+   "eer": 27.32,
+   "sd": 0.44
+  },
+  {
+   "name": "bass + treble roll-off",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_bastre",
+   "median": 0.88,
+   "q1": 0.63,
+   "q3": 1.21,
+   "eer": 24.68,
+   "sd": 0.87
+  },
+  {
+   "name": "control: first-order high-pass",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_hig",
+   "median": 0.32,
+   "q1": 0.14,
+   "q3": 0.69,
+   "eer": 31.08,
+   "sd": 0.16
+  },
+  {
+   "name": "bass cut-off halved",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p1bass_half",
+   "median": 2.28,
+   "q1": 1.64,
+   "q3": 2.99,
+   "eer": 18.1,
+   "sd": 0.54
+  },
+  {
+   "name": "bass cut-off doubled",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p1bass_double",
+   "median": 2.7,
+   "q1": 1.9,
+   "q3": 4.1,
+   "eer": 15.58,
+   "sd": 1.01
+  },
+  {
+   "name": "treble cut-off halved",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p1treble_half",
+   "median": 2.32,
+   "q1": 1.7,
+   "q3": 3.1,
+   "eer": 15.21,
+   "sd": 0.62
+  },
+  {
+   "name": "treble cut-off doubled",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p1treble_double",
+   "median": 2.46,
+   "q1": 1.81,
+   "q3": 3.28,
+   "eer": 15.36,
+   "sd": 1.06
+  },
+  {
+   "name": "resonance gain halved",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p1peaks_half",
+   "median": 1.46,
+   "q1": 1.12,
+   "q3": 1.92,
+   "eer": 19.39,
+   "sd": 0.59
+  },
+  {
+   "name": "resonance gain doubled",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p1peaks_double",
+   "median": 4.18,
+   "q1": 2.9,
+   "q3": 5.67,
+   "eer": 15.28,
+   "sd": 0.99
+  },
+  {
+   "name": "small-loudspeaker ranges",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p4small",
+   "median": 2.33,
+   "q1": 1.77,
+   "q3": 3.11,
+   "eer": 29.85,
+   "sd": 0.48
+  },
+  {
+   "name": "large-loudspeaker ranges",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p4large",
+   "median": 1.22,
+   "q1": 0.9,
+   "q3": 1.61,
+   "eer": 29.5,
+   "sd": 0.38
+  },
+  {
+   "name": "wider: bass to 40 Hz, treble rise",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p9wide",
+   "median": 2.42,
+   "q1": 1.76,
+   "q3": 3.27,
+   "eer": 17.2,
+   "sd": 1.99
+  },
+  {
+   "name": "wider + far-field room (loudspeaker as wider)",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_p9wide_far",
+   "median": 2.42,
+   "q1": 1.76,
+   "q3": 3.27,
+   "eer": 18.44,
+   "sd": 0.9
+  },
+  {
+   "name": "RawBoost instead of the loudspeaker (h_1)",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_rawboost",
+   "median": 5.32,
+   "q1": 3.66,
+   "q3": 8.26,
+   "eer": 37.13,
+   "sd": 1.15
+  },
+  {
+   "name": "measured headphones (all replays)",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_meas1",
+   "median": 2.93,
+   "q1": 2.34,
+   "q3": 3.55,
+   "eer": 28.06,
+   "sd": 1.12
+  },
+  {
+   "name": "measured headphones (half)",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_meas0.5",
+   "median": 2.58,
+   "q1": 1.95,
+   "q3": 3.32,
+   "eer": 18.16,
+   "sd": 0.79
+  },
+  {
+   "name": "spline control (E3b)",
+   "run": "ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl",
+   "median": 2.34,
+   "q1": 1.7,
+   "q3": 3.12,
+   "eer": 28.79,
+   "sd": 2.05
+  }
+ ]
+}

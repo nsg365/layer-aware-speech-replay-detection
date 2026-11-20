@@ -45,3 +45,12 @@
 | 2026-11-20 | E3 | `ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl_seed1` | ccbae54 | 1 | 16 min | revision3/e3/ |
 | 2026-11-20 | E3 | `ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl_seed2` | ccbae54 | 2 | 16 min | revision3/e3/ |
 | 2026-11-20 | E5 | `lcnn_trim40_rlsonly_seed2` | ccbae54 | 2 | 96 min | revision3/e5/ |
+
+## 2026-11-20 analyses (local; Mac, analysis only)
+- E1 `revision3/e1/e1_analysis.py` -> e1.md/json. Replay scores identical to C1a (max diff 0.0; control 0.0012 = scoring noise). Acoustic genuine: 2019 PA 9.51 ± 0.53, 2017 V2 15.05, ReMASC 14.16, RLS 12.09 ± 2.08, second-hop control 79.50. Rule A triggered mechanically (control - RLS +67.41 [+63.08, +71.93]); the control is below chance because the genuine clips now carry the exact synthetic hop it learned as replay evidence. RLS - 2019 PA +2.58 [+0.74, +4.47]: with acoustic genuine clips 2019 PA, not RLS, is best. M-AILABS originals: WAV PCM_16 (13,292 at 16 kHz, 57 at 22.05 kHz, 49 at 44.1 kHz).
+- E2 `revision3/e2/e2_analysis.py` -> e2.md/json. 2017 V2: A 34.13, B 23.45, C 22.32 (RLS 15.41, 2019 PA 34.21). C - RLS +6.91 [-0.78, +16.42] (not significant): rule "close" triggered (wide interval).
+- E4 `revision3/e4/e4_analysis.py` -> e4.md/json. Spearman distance vs per-group EER rho -0.268 [-0.544, +0.140], permutation p 0.258 (20 points): phrase removed.
+- E6 `revision3/e6/literature.md` (numbers from the papers' own tables).
+- (after the 12:26 pull: E3 rerun, LCNN seed 2)
+- E3 `revision3/e3/e3_analysis.py` -> e3.md/json, e3_deviation_eer.{pdf,png}. Spline control 28.79 ± 2.05 on 2017 V2 vs linear response only 17.17 ± 1.14: +11.62 [-0.18, +22.90], p 0.056; ReMASC +4.66 [-1.21, +11.88]. Neither branch of the rule (>= 5 points but not significant): the "loudspeaker-like shape" claim does not stand as written.
+- E5 `revision3/e5/e5_analysis.py` -> e5.md/json, final (3 seeds each). 2017 V2: AASIST -3.07 [-9.65, +3.53], LCNN -3.60 [-12.59, +4.54]; neither significantly better on 2017 V2, none significantly worse anywhere: advice scoped to the learned front-ends tested.
