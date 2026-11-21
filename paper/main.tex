@@ -50,7 +50,7 @@ We study this from the data side and arrive at three messages. \emph{What gets t
 \noindent Our contributions are:
 \begin{itemize}
     \item \textbf{What gets through.} In a spoofing-aware speaker verification (SASV) setup on four corpora, with every threshold fixed without test data, line-output replays (83--94\% accepted on 2017 V2) and most headphone replays (67--79\%) pass every detector we trained, and no threshold carries its operating point across corpora.
-    \item \textbf{What transfers.} In a controlled ablation (135 runs), transfer from ReMASC to 2017 V2 depends on the playback devices in training and hardly on recorders or environments; the distance between estimated frequency responses does not explain which devices are caught (its correlation with EER is even negative, $\rho = -0.27$, not significant). Near-flat simulated replays spoil training: trained on the perfect-quality class of 2019 PA alone, a detector reproduces the full 2019 PA failure on 2017 V2 (34.1\%), while the high- and low-quality classes alone give 23.5\% and 22.3\%; we did not train on 2019 PA with the near-flat class removed. 2019 PA's trailing-silence shortcut \cite{chettri2019ensemble} buys in-domain accuracy that does not transfer.
+    \item \textbf{What transfers.} In a controlled ablation (135 runs), transfer from ReMASC to 2017 V2 depends on the playback devices in training and hardly on recorders or environments; the distance between estimated frequency responses does not explain which devices are caught (its correlation with EER is even negative, $\rho = -0.27$, not significant). Near-flat simulated replays spoil training: trained on the perfect-quality class of 2019 PA alone, a detector reproduces the full 2019 PA failure on 2017 V2 (34.1\%), while the high- and low-quality classes alone give 23.5\% and 22.3\%. 2019 PA's trailing-silence shortcut \cite{chettri2019ensemble} buys in-domain accuracy that does not transfer.
     \item \textbf{Random Loudspeaker Simulation.} RLS needs only genuine speech: no replay corpus and no quality labels. On 2017 V2 Eval it reaches 15.4\%, not significantly different from ReMASC training (16.6\%) or 2017 V2 training at the same budget (19.5\%); the low-quality 2019 PA class alone is within 6.9~pp of RLS on 2017 V2 (not significant) and better on ReMASC Eval (28.75\% against 34.51\%). On ReplayDF, RLS is best against the studio originals (4.78\%), but once the originals pass through a simulated room and microphone, 2019 PA training is better (9.51\% against 12.09\%, significant). A random smooth filter of matched strength does 11.6~pp worse than the RLS linear response ($p = 0.056$). RLS fails on ReMASC Eval and real 2021 PA (min t-DCF close to 1).
 \end{itemize}
 
@@ -313,13 +313,13 @@ We train the main model in two settings. \textbf{Simulation only}: the 5,400 gen
 \toprule
 Training data & 2017 V2 Eval & ReMASC Eval & 2021 PA trim & Dev.\ (dB) & $\Delta$ vs full RLS & $\Delta$ vs linear only \\
 \midrule
-\emph{Reference: 2019 PA (its simulated replays)} & \emph{12.54 $\pm$ 0.12} & 34.21 $\pm$ 4.45 & 37.58 $\pm$ 1.83 & 46.35 $\pm$ 1.49 & 48.63 $\pm$ 2.50 & & $+18.80$ $[+8.89, +30.52]$ & \\
-\quad perfect-quality (A) replays only & \emph{14.57 $\pm$ 0.49} & 34.13 $\pm$ 1.01 & 38.26 $\pm$ 2.56 & -- & -- & & $+18.72$ $[+10.18, +28.65]$ & \\
-\quad high-quality (B) replays only & \emph{16.57 $\pm$ 0.24} & 23.45 $\pm$ 2.43 & 32.40 $\pm$ 1.84 & -- & -- & & $+8.04$ $[+2.21, +15.03]$ & \\
-\quad low-quality (C) replays only & \emph{17.44 $\pm$ 0.04} & 22.32 $\pm$ 1.99 & 28.75 $\pm$ 0.72 & -- & -- & & $+6.91$ $[-0.78, +16.42]$ & \\
-\emph{Reference: ReMASC Core (real loudspeakers)} & 35.04 $\pm$ 2.64 & 16.63 $\pm$ 0.76 & \emph{15.68 $\pm$ 0.42} & 26.37 $\pm$ 0.15 & 24.99 $\pm$ 0.91 & & $+1.22$ $[-3.49, +5.55]$ & \\
-\emph{Reference: 2017 V2 train (360k examples)} & 29.87 $\pm$ 0.37 & \emph{19.48 $\pm$ 2.83} & 38.68 $\pm$ 1.87 & 23.55 $\pm$ 0.79 & 22.97 $\pm$ 2.55 & & $+4.07$ $[-2.81, +12.03]$ & \\
-\emph{Reference: 2017 V2 train + dev (360k)} & 31.78 $\pm$ 2.15 & \emph{9.99 $\pm$ 0.80} & 35.18 $\pm$ 0.99 & 30.30 $\pm$ 0.41 & 30.20 $\pm$ 1.91 & & $-5.42$ $[-10.17, -0.27]$ & \\
+\emph{Reference: 2019 PA (its simulated replays)} & 34.21 $\pm$ 4.45 & 37.58 $\pm$ 1.83 & 46.35 $\pm$ 1.49 & & $+18.80$ $[+8.89, +30.52]$ & \\
+\quad perfect-quality (A) replays only & 34.13 $\pm$ 1.01 & 38.26 $\pm$ 2.56 & -- & & $+18.72$ $[+10.18, +28.65]$ & \\
+\quad high-quality (B) replays only & 23.45 $\pm$ 2.43 & 32.40 $\pm$ 1.84 & -- & & $+8.04$ $[+2.21, +15.03]$ & \\
+\quad low-quality (C) replays only & 22.32 $\pm$ 1.99 & 28.75 $\pm$ 0.72 & -- & & $+6.91$ $[-0.78, +16.42]$ & \\
+\emph{Reference: ReMASC Core (real loudspeakers)} & 16.63 $\pm$ 0.76 & \emph{15.68 $\pm$ 0.42} & 26.37 $\pm$ 0.15 & & $+1.22$ $[-3.49, +5.55]$ & \\
+\emph{Reference: 2017 V2 train (360k examples)} & \emph{19.48 $\pm$ 2.83} & 38.68 $\pm$ 1.87 & 23.55 $\pm$ 0.79 & & $+4.07$ $[-2.81, +12.03]$ & \\
+\emph{Reference: 2017 V2 train + dev (360k)} & \emph{9.99 $\pm$ 0.80} & 35.18 $\pm$ 0.99 & 30.30 $\pm$ 0.41 & & $-5.42$ $[-10.17, -0.27]$ & \\
 \midrule
 \multicolumn{7}{l}{\emph{Simulation only: what the simulated replay contains}} \\
 Second hop only (control: no loudspeaker) & 38.04 $\pm$ 1.96 & 40.81 $\pm$ 3.08 & 40.04 $\pm$ 0.27 & 0 & $+22.63$ $[+15.09, +29.93]$ & \\
@@ -332,14 +332,14 @@ Loudspeaker linear response only & 17.17 $\pm$ 1.14 & 36.48 $\pm$ 0.55 & 49.45 $
 \quad control: first-order high-pass & 31.08 $\pm$ 0.16 & 47.66 $\pm$ 1.74 & 56.12 $\pm$ 0.58 & 0.32 & $+15.67$ $[+6.24, +25.29]$ & $+13.91$ $[+5.84, +22.50]$ \\
 \quad control: spline filter, matched deviation & 28.79 $\pm$ 2.05 & 41.14 $\pm$ 2.45 & -- & 2.34 & $+13.38$ $[+5.34, +21.26]$ & $+11.62$ $[-0.18, +22.90]$ \\
 Linear response + non-linearity & 15.69 $\pm$ 0.85 & 34.89 $\pm$ 0.71 & 42.69 $\pm$ 1.98 & 2.34 & $+0.28$ $[-3.41, +3.85]$ & \\
-Full RLS (+ second hop) & 31.28 $\pm$ 0.37 & \textbf{15.41 $\pm$ 0.62} & 34.51 $\pm$ 1.56 & 39.43 $\pm$ 2.23 & 39.40 $\pm$ 0.98 & 2.34 & & \\
+Full RLS (+ second hop) & \textbf{15.41 $\pm$ 0.62} & 34.51 $\pm$ 1.56 & 39.43 $\pm$ 2.23 & 2.34 & & \\
 RawBoost instead of the loudspeaker & 37.13 $\pm$ 1.15 & 51.87 $\pm$ 0.42 & 38.60 $\pm$ 0.76 & 5.32 & $+21.72$ $[+14.00, +28.97]$ & \\
 Small-loudspeaker ranges only & 29.85 $\pm$ 0.49 & 41.19 $\pm$ 0.85 & 36.73 $\pm$ 1.29 & 2.33 & $+14.44$ $[+5.31, +26.09]$ & \\
 Large-loudspeaker ranges only & 29.50 $\pm$ 0.39 & 35.44 $\pm$ 0.88 & 48.05 $\pm$ 0.39 & 1.22 & $+14.09$ $[+8.17, +20.49]$ & \\
 \midrule
-2019 PA + RawBoost augmentation & \emph{13.32 $\pm$ 0.17} & 28.86 $\pm$ 2.38 & 27.59 $\pm$ 1.61 & 45.18 $\pm$ 2.25 & 46.71 $\pm$ 2.37 & & $+13.45$ $[+7.12, +20.37]$ & \\
-2019 PA + RLS (added) & \emph{12.91 $\pm$ 0.19} & 28.38 $\pm$ 2.18 & 35.73 $\pm$ 2.30 & 36.62 $\pm$ 0.38 & 36.14 $\pm$ 0.99 & & $+12.97$ $[+2.99, +24.58]$ & \\
-ReMASC Core + RLS (added) & 33.78 $\pm$ 1.77 & 13.92 $\pm$ 1.08 & \emph{13.43 $\pm$ 1.37} & 27.74 $\pm$ 0.45 & 29.54 $\pm$ 0.76 & & $-1.49$ $[-5.28, +2.23]$ & \\
+2019 PA + RawBoost augmentation & 28.86 $\pm$ 2.38 & 27.59 $\pm$ 1.61 & 45.18 $\pm$ 2.25 & & $+13.45$ $[+7.12, +20.37]$ & \\
+2019 PA + RLS (added) & 28.38 $\pm$ 2.18 & 35.73 $\pm$ 2.30 & 36.62 $\pm$ 0.38 & & $+12.97$ $[+2.99, +24.58]$ & \\
+ReMASC Core + RLS (added) & 13.92 $\pm$ 1.08 & \emph{13.43 $\pm$ 1.37} & 27.74 $\pm$ 0.45 & & $-1.49$ $[-5.28, +2.23]$ & \\
 \midrule
 Simulation only from ReMASC Core genuine clips & 20.57 $\pm$ 0.44 & 33.08 $\pm$ 0.99 & 31.43 $\pm$ 0.43 & 2.34 & $+5.16$ $[-0.54, +10.34]$ & \\
 \bottomrule
@@ -570,7 +570,7 @@ The same thresholds do not give matched points on the other corpora (Table~\ref{
 
 \noindent\textbf{Missing bass and two kinds of detector.} RLS detectors partly learn that missing bass means replay: trained on the bass roll-off alone they fail on ReMASC and real 2021 PA, and full RLS lets 81.7\% of ReMASC's headphone replays through, whose estimated response has no roll-off (Figure~\ref{fig:responses}). Yet no ReMASC device has a bass roll-off and ReMASC-trained detectors still transfer, so the two may rely on different cues.
 
-\noindent\textbf{Near-flat simulated replays spoil training.} 2019 PA also simulates loudspeakers (40 measured devices as Hammerstein systems \cite{wang2020asvspoof}), yet fails on 2017 V2. Its perfect-quality class alone reproduces the failure (34.1\%), while the high- and low-quality classes give 23.5\% and 22.3\% (Table~\ref{tab:rls}). The low-quality class alone is within 6.9~pp of RLS on 2017 V2 (not significant; CI $[-0.78, +16.42]$) and better than RLS on ReMASC Eval (28.75\% against 34.51\%), with more training examples (540,000 against 322,560). On 2017 V2, then, much of 2019 PA's failure comes with its near-flat replays, which offer little device colouring to learn; we did not train on 2019 PA with the near-flat class removed. What RLS adds is that it needs only genuine speech: no replay corpus and no quality labels.
+\noindent\textbf{Near-flat simulated replays spoil training.} 2019 PA also simulates loudspeakers (40 measured devices as Hammerstein systems \cite{wang2020asvspoof}), yet fails on 2017 V2. Its perfect-quality class alone reproduces the failure (34.1\%), while the high- and low-quality classes give 23.5\% and 22.3\% (Table~\ref{tab:rls}). The low-quality class alone is within 6.9~pp of RLS on 2017 V2 (not significant; CI $[-0.78, +16.42]$) and better than RLS on ReMASC Eval (28.75\% against 34.51\%), with more training examples (540,000 against 322,560). On 2017 V2, then, much of 2019 PA's failure comes with its near-flat replays, which offer little device colouring to learn. What RLS adds is that it needs only genuine speech: no replay corpus and no quality labels.
 % source: revision3/e2/e2.md
 
 \begin{table}[!htb]
@@ -603,14 +603,14 @@ ReMASC Eval & RLS, one channel (ours) & 34.51 \\
 \noindent\textbf{Published results} (Table~\ref{tab:literature}). On 2017 V2 Eval an LCNN trained on another real replay corpus reached 16.94\% \cite{wang2019dat}: our numbers are not new as numbers; reaching them without replay recordings is. On 2021 PA the best challenge submission beats every detector of ours.
 % source: revision3/e6/literature.md
 
-\noindent\textbf{Limitations.} RLS does not transfer to ReMASC Eval or real 2021 PA, and no variation we tried closes that gap. The role of loudspeaker shape is open ($p = 0.056$), and the control is not matched below 300~Hz. The ReplayDF acoustic variant uses RLS's own second hop, an in-distribution simulator for RLS. Training on the high- and low-quality classes together was not run. With 3 seeds, 2017 V2 does not resolve differences below about 4--7~pp. 2017 V2 was not fully blind for RLS (the idea came from analysing it), and its device codes may overlap with ReMASC's devices. RLS (our ECAPA) faces SpeechBrain detectors in Section~\ref{sec:sasv}, on ReplayDF and on the larger 2021 PA test, although the two implementations differ significantly. ReMASC Eval has 11 speakers; $p$-values are uncorrected; the SASV cascade is hard.
+\noindent\textbf{Limitations.} RLS does not transfer to ReMASC Eval or real 2021 PA, and no variation we tried closes that gap. The role of loudspeaker shape is open ($p = 0.056$), and the control is not matched below 300~Hz. The ReplayDF acoustic variant uses RLS's own second hop, an in-distribution simulator for RLS. Training on 2019 PA with the perfect-quality class excluded was not evaluated. With 3 seeds, 2017 V2 does not resolve differences below about 4--7~pp. 2017 V2 was not fully blind for RLS (the idea came from analysing it), and its device codes may overlap with ReMASC's devices. RLS (our ECAPA) faces SpeechBrain detectors in Section~\ref{sec:sasv}, on ReplayDF and on the larger 2021 PA test, although the two implementations differ significantly. ReMASC Eval has 11 speakers; $p$-values are uncorrected; the SASV cascade is hard.
 
 
 % ---------------------------------------------------------------------------------------------
 \section{\uppercase{Conclusions}}
 \label{sec:conclusion}
 
-\noindent Line-output replays and most headphone replays get past every replay detector we trained, and no threshold carries across corpora. What transfers to unseen recordings is playback-device colouring: real training replays transfer according to their playback devices, and on 2017 V2 training on 2019 PA's near-flat replays alone reproduces its failure, while its high- and low-quality classes alone do much better; we did not train on 2019 PA with the near-flat class removed. Random Loudspeaker Simulation gives a replay-free recipe: from genuine speech alone it is not significantly different from real-replay training on 2017 V2 (15.4\% against 16.6\%), and a random filter of matched strength does 11.6~pp worse ($p = 0.056$). It fails on ReMASC Eval and real 2021 PA; on ReplayDF it is best against studio originals, not once they pass a simulated room and microphone.
+\noindent Line-output replays and most headphone replays get past every replay detector we trained, and no threshold carries across corpora. What transfers to unseen recordings is playback-device colouring: real training replays transfer according to their playback devices, and on 2017 V2 training on 2019 PA's near-flat replays alone reproduces its failure, while its high- and low-quality classes alone do much better. Random Loudspeaker Simulation gives a replay-free recipe: from genuine speech alone it is not significantly different from real-replay training on 2017 V2 (15.4\% against 16.6\%), and a random filter of matched strength does 11.6~pp worse ($p = 0.056$). It fails on ReMASC Eval and real 2021 PA; on ReplayDF it is best against studio originals, not once they pass a simulated room and microphone.
 
 % Remove for the anonymous submission; add for the camera-ready version.
 % \section*{\uppercase{Acknowledgements}}
