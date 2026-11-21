@@ -69,11 +69,12 @@ def summary(d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bank", default=None)
+    ap.add_argument("--suffix", default="", help="output suffix, e.g. _80 with RLS_DEV_BAND=80:7000 (round 4)")
     a = ap.parse_args()
     out = {"seed": SEED, "draws": N, "n_fft": N_FFT, "band_hz": rls.DEV_BAND, "grid": rls.DEV_GRID, "variants": {}}
     V = out["variants"]
     lin = loudspeaker_dev()
-    np.save(os.path.join(HERE, "rls_linear_deviations.npy"), lin.numpy())
+    np.save(os.path.join(HERE, f"rls_linear_deviations{a.suffix}.npy"), lin.numpy())
     V["second hop only (no loudspeaker filter)"] = {"median": 0.0, "q1": 0.0, "q3": 0.0, "note": "no linear filter"}
     V["non-linearity only"] = {"median": 0.0, "q1": 0.0, "q3": 0.0, "note": "no linear filter"}
     V["linear response only"] = summary(lin)
@@ -93,7 +94,7 @@ def main():
     V["spline control (E3b)"] = {**summary(lin), "note": "matched to linear response only by construction"}
     mic = rls.spectral_deviation(rls.log_magnitude(rls.sample_microphones(N, gen()), N_FFT), N_FFT)
     out["second_hop_microphone_response"] = summary(mic)
-    json.dump(out, open(os.path.join(HERE, "deviation.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(HERE, f"deviation{a.suffix}.json"), "w"), indent=1)
     for k, v in V.items():
         print(f"{k:<55} median {v['median']:6.2f}  IQR [{v['q1']:.2f}, {v['q3']:.2f}]")
     print("microphone response (second hop):", out["second_hop_microphone_response"])

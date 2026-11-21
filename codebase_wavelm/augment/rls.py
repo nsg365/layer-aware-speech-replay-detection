@@ -27,6 +27,7 @@ and no extra random numbers are drawn, so existing configurations are reproduced
 Everything runs on batches of fixed-length waveforms on the GPU (B, L), float32, 16 kHz.
 """
 import math
+import os
 import torch
 
 from augment.rawboost import RawBoostLnL
@@ -38,6 +39,8 @@ PARTS = ("linear", "nonlinear", "hop")
 # deviations of RLS linear responses), as one minimum-phase filter. Not loudspeaker-shaped.
 CONTROL_PARTS = ("spline",)
 DEV_BAND = (300.0, 7000.0)   # band of the spectral-deviation measure
+if os.environ.get("RLS_DEV_BAND"):  # round 4: e.g. "80:7000" to match the spline control down to 80 Hz
+    DEV_BAND = tuple(float(v) for v in os.environ["RLS_DEV_BAND"].split(":"))
 DEV_GRID = 512               # log-spaced frequencies in DEV_BAND
 SPLINE_MIN_GAP = 0.1         # minimum knot spacing in ln-frequency (about 1/7 octave)
 # Sub-components of the linear response, for the component ablation (revision P2); "highpass" is a control:
