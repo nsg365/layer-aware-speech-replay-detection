@@ -13,7 +13,7 @@ if git diff --cached --quiet; then
     exit 0
 fi
 git commit -q -m "Server results $(date '+%Y-%m-%d %H:%M')"
-git pull -q --rebase --autostash   # the server checkout has other local changes
-git push -q
+# push first; pull (merge, no stash) only if rejected: a running job keeps rewriting its log, which breaks rebase/autostash
+git push -q 2>/dev/null || { git pull -q --no-rebase --no-edit && git push -q; }
 echo "Pushed: $(git log -1 --format='%h %s')"
 git show --stat --format= HEAD | tail -1
