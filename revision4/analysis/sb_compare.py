@@ -20,6 +20,11 @@ PARTS = {"full RLS": "", "linear only": "_lin", "hop only": "_hop", "non-lineari
          "linear + non-linearity": "_linnon", "spline control (300-7000 Hz)": "_spl", "spline control (80-7000 Hz)": "_spl_b80",
          "bass only": "_bas", "treble only": "_tre", "resonances only": "_pea", "bass + treble": "_bastre",
          "high-pass": "_hig", "RawBoost instead": "_rawboost", "small ranges": "_p4small", "large ranges": "_p4large"}
+# references (any number of seeds available so far), full name templates: {B} = SB or OURS base name
+REFS = {"2017 V2 train (360k)": "train2017_{B}_ep120", "2017 V2 train + dev (360k)": "train2017_{B}_trainplusdev_ep77",
+        "2019 PA, quality A only": "{B}_e2qA", "2019 PA, quality B only": "{B}_e2qB", "2019 PA, quality C only": "{B}_e2qC",
+        "2019 PA + RLS": "{B}_rlsadd", "ReMASC Core + RLS": "trainremasc_{B}_rlsadd", "2019 PA + RawBoost": "{B}_rawboostaug",
+        "Sim. only from ReMASC genuine": "trainremasc_{B}_rlsonly"}
 VS_LINEAR = ["spline control (300-7000 Hz)", "spline control (80-7000 Hz)", "bass only", "treble only", "resonances only",
              "bass + treble", "high-pass"]
 
@@ -49,8 +54,17 @@ def main():
         if name in VS_LINEAR:
             row["vs_linear"] = {t: paired(r, lin, t) for t in ("2017_eval", "remasc_eval")}
         res[name] = row
+    for name, tpl in REFS.items():
+        r = [x for x in seeds(tpl.format(B=SB)) if have([x])]
+        if not r:
+            continue
+        row = {"sb": {t: eer_stats(r, t) for t in TESTS if have(r, t)}, "vs_full": paired(r, full, "2017_eval")}
+        o = seeds(tpl.format(B=OURS))
+        if have(o):
+            row["ours"] = {t: eer_stats(o, t) for t in TESTS if have(o, t)}
+        res[f"{name} [{len(r)} seed(s)]"] = row
     json.dump(res, open(os.path.join(HERE, "sb_compare.json"), "w"), indent=1)
-    m = lambda e: f"{e['mean']:.2f} ± {e['sd']:.2f}" if e else ""
+    m = lambda e: (f"{e['mean']:.2f} ± {e['sd']:.2f}" if e['sd'] is not None else f"{e['mean']:.2f}") if e else ""
     f2 = lambda d: f"{d['diff']:+.2f} [{d['ci'][0]:+.2f}, {d['ci'][1]:+.2f}] p={d['p']}"
     with open(os.path.join(HERE, "sb_compare.md"), "w") as f:
         f.write("# SB vs ours, simulation only (3 seeds)\n\n| Row | SB 2017 | ours 2017 | SB ReMASC | ours ReMASC | SB 2021 trim | ours 2021 trim | SB 2021 notrim | Δ vs full (SB, 2017) | Δ vs linear (SB, 2017) | Δ vs linear (SB, ReMASC) |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
