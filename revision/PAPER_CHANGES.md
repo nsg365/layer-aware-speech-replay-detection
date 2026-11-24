@@ -280,3 +280,4 @@ Audit: 8 unmatched prose numbers, all design constants or counts; 0 unmatched ta
 - **Contributions reordered:** what transfers; RLS as a test; what gets through.
 - **New Fig. 1 (TikZ):** (a) the RLS chain; (b) the ASV → CM cascade with both threshold sources. Referenced in the introduction.
 - 12 pages (page 12 about two-thirds full), clean compile.
+- Same day, after Round 14: the abstract, introduction and conclusion now state where the account stops. RLS fails on ReMASC Eval and real 2021 PA, also with its ranges widened towards ReMASC's devices, so on those corpora simulated colouring alone does not reproduce what real-replay training learns. The abstract's shape claim is scoped with "there" (2017 V2). Abstract 197 words. Queued revision4/run_bc.sh: 2019 PA without the perfect-quality class (B + C), 3 seeds.
