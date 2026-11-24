@@ -251,3 +251,22 @@ Changed claims:
 - **Figures:** Fig. 1 360k line at 21.89 (codebase_wavelm/plot_diversity_ablation.py); Fig. 4 sweep from revision4/remapped/revision2/b2.
 
 Audit: revision4/audit/number_audit.py (remapped outputs replace the originals): 12 unmatched prose numbers, all design constants or counts; 0 unmatched table cells. 12 pages, clean compile.
+
+## Round 13 (2026-11-24): open review items and a readability pass
+
+Review items:
+- **W4:** Sec. 3.3 no longer says "no target-corpus data is used for ... normalisation"; it states that the CM thresholds of Sec. 7 are set on 2017 V2 Dev.
+- **W5:** ReMASC Eval without the TTS speaker's replays (revision4/analysis/remasc_tts_sb.md): ReMASC Core 8.72, RLS 32.92, 2019 PA 32.64. Stated in "Where RLS fails": the ReMASC gap is not caused by that speaker.
+- **W8:** Cai et al. 2017 (Interspeech, simulated replays with a parametric reverberator) and Shim et al. 2020 (Interspeech, acoustic-configuration pre-training) cited in Related Work.
+- **Device overlap:** settled from Instructions_V2.txt (names of all 26 playback devices and 25 recorders): none of ReMASC's playback devices or recorders is in 2017 V2. Stated in Sec. 5.1; removed from Limitations.
+- **2021 PA genuine clips:** Sec. 7.2 states that the 2021 PA bona fide talker is a high-quality loudspeaker playing VCTK (Liu et al. 2023), which fits the 31–57% real-user rejection.
+- **Table 11:** the text says that, at such different real-user rates, conditions are compared only within a detector; the distance/device ranges are no longer quoted.
+- **Not changed:** the cascade SASV-EER (Round 7: an operating point, not an EER), W1 (a result), and "perfect-quality class excluded not evaluated" (stated).
+
+Readability (prose numbers about 1,180 → 740):
+- Table 2 (silence trimming) removed; its numbers are in Sec. 4.1 (4.9 → 12.4 in-domain, 34.5 / 34.3 on 2017 V2, matched 6.8 vs random 6.3).
+- Table 7 (RLS variations) removed; Sec. 6.2 summarises it (halving or doubling changes < 1 pp except halved bass +3.1 n.s. and resonances +3.9*; worst case −2.7 ReMASC / +3.4 2021; wider significantly worse on both; measured headphones worse overall). The halved non-linearity's −0.7* is no longer quoted.
+- Table 6: ± sd and confidence intervals removed (caption: sd 0.2–5.6 pp; * = 95% interval excludes zero); Δ to one decimal.
+- Prose: paragraphs open with the finding; confidence intervals are kept only for ReMASC vs 2017 V2 train, the low-quality class, the spline controls, ReplayDF studio and the device-distance correlation; everything else is "significantly" / "not significantly". Sec. 3.3 half-width list replaced by "3.5–7.7 pp"; Sec. 4.3, 5.1, 5.2, 6.2, 7 and the Discussion are rewritten accordingly. No claim changed.
+
+Audit: 8 unmatched prose numbers, all design constants or counts; 0 unmatched table cells. 12 pages (page 12 about half full), clean compile.
