@@ -1,0 +1,218 @@
+{
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 4.01,
+    "eer_replaydf_acoustic": 10.17
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 3.81,
+    "eer_replaydf_acoustic": 10.54
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 3.46,
+    "eer_replaydf_acoustic": 9.15
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_lin": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 11.14,
+    "eer_replaydf_acoustic": 12.1
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_lin_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 11.85,
+    "eer_replaydf_acoustic": 12.17
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_lin_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 13.46,
+    "eer_replaydf_acoustic": 12.34
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_hop": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 23.85,
+    "eer_replaydf_acoustic": 76.6
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_hop_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 26.77,
+    "eer_replaydf_acoustic": 75.24
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_hop_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 25.46,
+    "eer_replaydf_acoustic": 74.44
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_non": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 30.89,
+    "eer_replaydf_acoustic": 15.98
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_non_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 27.88,
+    "eer_replaydf_acoustic": 16.85
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_non_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 32.01,
+    "eer_replaydf_acoustic": 19.53
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_spl": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 17.0,
+    "eer_replaydf_acoustic": 8.46
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_spl_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 17.62,
+    "eer_replaydf_acoustic": 8.81
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_spl_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 23.88,
+    "eer_replaydf_acoustic": 10.64
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_spl_b80": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 13.41,
+    "eer_replaydf_acoustic": 8.02
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_spl_b80_seed1": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 19.53,
+    "eer_replaydf_acoustic": 12.4
+  },
+  "ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_spl_b80_seed2": {
+    "trim_db": 40.0,
+    "layers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "eer_replaydf_bonafide": 19.43,
+    "eer_replaydf_acoustic": 12.89
+  }
+}
