@@ -424,50 +424,34 @@ The ASV threshold is fixed at the SV-EER point on the 8 held-out ReMASC Core spe
   \label{fig:sweep}
 \end{figure}
 
-\begin{table*}[t]
-\caption{Replays of the claimed speaker accepted by the complete system on ASVspoof 2017 V2 Eval (\%), by playback device type, recording environment and recording device, and the real users accepted (last row). The three factors are partly confounded in 2017 V2. ASV threshold from held-out ReMASC speakers; every CM threshold passes 90\% of 2017 V2 Dev genuine clips. Mean over 3 seeds per detector. 2019 PA, 2017 V2 train (90k examples) and ReMASC Core: detectors of Table~\ref{tab:factorial}; RLS: simulation only, no real replays in training.}
+\begin{table}[t]
+\caption{Replays of the claimed speaker accepted by the complete system on ASVspoof 2017 V2 Eval (\%), by playback device type, and the real users accepted. Groups (2017 V2 codes): monitors P03, 04, 07, 09, 15, 22, 25; PC speakers P12, 14, 17, 19; built-in (laptop, tablet, phone) P08, 10, 11, 16, 18, 20, 21; headphones P05, 26; line output P13, 23, 24. ASV: the ASV system alone; the other columns are ASV + CM trained on 2019 PA, 2017 V2 train (2017; 90k examples), ReMASC Core (ReM.) or RLS (simulation only). Every CM threshold passes 90\% of 2017 V2 Dev genuine clips; mean over 3 seeds.}
 \label{tab:perattack}
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{adjustbox}{max width=\textwidth}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lrccccc}
 \toprule
- & & & \multicolumn{4}{c}{ASV + CM trained on} \\
-\cmidrule(lr){4-7}
-Playback device type (2017 V2 codes) & Trials & ASV alone & 2019 PA & 2017 V2 train & ReMASC Core & RLS \\
+Playback device & Trials & ASV & 2019 PA & 2017 & ReM. & RLS \\
 \midrule
-Studio monitors (P03, 04, 07, 09, 15, 22, 25) & 4,497 & 98.7 & 63.2 & 63.7 & 26.6 & 30.0 \\
-PC / multimedia speakers (P12, 14, 17, 19) & 1,752 & 97.1 & 64.2 & 1.4 & 0.4 & 10.2 \\
-Laptop, tablet and phone speakers (P08, 10, 11, 16, 18, 20, 21) & 4,428 & 77.4 & 47.0 & 2.3 & 4.0 & 11.1 \\
-Headphones (P05, 26) & 788 & 97.1 & 79.3 & 74.0 & 75.6 & 63.2 \\
-Line output, no acoustic playback (P13, 23, 24) & 543 & 99.5 & 82.9 & 93.6 & 85.9 & 88.9 \\
-\midrule
-\emph{Recording environment} & & & & & & \\
-Anechoic room / studio (E01, 23) & 1,090 & 98.8 & 68.7 & 69.0 & 0.1 & 22.6 \\
-Home (E07--12) & 3,323 & 79.3 & 64.0 & 18.2 & 14.5 & 14.9 \\
-Office (E13--22) & 6,013 & 95.3 & 53.6 & 33.0 & 21.1 & 24.2 \\
-Balcony, outdoors (E02, 03) & 754 & 80.4 & 46.5 & 9.1 & 7.5 & 26.0 \\
-Canteen (E06) & 285 & 99.3 & 77.9 & 57.9 & 59.0 & 44.7 \\
-Analog wire, no acoustic path (E24--26) & 543 & 99.5 & 82.9 & 93.6 & 85.9 & 88.9 \\
-\midrule
-\emph{Recording device} & & & & & & \\
-Smartphone / tablet (R04, 07, 12--14, 17--20) & 5,092 & 88.3 & 60.2 & 25.5 & 6.4 & 16.7 \\
-Studio microphone / handy recorder (R01, 05, 09--11, 16, 21, 22, 25) & 4,581 & 92.2 & 63.0 & 40.2 & 25.9 & 27.7 \\
-Headset, lavalier, webcam, PC input (R03, 06, 08, 15) & 1,974 & 90.7 & 43.5 & 30.6 & 31.5 & 28.8 \\
-Line input, no microphone (R23, 24) & 361 & 99.5 & 85.6 & 94.0 & 86.0 & 86.8 \\
+Studio monitors & 4,497 & 98.7 & 63.2 & 63.7 & 26.6 & 30.0 \\
+PC speakers & 1,752 & 97.1 & 64.2 & 1.4 & 0.4 & 10.2 \\
+Built-in speakers & 4,428 & 77.4 & 47.0 & 2.3 & 4.0 & 11.1 \\
+Headphones & 788 & 97.1 & 79.3 & 74.0 & 75.6 & 63.2 \\
+Line output & 543 & 99.5 & 82.9 & 93.6 & 85.9 & 88.9 \\
 \midrule
 All replays & 12,008 & 90.5 & 59.3 & 34.0 & 20.4 & 25.0 \\
-\emph{Real users (target trials) accepted} & 1,058 & 99.4 & 83.9 & 90.1 & 91.0 & 94.0 \\
+\emph{Real users accepted} & 1,058 & 99.4 & 83.9 & 90.1 & 91.0 & 94.0 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\end{table*}
+\end{table}
 
-\noindent Without a CM, nine in ten replays get through; with one, between a fifth (ReMASC) and three fifths (2019 PA). Every detector except the 2019 PA one catches at least 89\% of the replays through built-in and cheap PC speakers, and studio monitors are hard for the 2017 V2 detector, whose training data contain none. Line-output replays and most headphone replays get past every detector (83--94\% and 63--79\% accepted). The headphones' estimated response in 2017 V2 has no bass roll-off (Figure~\ref{fig:responses}, dashed): these detectors respond to the colouring of the loudspeakers they were trained on, not to replay as such. Among acoustic recordings, the noisy canteen lets the most through.
+\noindent Without a CM, nine in ten replays get through; with one, between a fifth (ReMASC) and three fifths (2019 PA). Every detector except the 2019 PA one catches at least 89\% of the replays through built-in and cheap PC speakers, and studio monitors are hard for the 2017 V2 detector, whose training data contain none. Line-output replays and most headphone replays get past every detector (83--94\% and 63--79\% accepted). The headphones' estimated response in 2017 V2 has no bass roll-off (Figure~\ref{fig:responses}, dashed): these detectors respond to the colouring of the loudspeakers they were trained on, not to replay as such. By recording environment (not tabulated; partly confounded with the playback device in 2017 V2), the noisy canteen lets the most through (45--59\% for the three transferring detectors).
 
 \begin{table}[t]
-\caption{Replays accepted by the complete system (\%) on ReMASC Eval, by playback device and environment, and on the real (trimmed) 2021 PA hidden subset, by attacker-to-talker distance and replay-device quality \cite{liu2023asvspoof}, with the real users accepted. ASV: the ASV system alone; the other columns are ASV + CM trained on 2019 PA, 2017 V2 train (2017), ReMASC Core (ReM.) or RLS. CM thresholds as in Table~\ref{tab:perattack}; 3 seeds per detector.}
+\caption{Replays accepted by the complete system (\%) on ReMASC Eval, by playback device, and on the real (trimmed) 2021 PA hidden subset, by attacker-to-talker distance and replay-device quality \cite{liu2023asvspoof}, with the real users accepted. ASV: the ASV system alone; the other columns are ASV + CM trained on 2019 PA, 2017 V2 train (2017), ReMASC Core (ReM.) or RLS. CM thresholds as in Table~\ref{tab:perattack}; 3 seeds per detector.}
 \label{tab:perattack2}
 \centering
 \footnotesize
@@ -483,11 +467,6 @@ iPod Touch & 66.7 & 41.5 & 1.4 & 5.2 & 60.4 \\
 Sony SRS-X11 & 70.2 & 56.5 & 2.4 & 1.5 & 48.4 \\
 Sony SRS-X5 & 70.5 & 59.5 & 1.2 & 2.0 & 55.7 \\
 Vehicle speaker & 72.3 & 69.6 & 0.9 & 6.5 & 61.9 \\
-\multicolumn{6}{l}{\emph{ReMASC Eval, environment}} \\
-Outdoor & 86.5 & 68.3 & 7.4 & 3.3 & 44.1 \\
-Indoor 1 & 71.8 & 55.4 & 1.6 & 5.3 & 60.2 \\
-Indoor 2 & 86.5 & 65.4 & 2.8 & 2.4 & 76.8 \\
-Vehicle & 64.6 & 54.9 & 1.0 & 3.9 & 55.0 \\
 All ReMASC Eval replays & 73.6 & 58.2 & 2.1 & 4.2 & 60.2 \\
 \emph{Real users accepted} & 88.2 & 83.6 & 32.2 & 80.9 & 82.9 \\
 \midrule

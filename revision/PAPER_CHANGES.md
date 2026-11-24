@@ -270,3 +270,4 @@ Readability (prose numbers about 1,180 → 740):
 - Prose: paragraphs open with the finding; confidence intervals are kept only for ReMASC vs 2017 V2 train, the low-quality class, the spline controls, ReplayDF studio and the device-distance correlation; everything else is "significantly" / "not significantly". Sec. 3.3 half-width list replaced by "3.5–7.7 pp"; Sec. 4.3, 5.1, 5.2, 6.2, 7 and the Discussion are rewritten accordingly. No claim changed.
 
 Audit: 8 unmatched prose numbers, all design constants or counts; 0 unmatched table cells. 12 pages (page 12 about half full), clean compile.
+- Same day, after Round 13: Table 8 cut to the playback-device rows and made one column wide. The environment and recorder rows are dropped; group codes are in the caption; the canteen (45–59%) is now in the text. Table 11 lost its ReMASC environment rows. The two per-device tables were not merged, because one reports EER and the other acceptance. 11 pages.
