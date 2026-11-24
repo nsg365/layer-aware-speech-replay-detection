@@ -271,3 +271,12 @@ Readability (prose numbers about 1,180 → 740):
 
 Audit: 8 unmatched prose numbers, all design constants or counts; 0 unmatched table cells. 12 pages (page 12 about half full), clean compile.
 - Same day, after Round 13: Table 8 cut to the playback-device rows and made one column wide. The environment and recorder rows are dropped; group codes are in the caption; the canteen (45–59%) is now in the text. Table 11 lost its ReMASC environment rows. The two per-device tables were not merged, because one reports EER and the other acceptance. 11 pages.
+
+## Round 14 (2026-11-24): one thesis, same-model qualification, pipeline figure
+
+- **Thesis:** the abstract, introduction, contributions and conclusion now lead with one account: detectors learn the playback-device colouring of their training replays. "What transfers" and "what gets through" are presented as consistent with it, and RLS as the test of it. The wording is "consistent with" / "fits", never "explains", because the device-distance correlation is not significant.
+- **Same model:** "better than 2017 V2 training" is now qualified as "for the same model" in the abstract, contributions, the Sec. 5.1 heading, Sec. 6.2 and the conclusion. Sec. 5.1 names the in-domain CQCC-GMM at 13.98%, below every detector trained on another corpus.
+- **Abstract:** 187 words, four numbers (73–91; 34.8 vs 35.2; 14.2 vs 15.2; 16.2 pp). The TTS-speaker point is added without numbers. The conclusion has no numbers.
+- **Contributions reordered:** what transfers; RLS as a test; what gets through.
+- **New Fig. 1 (TikZ):** (a) the RLS chain; (b) the ASV → CM cascade with both threshold sources. Referenced in the introduction.
+- 12 pages (page 12 about two-thirds full), clean compile.
