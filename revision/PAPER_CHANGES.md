@@ -230,3 +230,24 @@ Checks: 12 pages, no overfull boxes, no undefined refs/cites; audit revision3/au
 - Table 11 (2021 PA real): rows by attacker-to-talker distance c2/c3/c4 (1.5/1.0/0.5 m) and replay-device quality s2/s3/s4 (low/medium/high), Dev-90 thresholds, from revision2/b2/per_attack_dev90.json; distances and qualities from Liu et al. 2023, Table III. Text states the mixed result: distance moves acceptance more than device for the 2019 PA (48.0-75.8 vs 51.7-63.1) and 2017 V2 detectors (5.0-10.8 vs 8.0-8.6), less for ReMASC (1.5-4.6 vs 1.3-5.3) and RLS (32.3-35.7 vs 29.6-38.2); the high-quality device passes most for every detector. ("Distance dominates device colouring" is not supported for all detectors and was not written.)
 - Abstract 162 words. Offsetting cuts (no table number removed): related-work Front-ends/Shortcuts, corpora, padding, Sec. 5.2 recorder sentence, Sec. 7.2 matched-point sentence and monitors for ReMASC/RLS, small/large range Q/gain values, ReplayDF "exceeds 30%" detail, published-results ReMASC sentence, Discussion and Limitations tightened; Roomsimove URL, RBJ editors and the long ICASSP name shortened in refs.bib.
 - 12 pages, clean compile; audit unchanged (13 unmatched = design constants, one table sum, 540,000 from e2.md).
+
+## Round 12 (2026-11-24): every RLS / reference number from the SpeechBrain reruns
+
+All of the paper's ECAPA numbers now come from SpeechBrain's ECAPA. The round 1–3 runs of our own implementation were rerun with `--backend speechbrain` (revision4/run_sb.sh, 135 runs; revision4/rescore_rls.sh for 2017 V2 Dev, the calibration set and the 2021 PA 10% draw). The paper's analysis scripts were rerun unchanged on these scores (revision4/remapped, see its README). The K sweep and layers come from revision4/analysis/k_layers.json; Table 6 and the extra paired tests from revision4/analysis/sb_compare.md.
+
+Removed: every mention of a second implementation (Sec. 3.2 paragraph, Table 3 dagger, Table 5/6/7/tandem/ReplayDF/Table 8 and Fig. 4 captions, Sec. 7.2, Limitations).
+
+Changed claims:
+- **C13, spline control (E3):** +16.15 [+4.94, +28.09], p = 0.002, which meets the pre-set rule. New control matched over 80–7000 Hz: +13.66 [+2.69, +25.30], p = 0.010. "Shape is likely but not established" becomes "on 2017 V2 the loudspeaker-like shape matters". The controls are not significant on ReMASC Eval (stated). The Limitations sentences "role of shape open (p = 0.056)" and "control not matched below 300 Hz" are removed.
+- **C14, RLS vs 2017 V2 train at the same budget:** 14.15 vs 21.89, Δ +7.74 [+0.50, +15.86]. RLS is now better (was not significantly different).
+- **C15, low-quality 2019 PA class:** 22.16 vs RLS 14.15, +8.01 [+1.50, +15.70]. RLS is better on 2017 V2 (was "within 6.9 pp, n.s."). On ReMASC the two are not significantly different (was "better than RLS").
+- **C16, ReplayDF with room + mic:** RLS 9.95 vs 2019 PA 9.51, +0.44 [−1.25, +2.05], not significantly different (was "2019 PA significantly better"). The acoustic column is now filled for all controls; the spline control reaches 9.30, so the variant "does not separate the parts of RLS" (stated).
+- **C17, 2017 V2 train + dev vs RLS:** −4.31 [−8.91, +0.26], no longer significant (was −5.42*). The text says "not significantly lower".
+- **C18, Table 7:** halved non-linearity now significantly better (−0.7*). Wider variants and measured (half) are now significantly worse on 2017 V2. Worst-case raises real 2021 PA by 3.4 pp (was "changes nothing else"). The text is rewritten.
+- **C19, Sec. 6.2 "Where RLS fails":** added to 2019 PA, RLS lowers real 2021 PA by 6.3 pp, while 2017 V2 and ReMASC are not significant; added to ReMASC, only 2021 PA changes (+1.0). This replaces "helps only on 2017 V2". The 2021 10% ordering holds at every distance except D1 (38.1 vs 38.8).
+- **Sec. 4.1:** 2017 V2 train at 360k is 21.89; ReMASC Core remains better (−6.69 [−13.69, −1.00]; was n.s.); train + dev is 9.84, better than ReMASC (−5.36 [−9.97, −0.44]).
+- **Sec. 7:** RLS lets 25.0% of 2017 V2 replays through at 94.0% of real users (was 29.2 / 94.7). Headphone range 63–79%, built-in/PC 0.4–11.1%, canteen 45–59%. On 2021 PA real, RLS by distance is 18.4–21.1 and by device 17.5–23.6, so distance still moves acceptance less than the device for RLS.
+- **Sec. 3.3:** half-widths 3.82 / 7.68 / 4.59 / 5.43 / 3.49 pp; "about 3.5–7.7 pp".
+- **Figures:** Fig. 1 360k line at 21.89 (codebase_wavelm/plot_diversity_ablation.py); Fig. 4 sweep from revision4/remapped/revision2/b2.
+
+Audit: revision4/audit/number_audit.py (remapped outputs replace the originals): 12 unmatched prose numbers, all design constants or counts; 0 unmatched table cells. 12 pages, clean compile.

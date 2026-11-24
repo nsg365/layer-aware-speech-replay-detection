@@ -1,0 +1,50 @@
+{
+ "ecapa_sb_wavlm_L0-4_c512_trim40": {
+  "threshold": -9.326886,
+  "dev_genuine_pass_pct": 95
+ },
+ "ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+  "threshold": -7.83427265,
+  "dev_genuine_pass_pct": 95
+ },
+ "ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+  "threshold": -11.232729599999999,
+  "dev_genuine_pass_pct": 95
+ },
+ "train2017_ecapa_sb_wavlm_L0-4_c512_trim40": {
+  "threshold": 8.8123064,
+  "dev_genuine_pass_pct": 95
+ },
+ "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+  "threshold": 6.3208067,
+  "dev_genuine_pass_pct": 95
+ },
+ "train2017_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+  "threshold": 5.297203350000001,
+  "dev_genuine_pass_pct": 95
+ },
+ "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40": {
+  "threshold": -8.30587035,
+  "dev_genuine_pass_pct": 95
+ },
+ "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed1": {
+  "threshold": -6.940453399999999,
+  "dev_genuine_pass_pct": 95
+ },
+ "trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_seed2": {
+  "threshold": -8.18571585,
+  "dev_genuine_pass_pct": 95
+ },
+ "ecapa_wavlm_L0-4_c512_trim40_rlsonly": {
+  "threshold": -7.88875765,
+  "dev_genuine_pass_pct": 95
+ },
+ "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed1": {
+  "threshold": -7.000053100000001,
+  "dev_genuine_pass_pct": 95
+ },
+ "ecapa_wavlm_L0-4_c512_trim40_rlsonly_seed2": {
+  "threshold": -8.5878887,
+  "dev_genuine_pass_pct": 95
+ }
+}

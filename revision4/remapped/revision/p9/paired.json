@@ -1,0 +1,210 @@
+{
+ "rows": [
+  {
+   "A": "Wide",
+   "B": "Full RLS",
+   "test": "2017_eval",
+   "eer_A": 19.39,
+   "eer_B": 14.15,
+   "diff": 5.24,
+   "ci_low": 1.57,
+   "ci_high": 8.99,
+   "p": 0.01,
+   "p_text": "0.010"
+  },
+  {
+   "A": "Wide",
+   "B": "Full RLS",
+   "test": "remasc_eval",
+   "eer_A": 41.6,
+   "eer_B": 34.27,
+   "diff": 7.33,
+   "ci_low": 2.42,
+   "ci_high": 10.49,
+   "p": 0.004,
+   "p_text": "0.004"
+  },
+  {
+   "A": "Wide",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 39.67,
+   "eer_B": 36.08,
+   "diff": 3.58,
+   "ci_low": 2.46,
+   "ci_high": 4.61,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Wide",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 47.63,
+   "eer_B": 39.22,
+   "diff": 8.41,
+   "ci_low": 7.16,
+   "ci_high": 9.62,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Wide + far-field room",
+   "B": "Full RLS",
+   "test": "2017_eval",
+   "eer_A": 20.93,
+   "eer_B": 14.15,
+   "diff": 6.78,
+   "ci_low": 2.71,
+   "ci_high": 10.57,
+   "p": 0.002,
+   "p_text": "0.002"
+  },
+  {
+   "A": "Wide + far-field room",
+   "B": "Full RLS",
+   "test": "remasc_eval",
+   "eer_A": 42.13,
+   "eer_B": 34.27,
+   "diff": 7.87,
+   "ci_low": 0.84,
+   "ci_high": 10.96,
+   "p": 0.02,
+   "p_text": "0.020"
+  },
+  {
+   "A": "Wide + far-field room",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 35.86,
+   "eer_B": 36.08,
+   "diff": -0.22,
+   "ci_low": -1.59,
+   "ci_high": 0.91,
+   "p": 0.654,
+   "p_text": "0.654"
+  },
+  {
+   "A": "Wide + far-field room",
+   "B": "Full RLS",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 46.98,
+   "eer_B": 39.22,
+   "diff": 7.76,
+   "ci_low": 6.53,
+   "ci_high": 8.99,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Wide + far-field room",
+   "B": "Wide",
+   "test": "2017_eval",
+   "eer_A": 20.93,
+   "eer_B": 19.39,
+   "diff": 1.54,
+   "ci_low": 0.08,
+   "ci_high": 3.24,
+   "p": 0.032,
+   "p_text": "0.032"
+  },
+  {
+   "A": "Wide + far-field room",
+   "B": "Wide",
+   "test": "remasc_eval",
+   "eer_A": 42.13,
+   "eer_B": 41.6,
+   "diff": 0.53,
+   "ci_low": -3.68,
+   "ci_high": 2.53,
+   "p": 0.842,
+   "p_text": "0.842"
+  },
+  {
+   "A": "Wide + far-field room",
+   "B": "Wide",
+   "test": "2021pa_hidden_trim",
+   "eer_A": 35.86,
+   "eer_B": 39.67,
+   "diff": -3.8,
+   "ci_low": -4.49,
+   "ci_high": -3.16,
+   "p": 0.0,
+   "p_text": "< 0.002"
+  },
+  {
+   "A": "Wide + far-field room",
+   "B": "Wide",
+   "test": "2021pa_hidden_notrim",
+   "eer_A": 46.98,
+   "eer_B": 47.63,
+   "diff": -0.65,
+   "ci_low": -1.37,
+   "ci_high": -0.03,
+   "p": 0.036,
+   "p_text": "0.036"
+  }
+ ],
+ "per_seed": {
+  "Wide | 2017_eval": [
+   18.35,
+   22.11,
+   17.71
+  ],
+  "Wide | remasc_eval": [
+   43.06,
+   40.42,
+   41.31
+  ],
+  "Wide | 2021pa_hidden_trim": [
+   36.32,
+   41.62,
+   41.06
+  ],
+  "Wide | 2021pa_hidden_notrim": [
+   46.07,
+   48.53,
+   48.29
+  ],
+  "Wide + far-field room | 2017_eval": [
+   23.81,
+   18.71,
+   20.26
+  ],
+  "Wide + far-field room | remasc_eval": [
+   42.07,
+   42.5,
+   41.83
+  ],
+  "Wide + far-field room | 2021pa_hidden_trim": [
+   35.28,
+   36.21,
+   36.11
+  ],
+  "Wide + far-field room | 2021pa_hidden_notrim": [
+   47.83,
+   45.93,
+   47.18
+  ],
+  "Full RLS | 2017_eval": [
+   14.79,
+   13.25,
+   14.41
+  ],
+  "Full RLS | remasc_eval": [
+   34.51,
+   33.86,
+   34.42
+  ],
+  "Full RLS | 2021pa_hidden_trim": [
+   37.03,
+   35.11,
+   36.11
+  ],
+  "Full RLS | 2021pa_hidden_notrim": [
+   39.68,
+   38.15,
+   39.82
+  ]
+ }
+}

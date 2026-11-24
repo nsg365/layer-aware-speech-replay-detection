@@ -1,0 +1,361 @@
+{
+ "n_genuine": 13398,
+ "n_replay": 26160,
+ "n_setups": 109,
+ "eer": {
+  "2019 PA": {
+   "mean": 15.66,
+   "sd": 0.93,
+   "seeds": [
+    15.9,
+    16.46,
+    14.63
+   ]
+  },
+  "2017 V2 train": {
+   "mean": 8.37,
+   "sd": 0.69,
+   "seeds": [
+    8.72,
+    7.58,
+    8.82
+   ]
+  },
+  "ReMASC Core": {
+   "mean": 7.78,
+   "sd": 0.7,
+   "seeds": [
+    8.48,
+    7.76,
+    7.09
+   ]
+  },
+  "RLS (simulation only)": {
+   "mean": 3.76,
+   "sd": 0.28,
+   "seeds": [
+    4.01,
+    3.81,
+    3.46
+   ]
+  },
+  "RLS: second hop only (control)": {
+   "mean": 25.36,
+   "sd": 1.46,
+   "seeds": [
+    23.85,
+    26.77,
+    25.46
+   ]
+  },
+  "RLS: non-linearity only": {
+   "mean": 30.26,
+   "sd": 2.14,
+   "seeds": [
+    30.89,
+    27.88,
+    32.01
+   ]
+  },
+  "RLS: linear response only": {
+   "mean": 12.15,
+   "sd": 1.19,
+   "seeds": [
+    11.14,
+    11.85,
+    13.46
+   ]
+  }
+ },
+ "per_language": {
+  "2019 PA": {
+   "de": 16.3,
+   "en": 9.95,
+   "es": 15.69,
+   "fr": 13.71,
+   "it": 17.4,
+   "pl": 15.65
+  },
+  "2017 V2 train": {
+   "de": 8.59,
+   "en": 6.57,
+   "es": 10.13,
+   "fr": 9.14,
+   "it": 8.85,
+   "pl": 4.66
+  },
+  "ReMASC Core": {
+   "de": 10.45,
+   "en": 7.32,
+   "es": 5.09,
+   "fr": 6.46,
+   "it": 10.04,
+   "pl": 3.83
+  },
+  "RLS (simulation only)": {
+   "de": 6.14,
+   "en": 3.43,
+   "es": 2.91,
+   "fr": 2.79,
+   "it": 5.2,
+   "pl": 1.43
+  },
+  "RLS: second hop only (control)": {
+   "de": 27.51,
+   "en": 26.42,
+   "es": 23.89,
+   "fr": 36.3,
+   "it": 24.36,
+   "pl": 15.55
+  },
+  "RLS: non-linearity only": {
+   "de": 30.05,
+   "en": 35.39,
+   "es": 26.81,
+   "fr": 32.48,
+   "it": 28.38,
+   "pl": 27.87
+  },
+  "RLS: linear response only": {
+   "de": 11.33,
+   "en": 9.86,
+   "es": 10.63,
+   "fr": 11.31,
+   "it": 12.97,
+   "pl": 14.2
+  }
+ },
+ "per_setup": {
+  "2019 PA": {
+   "min": 1.11,
+   "q1": 7.64,
+   "median": 12.36,
+   "q3": 17.5,
+   "max": 65.97,
+   "setups_over_30": 7
+  },
+  "2017 V2 train": {
+   "min": 0.0,
+   "q1": 1.25,
+   "median": 3.06,
+   "q3": 6.94,
+   "max": 57.78,
+   "setups_over_30": 2
+  },
+  "ReMASC Core": {
+   "min": 0.14,
+   "q1": 1.67,
+   "median": 3.19,
+   "q3": 6.11,
+   "max": 50.0,
+   "setups_over_30": 2
+  },
+  "RLS (simulation only)": {
+   "min": 0.0,
+   "q1": 0.56,
+   "median": 1.39,
+   "q3": 3.06,
+   "max": 24.86,
+   "setups_over_30": 0
+  },
+  "RLS: second hop only (control)": {
+   "min": 0.0,
+   "q1": 8.89,
+   "median": 20.56,
+   "q3": 31.53,
+   "max": 62.78,
+   "setups_over_30": 32
+  },
+  "RLS: non-linearity only": {
+   "min": 9.31,
+   "q1": 18.89,
+   "median": 27.5,
+   "q3": 37.22,
+   "max": 81.94,
+   "setups_over_30": 47
+  },
+  "RLS: linear response only": {
+   "min": 0.0,
+   "q1": 1.25,
+   "median": 3.61,
+   "q3": 10.42,
+   "max": 45.28,
+   "setups_over_30": 7
+  }
+ },
+ "paired": [
+  {
+   "A": "RLS (simulation only)",
+   "B": "2019 PA",
+   "diff": -11.9,
+   "ci": [
+    -13.55,
+    -10.32
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "2017 V2 train",
+   "diff": -4.61,
+   "ci": [
+    -6.27,
+    -3.0
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "ReMASC Core",
+   "diff": -4.02,
+   "ci": [
+    -5.29,
+    -2.73
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "ReMASC Core",
+   "B": "2017 V2 train",
+   "diff": -0.59,
+   "ci": [
+    -1.98,
+    1.0
+   ],
+   "p": "0.414"
+  },
+  {
+   "A": "ReMASC Core",
+   "B": "2019 PA",
+   "diff": -7.88,
+   "ci": [
+    -9.71,
+    -6.0
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "RLS: second hop only (control)",
+   "diff": -21.6,
+   "ci": [
+    -24.5,
+    -18.99
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS: linear response only",
+   "B": "RLS: second hop only (control)",
+   "diff": -13.21,
+   "ci": [
+    -17.51,
+    -9.03
+   ],
+   "p": "< 0.002"
+  },
+  {
+   "A": "RLS (simulation only)",
+   "B": "RLS: linear response only",
+   "diff": -8.39,
+   "ci": [
+    -10.71,
+    -5.87
+   ],
+   "p": "< 0.002"
+  }
+ ],
+ "rls_worst_setups": [
+  {
+   "uid": "0afe9a9f46a3",
+   "speaker": "Built-in speaker MacBook Air 2011",
+   "mic": "Sennheiser Momentum 2 mic",
+   "2019 PA": 65.97,
+   "2017 V2 train": 57.78,
+   "ReMASC Core": 42.5,
+   "RLS (simulation only)": 24.86
+  },
+  {
+   "uid": "848b3883f811",
+   "speaker": "SteelSeries Arctis 3 2019 Headset",
+   "mic": "SteelSeries Arctis 3 2019 Headset",
+   "2019 PA": 50.83,
+   "2017 V2 train": 27.64,
+   "ReMASC Core": 50.0,
+   "RLS (simulation only)": 17.5
+  },
+  {
+   "uid": "41fe2dd222e1",
+   "speaker": "MacBook Pro 13 2017 built-in speakers",
+   "mic": "AudioTechnica capacitor AT4033a",
+   "2019 PA": 10.69,
+   "2017 V2 train": 5.42,
+   "ReMASC Core": 4.31,
+   "RLS (simulation only)": 12.22
+  },
+  {
+   "uid": "f8d8b766284b",
+   "speaker": "MacBook Pro 13 2017 built-in speakers",
+   "mic": "AudioTechnica AT2022",
+   "2019 PA": 10.56,
+   "2017 V2 train": 7.64,
+   "ReMASC Core": 10.56,
+   "RLS (simulation only)": 11.81
+  },
+  {
+   "uid": "8f4967522fa6",
+   "speaker": "Mackie MR5",
+   "mic": "AudioTechnica AT2022",
+   "2019 PA": 21.39,
+   "2017 V2 train": 33.06,
+   "ReMASC Core": 17.08,
+   "RLS (simulation only)": 11.67
+  },
+  {
+   "uid": "dc573e363937",
+   "speaker": "Mackie MR5",
+   "mic": "AudioTechnica AT4033a",
+   "2019 PA": 21.81,
+   "2017 V2 train": 19.03,
+   "ReMASC Core": 13.89,
+   "RLS (simulation only)": 8.89
+  },
+  {
+   "uid": "d154dc243923",
+   "speaker": "Sound Intone MS200 Headphones",
+   "mic": "Yeti USB",
+   "2019 PA": 15.97,
+   "2017 V2 train": 27.08,
+   "ReMASC Core": 23.75,
+   "RLS (simulation only)": 7.36
+  },
+  {
+   "uid": "c5b702c6639c",
+   "speaker": "S2-010",
+   "mic": "MacBook Pro 13 2020 Microphone",
+   "2019 PA": 25.0,
+   "2017 V2 train": 3.75,
+   "ReMASC Core": 5.42,
+   "RLS (simulation only)": 7.22
+  }
+ ],
+ "rls_better_than_remasc_setups": 87,
+ "properties": {
+  "duration": {
+   "eer_high_is_genuine": 54.15,
+   "eer_low_is_genuine": 45.85
+  },
+  "rms_db": {
+   "eer_high_is_genuine": 51.73,
+   "eer_low_is_genuine": 48.27
+  },
+  "peak_db": {
+   "eer_high_is_genuine": 53.04,
+   "eer_low_is_genuine": 46.96
+  },
+  "noise_floor_db": {
+   "eer_high_is_genuine": 57.68,
+   "eer_low_is_genuine": 42.32
+  }
+ }
+}
