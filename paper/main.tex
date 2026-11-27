@@ -114,29 +114,35 @@ ReMASC & core & 6,331 & 17,175 & 4 / 5 / 4 \\
 
 \noindent\textbf{ASVspoof 2019 PA} simulates 27 acoustic environments and 9 replay configurations (3 attacker-to-talker distances $\times$ 3 replay-device qualities), and \textbf{ASVspoof 2017 V2} contains short phrases from 42 male speakers. \textbf{ReMASC} contains voice commands recorded by four microphone arrays in four environments (outdoor, two rooms and a vehicle) with five playback devices: ATH-AD700X headphones, an iPod Touch, Sony SRS-X11 and SRS-X5 loudspeakers and the vehicle's speaker. Core and Eval have disjoint speakers (40 and 11). We keep one channel at 16~kHz and hold out 8 Core speakers for model selection, which leaves 18,708 training clips. From \textbf{ASVspoof 2021 PA}, we use the two hidden evaluation subsets \cite{liu2023asvspoof}. Both are recorded at talker-to-ASV distance D4 (one of the six distances of the evaluation set), with the same design and the same 67 speakers but disjoint trials. The \emph{trim} subset contains real replays with non-speech removed by a voice activity detector. The \emph{notrim} subset contains replays simulated with the 2019 PA tool, but with impulse responses and noise measured in the same nine real rooms instead of Roomsimove's simulated rooms, and with non-speech kept.
 
+% Figure 1 colours: pale fills that also read in greyscale
+\definecolor{spkfill}{HTML}{DCE9F7}\definecolor{spkline}{HTML}{2B5C8A}
+\definecolor{asvfill}{HTML}{F6E7CF}\definecolor{asvline}{HTML}{8A5A1C}
+\definecolor{cmfill}{HTML}{E3F0E1}\definecolor{cmline}{HTML}{3C6E3A}
+\definecolor{accline}{HTML}{2E6B2C}\definecolor{rejline}{HTML}{A23B2A}
 \begin{figure*}[t]
 \centering
 \begin{adjustbox}{max width=\textwidth}
 \begin{tikzpicture}[font=\footnotesize, node distance=4mm and 4mm,
   box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt},
   io/.style={align=center, inner sep=1pt},
+  spkfill/.style={fill=spkfill, draw=spkline},
   ar/.style={-{Stealth[length=2mm]}, thick}]
 % training: RLS
 \node[io] (g) {genuine\\clip $x$};
-\node[box, right=of g] (nl) {non-linearity\\{\scriptsize soft clip or polynomial}};
-\node[box, right=4mm of nl] (lin) {linear response\\{\scriptsize roll-offs + 2--5 resonances}};
-\node[draw, dashed, rounded corners=3pt, inner sep=3pt, fit=(nl)(lin), label={[font=\scriptsize]above:random loudspeaker, new for every clip}] (spk) {};
-\node[box, dashed, right=of lin] (hop) {room + microphone\\{\scriptsize also on genuine clips (p = 0.5)}};
-\node[box, right=of hop] (rms) {rescale to\\RMS of $x$};
+\node[box, spkfill, right=of g] (nl) {non-linearity\\{\scriptsize soft clip or polynomial}};
+\node[box, spkfill, right=4mm of nl] (lin) {linear response\\{\scriptsize roll-offs + 2--5 resonances}};
+\node[draw=spkline, dashed, rounded corners=3pt, inner sep=3pt, fit=(nl)(lin), label={[font=\scriptsize, text=spkline]above:random loudspeaker, new for every clip}] (spk) {};
+\node[box, dashed, fill=black!6, right=of lin] (hop) {room + microphone\\{\scriptsize also on genuine clips (p = 0.5)}};
+\node[box, fill=black!6, right=of hop] (rms) {rescale to\\RMS of $x$};
 \node[io, right=of rms] (r) {pseudo-\\replay};
 \draw[ar] (g) -- (nl); \draw[ar] (nl) -- (lin); \draw[ar] (lin) -- (hop); \draw[ar] (hop) -- (rms); \draw[ar] (rms) -- (r);
 \node[font=\bfseries\footnotesize, anchor=east] at ([xshift=-1mm]g.west) {(a)};
 % test: cascade
 \node[io, below=13mm of g] (t) {trial\\{\scriptsize claimed speaker}};
-\node[box, right=of t] (asv) {ASV: pretrained ECAPA\\{\scriptsize cosine to enrolment $\geq \theta_{\mathrm{ASV}}$}};
-\node[box, right=8mm of asv] (cm) {CM: ECAPA on WavLM L0--4\\{\scriptsize genuine log-odds $\geq \theta_{\mathrm{CM}}$}};
-\node[io, right=8mm of cm] (acc) {accept};
-\node[io, below=5mm of cm] (rej) {reject};
+\node[box, fill=asvfill, draw=asvline, right=of t] (asv) {ASV: pretrained ECAPA\\{\scriptsize cosine to enrolment $\geq \theta_{\mathrm{ASV}}$}};
+\node[box, fill=cmfill, draw=cmline, right=8mm of asv] (cm) {CM: ECAPA on WavLM L0--4\\{\scriptsize genuine log-odds $\geq \theta_{\mathrm{CM}}$}};
+\node[io, text=accline, font=\footnotesize\bfseries, right=8mm of cm] (acc) {accept};
+\node[io, text=rejline, font=\footnotesize\bfseries, below=5mm of cm] (rej) {reject};
 \draw[ar] (t) -- (asv); \draw[ar] (asv) -- node[above, font=\scriptsize]{yes} (cm); \draw[ar] (cm) -- node[above, font=\scriptsize]{yes} (acc);
 \draw[ar] (asv.south) |- node[pos=0.25, left, font=\scriptsize]{no} (rej.west); \draw[ar] (cm) -- node[right, font=\scriptsize]{no} (rej);
 \node[io, font=\scriptsize, align=left, right=12mm of rej] {$\theta_{\mathrm{ASV}}$: SV-EER point on held-out ReMASC Core speakers\\$\theta_{\mathrm{CM}}$: 90\% of 2017 V2 Dev genuine clips pass};
@@ -181,7 +187,7 @@ ReMASC & core & 6,331 & 17,175 & 4 / 5 / 4 \\
 
 \subsection{Training Corpus and Model}
 
-\noindent Table~\ref{tab:factorial} reports each of four models trained on each training corpus. It can be seen from the table that, for the same model, a detector trained on ReMASC beats one trained on 2017 V2 itself when both are tested on 2017 V2. For the main model, ReMASC Core gives 15.2\% EER on 2017 V2 Eval without any 2017 data. This is 19~pp better than 2019 PA and 6.4~pp better than 2017 V2 train (95\% CI $[-12.6, -1.1]$, $p = 0.018$), although none of ReMASC's playback devices or recorders is among 2017 V2's published devices. When ReMASC is cut to the size of 2017 V2 train, it gives 16.2\%, which is still lower but no longer significantly so ($p = 0.07$). ReMASC Core also stays significantly better when 2017 V2 train gets the baselines' budget of 360,000 examples (21.9\%). Only 2017 V2 train and dev together beat ReMASC (9.8\%), so enough real replays from the target corpus still win. Across models, the lowest 2017 V2 error is still in-domain: the CQCC-GMM trained on 2017 V2 reaches 13.98\%, which is below every detector trained on another corpus. Clip properties used as scores (duration, level and DC offset) give 41--50\% EER on ReMASC, so ReMASC has no trivial shortcut of the 2019 PA kind.
+\noindent Table~\ref{tab:factorial} reports the results of four models, each trained on every training corpus. It can be seen from the table that, for the same model, a detector trained on ReMASC beats one trained on 2017 V2 itself when both are tested on 2017 V2. For the main model, ReMASC Core gives 15.2\% EER on 2017 V2 Eval without any 2017 data. This is 19~pp better than 2019 PA and 6.4~pp better than 2017 V2 train (95\% CI $[-12.6, -1.1]$, $p = 0.018$), although none of ReMASC's playback devices or recorders is among 2017 V2's published devices. When ReMASC is cut to the size of 2017 V2 train, it gives 16.2\%, which is still lower but no longer significantly so ($p = 0.07$). ReMASC Core also stays significantly better when 2017 V2 train gets the baselines' budget of 360,000 examples (21.9\%). Only 2017 V2 train and dev together beat ReMASC (9.8\%), so enough real replays from the target corpus still win. Across models, the lowest 2017 V2 error is still in-domain: the CQCC-GMM trained on 2017 V2 reaches 13.98\%, which is below every detector trained on another corpus. Clip properties used as scores (duration, level and DC offset) give 41--50\% EER on ReMASC, so ReMASC has no trivial shortcut of the 2019 PA kind.
 
 \begin{table*}[t]
 \caption{Four models trained on each corpus (EER \%, mean $\pm$ std over 3 seeds; 5 for ECAPA on 2019 PA). In-domain results in italics. ``ReMASC, 3k'' is ReMASC Core cut to the size of 2017 V2 train. ``RLS, sim.\ only'': genuine 2019 PA clips and one RLS replay of each (Section~\ref{sec:rls}; 322,560 examples, final epoch).}
