@@ -1,6 +1,6 @@
 # E5 number audit
 
-Prose numbers checked: 163; matched a table cell or a record: 154; unmatched (manual check): 9
+Prose numbers checked: 162; matched a table cell or a record: 153; unmatched (manual check): 9
 
 | Value | Context |
 |---|---|
@@ -22,10 +22,10 @@ Prose numbers checked: 163; matched a table cell or a record: 154; unmatched (ma
 
 | Name | Count |
 |---|---|
-| 2017 V2 | 69 |
-| 2019 PA | 46 |
-| ReMASC | 43 |
-| RLS | 42 |
+| 2017 V2 | 70 |
+| 2019 PA | 44 |
+| RLS | 43 |
+| ReMASC | 42 |
 | ReMASC Eval | 18 |
 | 2021 PA | 17 |
 | ReMASC Core | 9 |
