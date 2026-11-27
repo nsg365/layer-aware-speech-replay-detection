@@ -281,3 +281,12 @@ Audit: 8 unmatched prose numbers, all design constants or counts; 0 unmatched ta
 - **New Fig. 1 (TikZ):** (a) the RLS chain; (b) the ASV → CM cascade with both threshold sources. Referenced in the introduction.
 - 12 pages (page 12 about two-thirds full), clean compile.
 - Same day, after Round 14: the abstract, introduction and conclusion now state where the account stops. RLS fails on ReMASC Eval and real 2021 PA, also with its ranges widened towards ReMASC's devices, so on those corpora simulated colouring alone does not reproduce what real-replay training learns. The abstract's shape claim is scoped with "there" (2017 V2). Abstract 197 words. Queued revision4/run_bc.sh: 2019 PA without the perfect-quality class (B + C), 3 seeds.
+
+## Round 15 (2026-11-27): supervisor's feedback (contributions, full sentences, present tense, table references)
+
+- **Introduction:** the second paragraph now states the problem (2019 PA-trained detectors fail on real corpora; what is learned, what transfers, what gets through). The introduction ends with a **Problem statement** paragraph, a **Key contributions** list that says what each contribution does ("We propose RLS, ...", "We show ...", "We evaluate ..."), and a paper-organisation paragraph. The contributions are reordered: RLS; the test of the colouring account (spline control, where RLS fails); what transfers; what gets through.
+- **Full sentences:** colon-chained and fragment sentences are rewritten as complete sentences throughout, in particular in the abstract and Related Work (e.g. "ASVspoof 2017 V2 contains RedDots speech that is re-recorded ...", "In contrast to these methods, RLS ...").
+- **Present tense:** "we propose", "we train", "reaches", "are fixed", "is not evaluated", etc. throughout, including the captions and Limitations.
+- **Table references:** results paragraphs open with "It can be seen from Table X that ..." or "Table X shows that ...". The bold run-in finding sentences in Sec. 5–6 are replaced by short bold labels followed by full sentences.
+- No number or claim changed. One softening: "these detectors respond to the colouring ..." in Sec. 7 is now "which suggests that ...".
+- Abstract 199 words. 12 pages, clean compile. Audit: 8 unmatched prose numbers (design constants), 0 unmatched table cells.
