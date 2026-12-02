@@ -1,7 +1,7 @@
 {
   "asv_threshold": 0.356652,
   "cm_frr_percent": null,
-  "thresholds_from": "/private/tmp/claude-501/-Users-nihar-Downloads-College-7th-Sem-BTP/d3f4d5e1-4a2d-4eb2-9463-ea41c4288a84/scratchpad/shadow/revision/p3/thresholds_calib.json",
+  "thresholds_from": "revision4/remapped/revision/p3/thresholds_calib.json",
   "2017_eval": {
     "seeds": {
       "2019 PA": 3,

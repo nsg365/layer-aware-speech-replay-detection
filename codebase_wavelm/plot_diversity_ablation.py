@@ -60,7 +60,7 @@ def main():
     ax.set_xticks([1, 2, 3, 4])
     ax.set_xlim(0.75, 4.3)
     ax.set_ylim(10, 65)
-    ax.set_xlabel("number of values kept in training")
+    ax.set_xlabel("$k$: number of playback devices,\nrecorders or environments in training")
     ax.set_ylabel("EER on 2017 V2 Eval (%)")
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
