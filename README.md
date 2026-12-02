@@ -125,10 +125,9 @@ git**, so every analysis can be rerun without retraining.
 - **Lab GPU server (one GPU, GPU 0 only; shell is fish):** all training, feature extraction and scoring. The repo is
   cloned at `~/nihar_sagar/codebase_wavelm` (note: the clone itself is named `codebase_wavelm`; inside it is the
   `codebase_wavelm/` code folder). Datasets are in `~/nihar_sagar/`. Conda env **`nihar_sagar`** — the runners in
-  `revision3/common.sh` refuse to start without it. The server env's package list is in
-  `env/server_requirements.txt` (see the to-do under [Where we stopped](#where-we-stopped-december-2026) if that file
-  is missing). Key packages there: torch, torchaudio, transformers, speechbrain, librosa, soundfile, scipy,
-  scikit-learn.
+  `revision3/common.sh` refuse to start without it. The server env is saved in `env/` (Python 3.11.17, torch 2.11.0
+  for CUDA 12.8, transformers, speechbrain, librosa, soundfile, scipy, scikit-learn); the rebuild command is under
+  [Where we stopped](#where-we-stopped-december-2026).
 
 Pretrained models are downloaded from Hugging Face on first use and cached in `~/.cache/huggingface`:
 `microsoft/wavlm-base-plus` (front-end) and `speechbrain/spkrec-ecapa-voxceleb` (the ASV system of Phase 5b).
@@ -237,12 +236,13 @@ fp16 autocast for the frozen WavLM). Expect differences well inside the reported
     deleted on the server (`revision/RUNLOG.md`, P8a).
   - The checkpoints of the single-device ReMASC runs (Table 3) are gone, so Table 5 retrained seeds 1–2.
   - Nothing of IJCNN 2027 is started. Note that ICPRAM and IJCNN forbid overlapping submissions.
-- **To-do before the break (server, 2 minutes):** save the server's package list so the environment can be rebuilt:
+- **Server environment saved (3 Dec 2026):** `env/server_requirements.txt` (pip freeze) and
+  `env/server_environment.yml` (conda export) of the `nihar_sagar` env: Python 3.11.17, torch/torchaudio 2.11.0+cu128,
+  transformers 5.19.0, speechbrain 1.1.2. To rebuild it (the `+cu128` wheels need PyTorch's index):
   ```fish
-  cd ~/nihar_sagar/codebase_wavelm; git fetch; git reset --hard origin/main
-  conda activate nihar_sagar; mkdir -p env
-  pip freeze > env/server_requirements.txt; conda env export > env/server_environment.yml
-  git add env; git commit -m "Server environment"; git push
+  conda create -n nihar_sagar python=3.11.17
+  conda activate nihar_sagar
+  pip install -r env/server_requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
   ```
 
 ## Next steps (January 2027)
