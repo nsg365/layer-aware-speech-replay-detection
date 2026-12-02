@@ -1,0 +1,83 @@
+\chapter{Discussion}
+\label{ch:discussion}
+
+\section{What Transfers}
+
+Three results support the hypothesis that training replays transfer through the colouring of their playback devices.
+First, transfer from ReMASC follows its playback devices (Section~\ref{sec:diversity}). Second, simulated loudspeakers
+transfer, whereas a simulated room and microphone do not (Section~\ref{sec:rlsparts}). Third, narrower simulated ranges
+reproduce the split between device types that is seen with real devices (Section~\ref{sec:ranges}). The per-attack
+results of Chapter~\ref{ch:sasv} agree with this, since the replays without loudspeaker colouring are the ones that
+get through.
+
+The advice to invest in loudspeaker diversity rather than in architectures holds only for our WavLM-based detector. With
+AASIST, RLS gives 24.7\% on 2017 V2 Eval, against 27.8\% for 2019 PA training and 20.9\% for ReMASC training, and the LCNN and CQCC-GMM on fixed spectral
+features do not transfer from ReMASC at all (Section~\ref{sec:fourmodels}).
+
+\section{Near-Flat Simulated Replays}
+
+2019 PA also simulates loudspeakers, yet it fails on 2017 V2. It can be seen from Table~\ref{tab:quality} that its
+perfect-quality class alone reproduces the failure (34.8\%), whereas the high- and low-quality classes give 23.2\% and
+22.2\%. On 2017 V2, much of 2019 PA's failure therefore comes with its near-flat replays, which offer little device
+colouring to learn. The low-quality class still trails RLS on 2017 V2 (and is not significantly different on ReMASC
+Eval), even with more training examples, and RLS needs only genuine speech, with no replay corpus and no quality
+labels.
+
+\section{Comparison with Published Results}
+
+Table~\ref{tab:published} compares our results with published cross-corpus results on the same test corpora.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Published cross-corpus EERs (\%) on our test corpora, next to ours (bold).}
+\label{tab:published}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Test & Training (system) & EER \\
+\midrule
+2017 V2 Eval & BTAS 2016 PA (LCNN) \citep{wang2019dat} & 16.94 \\
+ & \quad + unlabelled 2017 V2 (adversarial) \citep{wang2019dat} & 15.56 \\
+ & \textbf{ReMASC Core (ours)} & \textbf{15.20} \\
+ & \textbf{RLS, no replays (ours)} & \textbf{14.15} \\
+\midrule
+ReMASC, per environment & RedDots (CQCC-GMM) \citep{gong2019remasc} & 39.6--49.0 \\
+ & Simulation, 2--7 channels \citep{neri2025acoustic} & 31.5--60.2 \\
+ReMASC Eval & \textbf{RLS, one channel (ours)} & \textbf{34.27} \\
+\midrule
+2021 PA, full & 2019 PA, best submission \citep{yamagishi2021asvspoof} & 24.25 \\
+2021 PA, 10\% & \textbf{ReMASC Core / RLS (ours)} & \textbf{29.97 / 40.15} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:published} that, on 2017 V2 Eval, an LCNN trained on another real replay corpus
+reaches 16.94\% \citep{wang2019dat}, so our numbers are not new as numbers. What is new is reaching them without replay
+recordings. On ReMASC, RLS with one channel lies within the range of a multi-channel simulation method, and on 2021 PA
+the best challenge submission beats every detector of ours.
+
+\section{Scope}
+
+The evidence that the loudspeaker-like shape of the frequency response matters, and not only the strength of the
+colouring, comes from 2017 V2. On ReMASC Eval and real 2021 PA, real-replay training stays ahead of RLS under every
+variation we test, which makes these corpora a clear benchmark for richer device models. The design of RLS is informed
+by our analysis of 2017 V2, so ReplayDF, on which RLS has the lowest EER against the studio originals, is our fully
+blind test. Its acoustic variant uses RLS's own second hop. ReMASC Eval has 11 speakers, and the $p$-values are not
+corrected for multiple comparisons.
+
+\section{Recommendations for Evaluation}
+
+Beyond the findings of the paper, the project gives four recommendations for how to evaluate replay detectors.
+\begin{itemize}
+  \item \textbf{In-domain results on 2019 PA are not a reliable guide.} The padding and silence artefacts give large
+        in-domain gains that do not transfer at all (Chapter~\ref{ch:crosscorpus}), and the model ranking on 2019 PA
+        Dev does not carry over to real replays.
+  \item \textbf{Every cross-corpus result needs several seeds and a paired test.} Single runs on 2017 V2 Eval vary by
+        up to 4\pp, and the mean teacher shows a 4.1\pp\ average gain that is not significant.
+  \item \textbf{Scores must not saturate.} Probability scores tie at exactly 1.0 for confident detectors, which makes
+        the EER depend on the tie-breaking. Log-odds scores avoid this.
+  \item \textbf{Controls decide what a result means.} The hop-only control, the spline control and the silence-matched
+        subset each turn a plausible explanation into a tested one.
+\end{itemize}

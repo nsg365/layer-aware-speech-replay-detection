@@ -1,0 +1,114 @@
+\chapter{Baselines and Models on ASVspoof 2019 PA}
+\label{ch:2019pa}
+
+This chapter covers the first two phases of the project. Section~\ref{sec:cqcc} presents a classical baseline on 2017
+V2, and Sections~\ref{sec:lcnn} to \ref{sec:fusion} present models that are trained and evaluated on 2019 PA. All
+results in this chapter use untrimmed audio and single runs, as is common in the literature.
+Chapter~\ref{ch:crosscorpus} shows that several of them are optimistic.
+
+\section{CQCC-GMM on ASVspoof 2017 V2}
+\label{sec:cqcc}
+
+The first baseline is the official ASVspoof system, implemented from scratch. It uses CQCC features with static,
+delta and double-delta coefficients, and one 512-component GMM per class trained with EM on 2017 V2 train. The score is
+the log-likelihood ratio of the two GMMs. This baseline is a reproduction check, not a contribution. It can be seen
+from Table~\ref{tab:cqcc} that our EERs are close to those of the published baseline, which confirms that the feature
+extraction, the scoring and the EER computation are correct. The small difference most likely comes from
+implementation details, such as the utterance-level mean and variance normalisation of the CQCCs and the EM
+initialisation of the GMMs.
+
+\begin{table}[h]
+\centering
+\small
+\caption{CQCC-GMM trained on 2017 V2 train (EER \%, untrimmed audio).}
+\label{tab:cqcc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+System & 2017 V2 Dev & 2017 V2 Eval \\
+\midrule
+Published baseline \citep{delgado2018asvspoof} & 9.06 & 13.74 \\
+Our implementation & 7.61 & 11.77 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+With the silence trimming of Section~\ref{sec:protocol}, the same GMM gives 13.98\% on 2017 V2 Eval. This is the number
+that we use in Chapter~\ref{ch:real}.
+
+\section{LCNN on Constant-Q Spectrograms}
+\label{sec:lcnn}
+
+The next models are trained on 2019 PA, the standard training corpus for replay detection. An LCNN-9 with
+max-feature-map activations is trained for 20 epochs on log-power CQT spectrograms (432 frequency bins, 250 frames;
+Adam with learning rate $10^{-4}$, batch size 128). Its best epoch reaches \textbf{5.45\%} EER on 2019 PA Dev. This
+number is inflated by a padding artefact (Section~\ref{sec:padding}), and the corrected value is 6.61\%.
+
+\section{Layer-wise Probing of WavLM}
+\label{sec:probe}
+
+The original hypothesis of the project is that self-supervised models discard low-level channel cues in their deeper
+layers. To test it, we pass the raw waveforms through a frozen WavLM-Base+ and store, for each of its 13 hidden states
+(the CNN encoder output, called layer 0, and the 12 transformer blocks), the mean and standard deviation over time
+($d = 1536$). A separate linear probe is then trained on each layer.
+
+\begin{table}[h]
+\centering
+\small
+\caption{EER (\%) of linear probes on single WavLM layers (2019 PA Dev, untrimmed).}
+\label{tab:probe}
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccccccccc@{}}
+\toprule
+Layer & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
+\midrule
+EER & 16.70 & \textbf{15.30} & 16.50 & 16.85 & 16.89 & 19.02 & 20.28 & 21.08 & 21.76 & 21.22 & 19.83 & 18.07 & 21.37 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:probe} that the replay information is highest in the earliest layers (layer 1:
+15.30\%) and decreases with depth (layer 12: 21.37\%). The deeper layers become invariant to the channel in order to
+represent phonetic content, so the final layer, which is the default in most speech tasks, is not a good choice for
+replay detection. On their own, however, the pooled WavLM features (15.30\%) are far behind the LCNN (5.45\%).
+
+\section{Fusion of CQT and WavLM Features}
+\label{sec:fusion}
+
+We then combine both inputs. Three architectures combine an LCNN branch on CQT ($d = 256$) with a WavLM branch that
+weights the 13 layers with learnable softmax weights ($d = 256$).
+\begin{itemize}
+  \item \textbf{Early concatenation} concatenates both embeddings and passes them to an MLP.
+  \item \textbf{Gated fusion} balances the two branches with a sigmoid gate for each sample.
+  \item \textbf{Cross-attention} uses the WavLM embedding as the query and the regions of the CQT feature map as the
+        keys and values.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\small
+\caption{EER (\%) on 2019 PA Dev of the single branches and the fusion models (untrimmed, 15 epochs).}
+\label{tab:fusion}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Model & Input & 2019 PA Dev & $\Delta$ vs.\ LCNN \\
+\midrule
+WavLM, layer-1 probe & WavLM & 15.30 & +9.85 \\
+LCNN-9 & CQT & 5.45 & -- \\
+\midrule
+Cross-attention fusion & CQT + WavLM & 4.89 & $-0.56$ \\
+Gated fusion & CQT + WavLM & 4.72 & $-0.73$ \\
+Early concatenation & CQT + WavLM & \textbf{4.59} & $-0.86$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:fusion} that all three fusion models beat both single-input models, the LCNN on
+CQT (5.45\%) and the WavLM probe (15.30\%), and that early concatenation is best at 4.59\%. In-domain, the early WavLM
+layers therefore add information to the CQT features.
+Chapter~\ref{ch:crosscorpus} tests whether this holds on real recordings.

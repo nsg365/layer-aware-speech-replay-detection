@@ -1,0 +1,213 @@
+\chapter{Which Replays Get Through?}
+\label{ch:sasv}
+
+Chapters~\ref{ch:crosscorpus} to \ref{ch:rls} evaluate each replay detector on its own. In practice, a detector works
+behind an ASV system, and a replay succeeds only if both accept it. This chapter therefore evaluates the complete
+system of Figure~\ref{fig:cascade}. Section~\ref{sec:sasvsetup} describes the ASV system and its threshold,
+Section~\ref{sec:scores} shows the score distributions of the detectors, and Sections~\ref{sec:perattack} and
+\ref{sec:othercorpora} report which replays get through each detector.
+
+\section{Setup}
+\label{sec:sasvsetup}
+
+As the ASV system, we use a pretrained ECAPA-TDNN speaker embedding model from SpeechBrain
+\citep{ravanelli2021speechbrain}, which is trained on VoxCeleb \citep{nagrani2017voxceleb,chung2018voxceleb2}, without
+further training. A trial is scored by the cosine similarity between its embedding and the mean embedding of the
+claimed speaker's enrolment clips. Speakers with more than 10 genuine clips are enrolled with 10 of them. Their other
+genuine clips are \emph{target} trials, their replays are \emph{spoof} trials, and other speakers' genuine clips are
+\emph{non-target} trials. This gives 1,058 target, 20,838 non-target and 12,008 spoof trials on 2017 V2 Eval, and
+2,018, 19,062 and 5,306 on ReMASC Eval. On 2019 PA Dev we use the official ASV protocol. Table~\ref{tab:speakers} shows
+that every corpus has enough speakers with both genuine and replayed clips of themselves.
+
+\begin{figure}[h]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 8mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt},
+  io/.style={align=center, inner sep=1pt}, ar/.style={-{Stealth[length=2mm]}, thick}]
+\node[io] (t) {trial\\{\scriptsize claimed speaker}};
+\node[box, fill=asvfill, draw=asvline, right=of t] (asv) {ASV: pretrained ECAPA\\{\scriptsize cosine to enrolment $\geq \theta_{\mathrm{ASV}}$}};
+\node[box, fill=cmfill, draw=cmline, right=of asv] (cm) {CM: ECAPA on WavLM L0--4\\{\scriptsize genuine log-odds $\geq \theta_{\mathrm{CM}}$}};
+\node[io, text=accline, font=\footnotesize\bfseries, right=of cm] (acc) {accept};
+\node[io, text=rejline, font=\footnotesize\bfseries, below=5mm of cm] (rej) {reject};
+\draw[ar] (t) -- (asv); \draw[ar] (asv) -- node[above, font=\scriptsize]{yes} (cm); \draw[ar] (cm) -- node[above, font=\scriptsize]{yes} (acc);
+\draw[ar] (asv.south) |- node[pos=0.25, left, font=\scriptsize]{no} (rej.west); \draw[ar] (cm) -- node[right, font=\scriptsize]{no} (rej);
+\node[io, font=\scriptsize, align=left, right=12mm of rej] {$\theta_{\mathrm{ASV}}$: SV-EER point on held-out ReMASC Core speakers\\$\theta_{\mathrm{CM}}$: 90\% of 2017 V2 Dev genuine clips pass};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{The complete system, in which a trial is accepted only if both the ASV system and the replay detector (CM)
+accept it. No threshold uses test data.}
+\label{fig:cascade}
+\end{figure}
+
+In a deployed system, both thresholds must be fixed before the test data are seen. The ASV threshold is fixed at the
+SV-EER point on the 8 held-out ReMASC Core speakers, and in the cascade a trial is accepted only if the CM also judges
+it genuine. The top of Table~\ref{tab:asv} gives the EER of the ASV system alone.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Speaker verification with and without replay detection. Top: EER (\%) of the ASV system alone for targets
+against non-targets (SV), against replays of the claimed speaker (SPF) and against both (SASV). Bottom: min t-DCF and
+EER (\%) of the complete ASV + CM system with each replay detector (3 seeds).}
+\label{tab:asv}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{3}{c}{min t-DCF} & EER \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}
+Training & 2017 V2 & ReMASC & 2021 trim & 2021 full, 10\% \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{ASV alone, EER (\%)}} \\
+SV-EER & 0.77 & 5.14 & 0.58 & -- \\
+SPF-EER & 35.77 & 39.79 & 41.41 & -- \\
+SASV-EER & 19.20 & 15.16 & 7.41 & -- \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{ASV + CM trained on}} \\
+2019 PA & 0.928 & 0.977 & 0.951 & 50.11 $\pm$ 1.87 \\
+2017 V2 train (90k) & 0.510 & 0.984 & 0.796 & 37.39 $\pm$ 0.24 \\
+ReMASC Core & \textbf{0.369} & \textbf{0.426} & \textbf{0.739} & \textbf{29.97 $\pm$ 0.59} \\
+RLS, simulation only & 0.382 & 0.974 & 0.918 & 40.15 $\pm$ 0.75 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:asv} that the ASV system separates speakers well (SV-EER 0.8--5.1\%), but that it
+cannot separate the claimed speaker from replays of that speaker (SPF-EER 36--41\%). At its threshold, it accepts
+73--91\% of the replays of the claimed speaker and 88--99\% of the real users. In min t-DCF, RLS is close to ReMASC
+training on 2017 V2 (0.382 against 0.369) but hardly better than no detector (1.0) on ReMASC Eval and real 2021 PA. On
+a random 10\% of the full 2021 PA evaluation set (all six distances), RLS lies between the 2019 PA and 2017 V2
+detectors and far behind ReMASC training at every distance except D1, where it is close to the 2017 V2 detector.
+
+\section{Score Distributions}
+\label{sec:scores}
+
+Figure~\ref{fig:scores} shows the share of genuine and replayed clips per score bin for the detectors trained on 2019
+PA, 2017 V2 train and ReMASC Core (one row each) on 2019 PA Dev, 2017 V2 Eval and ReMASC Eval (one column each). The
+less the two classes overlap, the lower the EER.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/score_distributions.png}
+  \caption{Score distributions of genuine (filled) and replayed (outline) clips for the detectors trained on 2019 PA,
+  2017 V2 train and ReMASC Core (seed 0 each) on 2019 PA Dev, 2017 V2 Eval and ReMASC Eval. The share axis is
+  logarithmic.}
+  \label{fig:scores}
+\end{figure}
+
+It can be seen from Figure~\ref{fig:scores} that the 2019 PA detector separates the two classes on its own corpus, but
+that on both real corpora the replay scores move on top of the genuine ones. The 2017 V2 detector gives almost binary
+scores. On 2017 V2 Eval it scores all genuine clips as genuine, but also a large share of the replays, so it is
+confidently wrong on replay devices that it has not seen. The ReMASC detector gives most replays a confident replay
+score and most genuine clips a confident genuine score on both real corpora, with a thin overlap in between.
+
+\section{Per Attack Condition on 2017 V2}
+\label{sec:perattack}
+
+The threshold of each CM is set so that 90\% of 2017 V2 Dev genuine clips pass. Figure~\ref{fig:sweep} shows the
+replays and real users accepted on 2017 V2 Eval as this threshold varies. It can be seen that the RLS and ReMASC curves
+nearly coincide over the whole range, that the 2017 V2 detector (90,000 examples) lies above them, and that the 2019
+PA detector lies far above. Table~\ref{tab:sasv2017} lists the accepted replays by playback device at the Dev-90\%
+threshold, where the three transferring detectors keep 90--95\% of the real users.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figures/sweep_2017.pdf}
+  \caption{Replays and real users accepted by the complete system on 2017 V2 Eval as the CM threshold varies (ASV
+  threshold fixed). Markers: CM thresholds passing 90\% (circle) and 95\% (square) of 2017 V2 Dev genuine clips.}
+  \label{fig:sweep}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Replays of the claimed speaker accepted by the complete system on 2017 V2 Eval (\%), by playback-device
+group, and real users accepted (3 seeds). ASV: the ASV system alone; other columns: ASV + CM trained on 2019 PA, 2017
+V2 train (2017), ReMASC Core (ReM.) or RLS. Groups (2017 V2 codes): monitors P03, 04, 07, 09, 15, 22, 25; PC speakers
+P12, 14, 17, 19; built-in (laptop, tablet, phone) P08, 10, 11, 16, 18, 20, 21; headphones P05, 26; line output P13,
+23, 24.}
+\label{tab:sasv2017}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrccccc@{}}
+\toprule
+Playback device & Trials & ASV & 2019 PA & 2017 & ReM. & RLS \\
+\midrule
+Studio monitors & 4,497 & 98.7 & 63.2 & 63.7 & 26.6 & 30.0 \\
+PC speakers & 1,752 & 97.1 & 64.2 & 1.4 & 0.4 & 10.2 \\
+Built-in speakers & 4,428 & 77.4 & 47.0 & 2.3 & 4.0 & 11.1 \\
+Headphones & 788 & 97.1 & 79.3 & 74.0 & 75.6 & 63.2 \\
+Line output & 543 & 99.5 & 82.9 & 93.6 & 85.9 & 88.9 \\
+\midrule
+All replays & 12,008 & 90.5 & 59.3 & 34.0 & 20.4 & 25.0 \\
+\emph{Real users accepted} & 1,058 & 99.4 & 83.9 & 90.1 & 91.0 & 94.0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It is seen from Table~\ref{tab:sasv2017} that nine in ten replays get through without a CM, and that between a fifth
+(ReMASC) and three fifths (2019 PA) get through with one. Every detector except the 2019 PA one catches at least 89\%
+of the replays through built-in and cheap PC speakers, and studio monitors are hard for the 2017 V2 detector, whose
+training data contain none. Line-output replays and most headphone replays get past every detector (83--94\% and
+63--79\% accepted). The estimated response of the headphones in 2017 V2 has no bass roll-off
+(Figure~\ref{fig:responses}, dashed), which suggests that these detectors respond to the colouring of the loudspeakers
+they are trained on, not to replay as such.
+
+\section{Other Corpora}
+\label{sec:othercorpora}
+
+Table~\ref{tab:sasvother} applies the same thresholds to ReMASC Eval and to the real 2021 PA hidden subset.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Replays accepted by the complete system (\%) on ReMASC Eval, by playback device, and on the real 2021 PA
+hidden subset, by attacker-to-talker distance and replay-device quality, with real users accepted (3 seeds). Columns as
+in Table~\ref{tab:sasv2017}.}
+\label{tab:sasvother}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & ASV & 2019 PA & 2017 & ReM. & RLS \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{ReMASC Eval, playback device}} \\
+ATH-AD700X headphones & 89.6 & 68.4 & 4.4 & 8.8 & 81.2 \\
+iPod Touch & 66.7 & 41.5 & 1.4 & 5.2 & 60.4 \\
+Sony SRS-X11 & 70.2 & 56.5 & 2.4 & 1.5 & 48.4 \\
+Sony SRS-X5 & 70.5 & 59.5 & 1.2 & 2.0 & 55.7 \\
+Vehicle speaker & 72.3 & 69.6 & 0.9 & 6.5 & 61.9 \\
+All ReMASC Eval replays & 73.6 & 58.2 & 2.1 & 4.2 & 60.2 \\
+\emph{Real users accepted} & 88.2 & 83.6 & 32.2 & 80.9 & 82.9 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{2021 PA, real (trimmed) hidden subset}} \\
+Attacker distance 1.5~m (c2) & 97.0 & 75.8 & 5.0 & 1.5 & 21.1 \\
+Attacker distance 1.0~m (c3) & 99.0 & 48.0 & 9.0 & 1.9 & 20.9 \\
+Attacker distance 0.5~m (c4) & 99.4 & 50.1 & 10.8 & 4.6 & 18.4 \\
+Replay device, low quality (s2) & 98.7 & 58.1 & 8.0 & 1.3 & 19.1 \\
+Replay device, medium (s3) & 98.6 & 51.7 & 8.3 & 1.6 & 17.5 \\
+Replay device, high (s4) & 98.2 & 63.1 & 8.6 & 5.3 & 23.6 \\
+All 2021 PA real replays & 98.5 & 57.6 & 8.3 & 2.7 & 20.1 \\
+\emph{Real users accepted} & 99.8 & 69.0 & 42.6 & 50.8 & 44.3 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:sasvother} that the same thresholds do not give matched operating points on the
+other corpora. On ReMASC Eval, the ReMASC detector catches every condition while keeping 80.9\% of the real users. The
+RLS detector, at a similar 82.9\%, lets 60\% of the replays through, most of all the headphone replays (81.2\%), and
+the 2017 V2 detector blocks almost everything, real users included. On the real 2021 PA subset, every detector rejects
+31--57\% of the real users. There, the genuine talker is itself a high-quality loudspeaker playing VCTK speech
+\citep{liu2023asvspoof}, so the genuine clips also carry loudspeaker colouring, which fits detectors that respond to
+that colouring. At such different real-user rates, conditions can be compared only within a detector. For the 2019 PA
+and 2017 V2 detectors, the attacker's distance changes the acceptance more than the replay device does, whereas for the
+ReMASC and RLS detectors it changes the acceptance less. The high-quality replay device lets the most replays through
+for every detector.
+
+\section{Summary}
+
+A pretrained ASV system accepts most replays of the claimed speaker, so the replay detector decides the security of
+the system. With every threshold fixed without test data, the ReMASC and RLS detectors stop 75--80\% of the replays
+on 2017 V2 while keeping 91--94\% of the real users. Line-output and most headphone replays get past every detector,
+which suggests that the detectors respond to the colouring of the loudspeakers they are trained on.

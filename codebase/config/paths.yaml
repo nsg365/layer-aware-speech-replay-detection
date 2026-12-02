@@ -1,0 +1,19 @@
+# ASVspoof 2017 V2 dataset paths and output directories
+# All paths relative to the BTP project root
+
+dataset:
+  root: ".."                          # Relative to codebase/
+  train_audio: "../ASVspoof2017_V2_train"
+  dev_audio: "../ASVspoof2017_V2_dev"
+  eval_audio: "../ASVspoof2017_V2_eval"
+  train_protocol: "../protocol_V2/ASVspoof2017_V2_train.trn.txt"
+  dev_protocol: "../protocol_V2/ASVspoof2017_V2_dev.trl.txt"
+  eval_protocol: "../protocol_V2/ASVspoof2017_V2_eval.trl.txt"
+
+outputs:
+  root: "outputs"
+  cqcc_cache: "outputs/cqcc_cache"     # Pre-extracted CQCC .npy files
+  gmm_models: "outputs/gmm"           # Saved GMM models (joblib)
+  scores: "outputs/scores"            # Score CSVs
+  plots: "outputs/plots"              # DET curves, score distributions
+  checkpoints: "outputs/checkpoints"  # NN model checkpoints

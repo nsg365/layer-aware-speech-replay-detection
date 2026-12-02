@@ -1,0 +1,99 @@
+\chapter{Background and Related Work}
+\label{ch:background}
+
+\section{Spoofing Attacks on Speaker Verification}
+
+Spoofing attacks on ASV fall into four groups: impersonation by another person, text-to-speech (TTS), voice
+conversion (VC) and replay. ASV systems are fairly robust to human impersonation. TTS and VC need target speech and
+trained models. Replay needs only a recording of the target and a loudspeaker, which makes it the most practical attack.
+The ASVspoof challenges track these attacks: ASVspoof 2015 covered TTS and VC, ASVspoof 2017 replay
+\citep{kinnunen2017asvspoof,delgado2018asvspoof}, ASVspoof 2019 both logical access (TTS, VC) and physical access
+(replay) \citep{todisco2019asvspoof,wang2020asvspoof}, ASVspoof 2021 added real replay recordings and deepfakes
+\citep{liu2023asvspoof}, and ASVspoof 5 includes an SASV track \citep{wang2024asvspoof5}.
+
+\section{What a Replay Does to the Signal}
+\label{sec:signalmodel}
+
+A genuine utterance reaches the ASV microphone through one acoustic path. A replay passes through two: the
+attacker's recording chain, and then a loudspeaker, a second room and the ASV microphone. In the frequency domain,
+\begin{equation}
+Y_{\text{replay}}(f) = S(f)\, H_{\text{mic}_1}(f)\, H_{\text{spk}}(f)\, H_{\text{room}_2}(f)\, H_{\text{mic}_2}(f) + N(f),
+\end{equation}
+where $S(f)$ is the speech as it reaches the attacker's microphone, $H_{\text{mic}_1}$ the attacker's recorder,
+$H_{\text{spk}}$ the playback loudspeaker, $H_{\text{room}_2}$ the room in which the replay happens,
+$H_{\text{mic}_2}$ the ASV microphone and $N(f)$ added noise. The literature lists the following replay artefacts:
+\begin{itemize}
+  \item \textbf{Loudspeaker colouring:} small loudspeakers cannot reproduce low frequencies (bass roll-off, often below
+        100--500~Hz), and enclosures and drivers add resonances and a treble roll-off.
+  \item \textbf{Non-linear distortion}, especially at high volume.
+  \item \textbf{A second room} with its own reverberation, and additional noise.
+  \item \textbf{Bandwidth limits and coding} in the recording and playback devices.
+\end{itemize}
+Figure~\ref{fig:spectrogram} shows one 2017 V2 phrase before and after replay. This project asks which of these cues
+the detectors actually learn, and Chapters~\ref{ch:real} and \ref{ch:rls} show that it is mainly the loudspeaker
+term $H_{\text{spk}}$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/spectrogram_comparison_M0002_S05.png}
+  \caption{One ASVspoof 2017 V2 phrase, genuine (left) and replayed (right): waveforms, spectrograms, power spectra
+  and their difference.}
+  \label{fig:spectrogram}
+\end{figure}
+
+\section{Replay Detectors}
+
+\paragraph{Spectral features with GMMs.} Constant-Q cepstral coefficients (CQCC) \citep{todisco2017cqcc} use a
+constant-Q transform with geometrically spaced frequency bins. With one Gaussian mixture model (GMM) per class, they
+are the official ASVspoof 2017 and 2019 baseline.
+
+\paragraph{CNNs on spectrograms.} The light CNN (LCNN) \citep{lavrentyeva2017lcnn} uses max-feature-map activations on
+log-power spectrograms and was the best single system in ASVspoof 2017.
+
+\paragraph{Raw-waveform models.} AASIST \citep{jung2022aasist} learns its features from the raw waveform with
+spectro-temporal graph attention, and is a standard baseline in recent challenges.
+
+\paragraph{Self-supervised front-ends.} Self-supervised models such as wav2vec 2.0 and WavLM \citep{chen2022wavlm} are
+pretrained on large amounts of unlabelled speech and are now common front-ends for spoofing detection
+\citep{wang2022ssl,tak2022wav2vec}. Layer-wise analyses show that their early layers keep more acoustic detail and
+their later layers more phonetic and word-level information \citep{pasad2021layerwise}.
+
+\paragraph{Utterance-level back-ends.} ECAPA-TDNN \citep{desplanques2020ecapa}, developed for speaker verification,
+combines dilated 1-D convolutions, squeeze-excitation and attentive statistics pooling into one utterance-level
+embedding. SpeechBrain \citep{ravanelli2021speechbrain} provides a standard implementation.
+
+\section{Simulated Replays and Data Augmentation}
+
+ASVspoof 2019 PA builds its replays offline from 40 measured loudspeakers, which are modelled as Hammerstein systems
+(a memoryless non-linearity followed by a linear filter), sorted into three quality classes, and placed in rooms
+simulated with Roomsimove \citep{roomsimove,wang2020asvspoof}. The best quality class is ``a hypothetical, entirely
+linear, full bandwidth loudspeaker''. RawBoost \citep{tak2022rawboost} adds random convolutive, impulsive and additive
+noise to raw waveforms as augmentation. \citet{neri2025acoustic} train multi-channel detectors on simulation alone and
+test them on ReMASC, \citet{go2023pretraining} pre-train on replays simulated by chaining room impulse responses,
+\citet{cai2017countermeasures} simulate replays from genuine audio with a parametric reverberator, and
+\citet{shim2020selfsupervised} pre-train on whether two segments share an acoustic configuration.
+
+\section{Shortcut Learning}
+
+A model can learn a \emph{shortcut}, a cue that separates the classes in the training data but does not hold outside
+it \citep{geirhos2020shortcut}. Known shortcuts in spoofing detection include silence and other artefacts in ASVspoof
+2017 \citep{chettri2020artefacts}, leading silence in ASVspoof 2019 LA \citep{muller2021silence} and trailing silence
+in 2019 PA \citep{chettri2019ensemble}. \citet{chettri2021dataquality} relate cross-corpus performance to data
+quality.
+
+\section{Domain Adaptation}
+
+When labelled data of the target domain are missing, domain adaptation tries to make a model's features invariant to
+the domain. Gradient reversal \citep{ganin2015grl} trains a domain classifier on the embedding through a layer that
+flips its gradient, so the encoder learns to remove domain information. The mean teacher
+\citep{tarvainen2017meanteacher,french2018selfensembling} keeps an exponential moving average of the model as a
+teacher and trains the student to agree with it on unlabelled target data. \citet{wang2019dat} apply adversarial
+training to cross-corpus replay detection.
+
+\section{Spoofing-Aware Speaker Verification}
+
+A replay detector is not used alone: it protects an ASV system. The t-DCF \citep{kinnunen2018tdcf} measures the cost of
+a CM in tandem with a fixed ASV system, and the SASV challenge \citep{jung2022sasv} evaluates combined systems with
+three equal error rates (SV-EER, SPF-EER and SASV-EER, defined in Section~\ref{sec:metrics}). These benchmarks focus
+on synthetic and converted speech rather than on replay. Replay is also a threat to deepfake detectors: synthetic
+speech that is played through a loudspeaker and re-recorded evades them \citep{muller2025replay,zhang2026echofake}.

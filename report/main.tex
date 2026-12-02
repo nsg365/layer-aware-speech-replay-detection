@@ -1,0 +1,114 @@
+% BTP report (7th semester): the whole project, August to the paper.
+% Compile with pdfLaTeX + BibTeX (Overleaf: upload this folder, main.tex as the main file).
+% Numbers: early chapters from reports/ (weekly reports 1-4); Chapters 6-9 from the final paper.
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[hidelinks]{hyperref}
+
+\setstretch{1.15}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\definecolor{spkfill}{HTML}{DCE9F7}\definecolor{spkline}{HTML}{2B5C8A}
+\definecolor{asvfill}{HTML}{F6E7CF}\definecolor{asvline}{HTML}{8A5A1C}
+\definecolor{cmfill}{HTML}{E3F0E1}\definecolor{cmline}{HTML}{3C6E3A}
+\definecolor{accline}{HTML}{2E6B2C}\definecolor{rejline}{HTML}{A23B2A}
+
+\newcommand{\pp}{\,pp}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\LARGE\bfseries What Replay Detectors Really Learn:\\[2mm] Playback-Device Colouring Across Corpora\par}
+\vspace{1cm}
+{\large B.Tech Project Report (7th Semester)\par}
+\vspace{1.5cm}
+{\large Submitted by\par}
+\vspace{2mm}
+{\Large Nihar Sagar\par}
+{\large Roll No.: EE23BT023\par}
+\vspace{1.5cm}
+{\large Under the guidance of\par}
+\vspace{2mm}
+{\Large Prof.\ Dileep A.\,D.\ (Mentor)\par}
+\vspace{1mm}
+{\Large Prof.\ Gopal Krishna Kamath M.\ (Co-mentor)\par}
+\vfill
+{\large Department of Electrical, Electronics and Communication Engineering\\
+Indian Institute of Technology Dharwad\par}
+\vspace{5mm}
+{\large November 2026\par}
+\end{titlepage}
+
+% ---------------------------------------------------------------- front matter
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+Replay attacks play a recording of the target speaker to a speaker verification (ASV) system. Since the recording
+carries the right voice, the ASV system accepts it, and a separate replay detector has to catch it. Replay detectors
+trained on one corpus often fail on recordings from devices they have not seen. This report studies why this happens
+and what replay detectors learn from their training replays.
+
+The project starts with models that fuse self-supervised WavLM features and constant-Q spectral features on the
+simulated ASVspoof 2019 PA corpus. The fusion models give the best in-domain results, but every model trained on 2019
+PA fails on the real ASVspoof 2017 V2 corpus (40--50\% EER). Two artefacts of 2019 PA, a padding artefact and trailing
+silence, explain most of the in-domain accuracy and none of the transfer. Changes to the model and its training, such
+as an ECAPA-TDNN back-end, multi-resolution processing, gradient reversal and a mean teacher, do not close the gap
+either.
+
+Changing the training data does. An ECAPA-TDNN on early WavLM layers trained on the real, device-diverse ReMASC corpus
+reaches 15.2\% EER on 2017 V2 Eval without any 2017 data, which is better than training on 2017 V2's own training set.
+A controlled ablation of 135 runs shows that transfer depends on which playback devices are in training, not how many,
+and that the near-flat replays of 2019 PA alone reproduce its failure. We therefore hypothesise that a replay detector
+learns the playback-device colouring of its training replays. To test this hypothesis, we propose random loudspeaker
+simulation (RLS), which turns genuine speech into training replays through randomly generated loudspeakers. On 2017
+V2, RLS reaches 14.2\% EER, which is not significantly different from training on real replays, whereas a random filter
+of the same strength is 16.2 percentage points worse. On ReMASC and real ASVspoof 2021 PA, real-replay training stays
+ahead of RLS. Finally, we evaluate a complete ASV and replay-detection system with every threshold fixed without test
+data, and show that line-output and most headphone replays get past every detector.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/01_introduction}
+\input{chapters/02_background}
+\input{chapters/03_data_setup}
+\input{chapters/04_phase_2019pa}
+\input{chapters/05_cross_corpus}
+\input{chapters/06_real_replays}
+\input{chapters/07_rls}
+\input{chapters/08_sasv}
+\input{chapters/09_discussion}
+\input{chapters/10_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{chapters/appendix}
+
+\end{document}

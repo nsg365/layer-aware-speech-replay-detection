@@ -1,0 +1,311 @@
+\chapter{Random Loudspeaker Simulation}
+\label{ch:rls}
+
+Chapters~\ref{ch:crosscorpus} and \ref{ch:real} show that simulated 2019 PA replays do not transfer, whereas real
+replays transfer according to their playback devices. This chapter proposes random loudspeaker simulation (RLS), which
+creates training replays with random loudspeaker colouring from genuine speech alone, and uses it to test the hypothesis
+of Section~\ref{sec:quality}. Section~\ref{sec:rlsmethod} describes the method, and Sections~\ref{sec:rlsreal} to
+\ref{sec:replaydf} present the results.
+
+\section{Method}
+\label{sec:rlsmethod}
+
+RLS turns a genuine clip into a training replay by passing it through a randomly generated loudspeaker and,
+optionally, a second room and microphone (Figure~\ref{fig:rls} and Algorithm~\ref{alg:rls}). The loudspeaker is a
+Hammerstein system, as are 2019 PA's loudspeaker models \citep{wang2020asvspoof}. It consists of a memoryless
+non-linearity (soft clipping or a polynomial) followed by a linear response. The linear response has Butterworth bass
+and treble roll-offs and 2--5 peaking resonances (RBJ biquads \citep{rbj}), and it is applied as one minimum-phase
+filter. The second hop is a synthetic room impulse response, a mild microphone response and noise. A new loudspeaker is
+drawn for every replay.
+
+Two controls keep the simulation from creating its own shortcuts. First, the room--microphone channel is also applied,
+with probability 0.5, to every training clip of either class, so that the second hop alone does not separate the
+classes. Second, every processed clip is scaled back to its original RMS level, so that the level does not separate
+them either. All ranges are fixed once, before the first result.
+
+\begin{figure}[h]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 4mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt},
+  io/.style={align=center, inner sep=1pt}, spk/.style={fill=spkfill, draw=spkline},
+  ar/.style={-{Stealth[length=2mm]}, thick}]
+\node[io] (g) {genuine\\clip $x$};
+\node[box, spk, right=of g] (nl) {non-linearity\\{\scriptsize soft clip or polynomial}};
+\node[box, spk, right=4mm of nl] (lin) {linear response\\{\scriptsize roll-offs + 2--5 resonances}};
+\node[draw=spkline, dashed, rounded corners=3pt, inner sep=3pt, fit=(nl)(lin), label={[font=\scriptsize, text=spkline]above:random loudspeaker, new for every clip}] {};
+\node[box, dashed, fill=black!6, right=of lin] (hop) {room + microphone\\{\scriptsize also on genuine clips ($p = 0.5$)}};
+\node[box, fill=black!6, right=of hop] (rms) {rescale to\\RMS of $x$};
+\node[io, right=of rms] (r) {pseudo-\\replay};
+\draw[ar] (g) -- (nl); \draw[ar] (nl) -- (lin); \draw[ar] (lin) -- (hop); \draw[ar] (hop) -- (rms); \draw[ar] (rms) -- (r);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Random loudspeaker simulation, which turns a genuine training clip into a pseudo-replay. The dashed box is the
+optional second hop.}
+\label{fig:rls}
+\end{figure}
+
+\begin{algorithm}[h]
+\small
+\KwIn{genuine clip $x$ (16~kHz); parts to apply $\subseteq$ \{non-linearity, linear response, second hop\}}
+\textbf{Draw a random loudspeaker:} bass cut-off $f_b \sim \mathrm{LogU}(80, 500)$~Hz of order $n_b \in \{2, 4\}$;
+treble cut-off $f_t \sim \mathrm{U}(4, 7.8)$~kHz of order $n_t \in \{1, 2\}$; $K \in \{2, \dots, 5\}$ resonances with
+centre $f_k \sim \mathrm{LogU}(200, 6000)$~Hz, gain $G_k \sim \mathrm{U}(-12, 12)$~dB and quality factor
+$Q_k \sim \mathrm{LogU}(1, 5)$\;
+$y \leftarrow x$\;
+\If{non-linearity}{
+  scale $y$ to a random peak $\mathrm{U}(0.5, 1)$ and apply, with equal probability, soft clipping
+  $\phi(u) = \tanh(gu)/\tanh(g)$ with $g \sim \mathrm{LogU}(1, 10)$, or a polynomial $\phi(u) = u + a_2u^2 + a_3u^3$
+  with $a_2, a_3 \sim \mathrm{U}(-0.3, 0.3)$\;
+}
+\If{linear response}{
+  $|H(f)| = B(f)\,T(f)\prod_{k=1}^{K}|P_k(f)|$, with bass roll-off $B(f) = (1 + (f_b/f)^{2n_b})^{-1/2}$, treble
+  roll-off $T(f) = (1 + (f/f_t)^{2n_t})^{-1/2}$, and $P_k$ the RBJ peaking filter $(f_k, G_k, Q_k)$\;
+  $y \leftarrow y * h$, where $h$ is the minimum-phase filter with magnitude response $|H|$\;
+}
+\If{second hop}{
+  convolve $y$ with a synthetic room impulse response ($T_{60} \sim \mathrm{U}(0.15, 0.7)$~s, direct-to-reverberant
+  ratio $\sim \mathrm{U}(0, 12)$~dB), apply a random microphone response (as the linear response, with milder ranges)
+  and add white noise at $\mathrm{U}(20, 45)$~dB SNR\;
+}
+\Return{$y \cdot \mathrm{rms}(x) / \mathrm{rms}(y)$}
+\caption{One RLS pseudo-replay of a genuine clip $x$. U and LogU are uniform and log-uniform distributions.}
+\label{alg:rls}
+\end{algorithm}
+
+Figure~\ref{fig:responses} shows 50 random RLS loudspeakers next to the estimated responses of ReMASC's playback
+devices. The real responses are estimated as the difference between the mean log-power spectra of replayed and genuine
+clips within each environment--recorder cell, averaged over cells. It can be seen that no ReMASC device has the
+roll-off below 200~Hz that most simulated loudspeakers have, and that the headphones and the iPod rise above 3~kHz.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/rls_responses.pdf}
+  \caption{Frequency responses of 50 random RLS loudspeakers (grey), the five ReMASC playback devices and the 2017 V2
+  Eval headphone group (dashed), with the bass cut-off ranges of the RLS variants. Each curve is shifted to 0~dB mean
+  over 300--3400~Hz.}
+  \label{fig:responses}
+\end{figure}
+
+We train the main model in two settings. In the \textbf{simulation only} setting, the training data are the 5,400
+genuine clips of 2019 PA train and one RLS replay of each. No recorded or 2019 PA replay is used, and since there are no
+replays for model selection, we keep the final epoch (30 epochs, 322,560 examples). In the \textbf{added} setting, one
+RLS replay per genuine clip is added to all of 2019 PA train, and the epoch is selected on 2019 PA Dev.
+
+\section{Comparison with Real Replays}
+\label{sec:rlsreal}
+
+Table~\ref{tab:rls} lists the EER of the main model trained on RLS replays, on parts of RLS and on control filters.
+For reference, it also gives the EER of the same model trained on 2019 PA, on each of its quality classes, and on the
+real replays of ReMASC Core and 2017 V2. The last two columns give the difference on 2017 V2 Eval from full RLS and from
+the linear response alone.
+
+\begin{table}[t]
+\centering
+\small
+\caption{EER (\%) of the main model trained on RLS replays, on parts of RLS and on control filters, with 2019 PA, its
+quality classes and real replays as references (mean of 3 seeds; the 2017 V2 references are trained on 360,000
+examples). Indented rows replace the linear response by one of its parts or by a control. Dev.: median deviation of the
+linear filter from flat (mean $|$dB$|$, 300--7000~Hz; in parentheses 80--7000~Hz). $\Delta$: difference on 2017 V2 Eval
+from full RLS or from the linear response alone (pp; * significant).}
+\label{tab:rls}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Training data & 2017 V2 Eval & ReMASC Eval & 2021 PA trim & Dev.\ (dB) & $\Delta$ vs.\ full RLS & $\Delta$ vs.\ linear only \\
+\midrule
+Reference: 2019 PA (its simulated replays) & 35.21 & 37.46 & 46.26 & & +21.1* & \\
+\quad perfect-quality (A) replays only & 34.80 & 36.49 & 57.87 & & +20.7* & \\
+\quad high-quality (B) replays only & 23.22 & 32.75 & 39.76 & & +9.1* & \\
+\quad low-quality (C) replays only & 22.16 & 30.06 & 38.76 & & +8.0* & \\
+Reference: ReMASC Core (real loudspeakers) & 15.20 & 14.47 & 25.74 & & +1.1 & \\
+Reference: 2017 V2 train & 21.89 & 36.59 & 28.70 & & +7.7* & \\
+Reference: 2017 V2 train + dev & 9.84 & 34.83 & 32.36 & & $-4.3$ & \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Simulation only: what the simulated replay contains}} \\
+Second hop only (control: no loudspeaker) & 37.77 & 40.76 & 41.12 & 0 & +23.6* & \\
+Loudspeaker non-linearity only & 47.63 & 46.91 & 45.05 & 0 & +33.5* & \\
+Loudspeaker linear response only & 16.95 & 36.86 & 46.82 & 2.34 (4.59) & +2.8 & \\
+\quad bass roll-off only & 23.18 & 46.57 & 54.19 & 0.06 & +9.0* & +6.2* \\
+\quad treble roll-off only & 46.44 & 45.63 & 48.42 & 0.74 & +32.3* & +29.5* \\
+\quad resonances only & 29.17 & 38.09 & 44.84 & 2.10 & +15.0* & +12.2* \\
+\quad control: first-order high-pass & 32.85 & 54.00 & 56.12 & 0.32 & +18.7* & +15.9* \\
+\quad control: spline filter, matched deviation & 33.10 & 38.37 & 47.37 & 2.34 & +18.9* & +16.2* \\
+\quad control: spline, matched over 80--7000~Hz & 30.61 & 43.50 & 43.79 & (4.59) & +16.5* & +13.7* \\
+Linear response + non-linearity & 14.62 & 35.55 & 41.17 & 2.34 & +0.5 & \\
+\textbf{Full RLS (+ second hop)} & \textbf{14.15} & \textbf{34.27} & \textbf{36.08} & 2.34 & & \\
+RawBoost instead of the loudspeaker & 36.68 & 50.72 & 37.88 & 5.32 & +22.5* & \\
+Small-loudspeaker ranges only & 30.87 & 41.82 & 36.43 & 2.33 & +16.7* & \\
+Large-loudspeaker ranges only & 30.03 & 35.40 & 48.29 & 1.22 & +15.9* & \\
+\midrule
+2019 PA + RawBoost augmentation & 27.66 & 28.20 & 44.68 & & +13.5* & \\
+2019 PA + RLS (added) & 32.66 & 38.10 & 39.96 & & +18.5* & \\
+ReMASC Core + RLS (added) & 14.00 & 13.66 & 26.74 & & $-0.2$ & \\
+\midrule
+Simulation only from ReMASC Core genuine clips & 19.88 & 33.81 & 31.68 & 2.34 & +5.7* & \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:rls} that, on 2017 V2, simulated replays are not significantly worse than real ones.
+Trained on simulated replays only, the detector reaches 14.2\% EER on 2017 V2 Eval, against 35.2\% with 2019 PA's own
+simulated replays. This is not significantly different from training on real ReMASC replays (15.2\%), and it is
+significantly better than training on 2017 V2 train with the same model and budget (21.9\%). Only 2017 V2 train and dev
+together give a lower error (9.8\%, not significantly). RLS also beats the best of 2019 PA's quality classes, the
+low-quality replays alone, by 8.0\pp\ (95\% CI $[+1.5, +15.7]$), without a replay corpus or quality labels.
+
+RLS also helps the baselines. With AASIST, RLS gives 24.69\% on 2017 V2 Eval against 27.76\% for 2019 PA, and with the
+LCNN 37.39\% against 40.99\%. With both models, RLS is never significantly worse than 2019 PA training, and the LCNN
+gains 13.2\pp\ on real 2021 PA (39.39\% against 52.57\%).
+
+\section{Parts of the Simulation}
+\label{sec:rlsparts}
+
+The middle part of Table~\ref{tab:rls} shows that the linear response carries most of the effect and that its shape
+matters. The second hop alone (a room and a microphone without a loudspeaker) is no better than 2019 PA, and the
+non-linearity alone is useless, whereas the linear response alone is not significantly worse than full RLS. Each part
+of the linear response alone is significantly worse than the whole. Detectors trained on the bass roll-off alone or on
+a first-order high-pass fall to chance or below on ReMASC and 2021 PA, as if missing bass meant replay.
+
+This raises the question of whether the loudspeaker-like shape matters or only how strongly the replays are coloured.
+To answer it, we replace the linear response with a random smooth filter, a cubic spline in log-frequency through 6--10
+random knots at least 1/7 octave apart, applied as a minimum-phase filter and scaled to the same deviation from flat.
+This control is 16.2\pp\ worse than the linear response (95\% CI $[+4.9, +28.1]$, $p = 0.002$). It is still 13.7\pp\
+worse ($p = 0.010$) when matched over 80--7000~Hz, a band that includes the bass roll-off. Both results meet the
+criterion fixed before the runs (at least 5\pp\ worse and significant), so on 2017 V2 the loudspeaker-like shape
+matters, not only the strength of the colouring. On ReMASC Eval, the controls are not significantly different from the
+linear response.
+
+\paragraph{RawBoost.} When RawBoost \citep{tak2022rawboost} is used in place of the loudspeaker, it is no better than
+2019 PA. As augmentation of 2019 PA, which is its intended use, it is not significantly different from adding RLS on
+2017 V2. It is better than RLS on ReMASC Eval and worse on real 2021 PA.
+
+\section{Breadth of the Ranges and Number of Loudspeakers}
+\label{sec:ranges}
+
+The breadth of the ranges decides which devices are caught. Ranges restricted to small loudspeakers (bass cut-off
+250--600~Hz) or to large ones (40--120~Hz) raise the 2017 V2 error to about 30\%. Table~\ref{tab:rlsgroups} gives
+their EER per playback-device group of 2017 V2 Eval.
+
+\begin{table}[h]
+\centering
+\small
+\caption{EER (\%) on 2017 V2 Eval per playback-device group for RLS with different ranges (3 seeds).}
+\label{tab:rlsgroups}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+RLS ranges & Monitors & PC speakers & Built-in & Headphones & Line out \\
+\midrule
+Small loudspeakers & 50.3 & 7.0 & \textbf{5.2} & 37.1 & 53.2 \\
+Large loudspeakers & 18.9 & 21.5 & 39.3 & 34.6 & 36.4 \\
+Full ranges & \textbf{14.4} & 7.6 & 9.5 & \textbf{26.4} & 40.3 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:rlsgroups} that the small variant catches built-in speakers significantly better
+than full RLS but misses studio monitors, and that the large variant does the reverse. Only the full ranges cover both.
+This is the same split between device types that Table~\ref{tab:groups} shows for real devices.
+
+Drawing a new loudspeaker for every clip also matters. Table~\ref{tab:kloud} gives the EER when the replays are drawn
+from a fixed set of $K$ loudspeakers.
+
+\begin{table}[h]
+\centering
+\small
+\caption{EER (\%) on 2017 V2 Eval with a fixed set of $K$ random loudspeakers (mean of 3 seeds).}
+\label{tab:kloud}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$K$ & 1 & 2 & 4 & 8 & 16 & 64 & 256 & new per clip \\
+\midrule
+EER & 36.00 & 33.31 & 24.40 & 21.83 & 19.53 & 16.20 & 15.15 & 14.15 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:kloud} that the error falls steadily from 36.0\% for one loudspeaker to 15.2\% for
+256, and that a new loudspeaker for every clip is lowest.
+
+\paragraph{Variations of the ranges.} The result is not tuned to the ranges, and no variation reaches ReMASC training
+on ReMASC Eval. With each range halved or doubled in width (settings fixed before the runs), the 2017 V2 error changes
+by less than 1\pp, except for halved bass and resonance ranges (+3.1 and +3.9\pp, of which only the latter is
+significant). Moving half of the loudspeakers towards the detector's current worst case by two gradient steps lowers
+the ReMASC Eval error by 2.7\pp\ but raises the real 2021 PA error by 3.4\pp. Widening the ranges towards the estimated
+ReMASC responses (bass down to 40~Hz and a treble rise of up to 10~dB), which uses knowledge of ReMASC, makes both
+ReMASC Eval and 2017 V2 significantly worse. Measured responses of 515 over-ear headphones (AutoEq \citep{autoeq};
+test-corpus models excluded) catch ReMASC's headphone replays better but are worse overall. Using all 13 WavLM layers
+instead of layers 0--4 is 2.8\pp\ worse on 2017 V2 ($p < 0.002$).
+
+\section{Where RLS Falls Short}
+\label{sec:rlsfails}
+
+It can be seen from Table~\ref{tab:rls} that RLS is not significantly better than 2019 PA on ReMASC Eval (34.27\%
+against 37.46\%), and that on real 2021 PA it is better (36.08\% against 46.26\%) but far behind ReMASC training
+(25.74\%). The ReMASC gap does not come from the text-to-speech speaker of Section~\ref{sec:tts}. Without those
+replays, ReMASC training reaches 8.7\%, while RLS stays at 32.9\% (2019 PA: 32.6\%). It does not come from the speech
+either. Pseudo-replays made from ReMASC Core's own genuine clips leave ReMASC Eval at 33.8\%, so the gap lies in the
+device model.
+
+When added to 2019 PA training, RLS improves only real 2021 PA (by 6.3\pp). When added to ReMASC training, it changes
+nothing significantly except for a small loss on real 2021 PA (+1.0\pp).
+
+\section{A Blind Test on ReplayDF}
+\label{sec:replaydf}
+
+The design of RLS is informed by our analysis of 2017 V2. ReplayDF \citep{muller2025replay} is therefore our fully
+blind test. It replays M-AILABS \citep{mailabs} audiobook speech in six languages through 109 loudspeaker--microphone
+setups, none of which is used elsewhere in this work. The genuine clips are the studio originals. Since these never
+pass through a room or microphone, which makes the test easy, we also pass every original once through RLS's second hop,
+with the seed fixed before scoring.
+
+\begin{table}[h]
+\centering
+\small
+\caption{EER (\%) on ReplayDF (3 seeds), with the studio recordings as genuine clips (Studio) or with them passed once
+through the second hop of RLS (With room + mic).}
+\label{tab:replaydf}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Model & Training & Studio & With room + mic \\
+\midrule
+ECAPA & 2019 PA & 15.66 $\pm$ 0.93 & 9.51 $\pm$ 0.53 \\
+ & 2017 V2 train (90k) & 8.37 $\pm$ 0.69 & 15.05 $\pm$ 0.61 \\
+ & ReMASC Core & 7.78 $\pm$ 0.70 & 14.16 $\pm$ 2.34 \\
+ & \textbf{RLS, simulation only} & \textbf{3.76 $\pm$ 0.28} & 9.95 $\pm$ 0.72 \\
+ & \quad second hop only & 25.36 $\pm$ 1.46 & 75.43 $\pm$ 1.09 \\
+ & \quad non-linearity only & 30.26 $\pm$ 2.14 & 17.45 $\pm$ 1.85 \\
+ & \quad linear response only & 12.15 $\pm$ 1.19 & 12.20 $\pm$ 0.12 \\
+ & \quad spline control & 19.50 $\pm$ 3.81 & 9.30 $\pm$ 1.17 \\
+ & \quad spline, 80--7000~Hz & 17.46 $\pm$ 3.50 & 11.10 $\pm$ 2.68 \\
+\midrule
+AASIST & 2019 PA & 19.23 $\pm$ 1.30 & -- \\
+ & RLS, simulation only & 10.43 $\pm$ 0.73 & -- \\
+LCNN & 2019 PA & 46.53 $\pm$ 2.18 & -- \\
+ & RLS, simulation only & 13.40 $\pm$ 1.29 & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:replaydf} that, against the studio originals, RLS has the lowest EER of all our
+detectors (3.8\%, 4.0\pp\ below ReMASC Core, CI $[-5.3, -2.7]$, bootstrap over setups), and that it also helps AASIST
+and the LCNN. With room and microphone added to the originals, RLS stays significantly below ReMASC Core and 2017 V2
+train and is not significantly different from 2019 PA (9.95\% against 9.51\%). This variant favours RLS, which sees
+that second hop on genuine clips in training, and it does not separate the parts of RLS (the spline control reaches
+9.3\%). The studio variant, in turn, mainly tests whether a detector's genuine class looks like clean studio audio,
+since 2019 PA improves from 15.7\% to 9.5\% once the genuine clips get an acoustic path.
+
+\section{Summary}
+
+On 2017 V2, RLS supports the hypothesis of Section~\ref{sec:quality}. Simulated loudspeaker colouring alone transfers
+as well as real replays, a simulated room and microphone without a loudspeaker do not, a random filter of the same
+strength is significantly worse, and narrower ranges reproduce the split between device types seen with real devices.
+On the blind ReplayDF test, RLS has the lowest EER against the studio originals. On ReMASC Eval and real 2021 PA,
+however, real-replay training stays ahead of RLS under every variation we test.

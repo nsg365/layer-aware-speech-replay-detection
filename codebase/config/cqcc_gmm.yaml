@@ -1,0 +1,26 @@
+# CQCC Feature Extraction + GMM Backend Configuration
+# Based on enhanced ASVspoof 2017 V2 baseline (Delgado et al., Odyssey 2018)
+
+cqcc:
+  # CQT parameters
+  fmin: 15.625           # f_max / 2^9, lowest frequency bin (Hz)
+  fmax: 8000.0           # Nyquist for 16 kHz audio
+  bins_per_octave: 96    # High frequency resolution
+  num_octaves: 9         # Total bins = 96 * 9 = 864
+  hop_length: 256        # CQT hop length in samples
+
+  # Uniform resampling
+  resample_density: 16   # Samples in the first octave for uniform grid
+
+  # Cepstral coefficients
+  n_ceps: 19             # C1 through C19 (excluding C0)
+  include_energy: true   # Append CQT frame log-energy as 20th coeff
+  delta_width: 5         # Width for delta computation (5-frame span)
+  apply_cmvn: true       # Utterance-level Cepstral Mean and Variance Normalization
+
+gmm:
+  n_components: 512      # Number of Gaussian mixture components
+  covariance_type: "diag"  # Diagonal covariance (standard for speech)
+  max_iter: 100          # Max EM iterations
+  random_state: 42       # Reproducibility
+  n_init: 1              # Number of initializations

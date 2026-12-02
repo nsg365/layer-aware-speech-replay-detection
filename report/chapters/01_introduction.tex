@@ -1,0 +1,85 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{Motivation}
+
+Automatic speaker verification (ASV) decides whether a voice belongs to the speaker it claims to be. Systems based on
+deep speaker embeddings such as ECAPA-TDNN \citep{desplanques2020ecapa} reach equal error rates below 1\% on standard
+benchmarks, and they are used in phone banking, smart speakers and access control. Their weak point is spoofing, in
+which an attacker presents speech that sounds like the target speaker.
+
+A replay attack is the simplest way to spoof an ASV system. The attacker records the target speaker and plays the
+recording back to the system's microphone. Text-to-speech and voice conversion need target speech, trained models and
+some expertise, whereas a replay needs only a recording and a loudspeaker. Since the voice belongs to the right
+speaker, the ASV system accepts it. In our experiments, a pretrained ASV system that separates speakers almost
+perfectly on ASVspoof 2017 V2 (0.8\% EER) accepts 90.5\% of the replays of the claimed speaker
+(Chapter~\ref{ch:sasv}).
+
+A replay detector, or countermeasure (CM), therefore has to detect what the extra playback and recording steps do to
+the signal, namely the frequency response and distortion of the loudspeaker, the second room and the second
+microphone. Most recent replay detectors are trained on ASVspoof 2019 PA \citep{todisco2019asvspoof,wang2020asvspoof},
+whose replays are simulated in software, and they generalise poorly to real recordings \citep{liu2023asvspoof}.
+
+\section{Problem Statement}
+
+Replay detectors trained on one corpus fail on unseen devices, and it is not known which properties of the training
+replays make a detector transfer. We aim to identify these properties, to simulate them from genuine speech alone, and
+to find which replays still get past a complete ASV + CM system. We say that a detector \emph{transfers} to a corpus
+when it keeps a low EER on that corpus without having seen any of its data in training.
+
+\section{Course of the Project}
+
+The project starts from the hypothesis that self-supervised models lose low-level channel cues in their deeper layers,
+and that fusing early WavLM layers with constant-Q spectral features gives a better replay detector. The results of
+each phase decide the direction of the next one. Table~\ref{tab:timeline} summarises the phases.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Phases of the project.}
+\label{tab:timeline}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}p{2.6cm}p{5.4cm}p{6.6cm}@{}}
+\toprule
+Period & Work & Outcome \\
+\midrule
+July--August & Literature survey, audit of 2017 V2, CQCC-GMM baseline & The baseline reaches 11.77\% on 2017 V2 Eval, below the published 13.74\%. \\
+September--early October & LCNN on CQT, WavLM layer probes, CQT + WavLM fusion on 2019 PA & Early layers carry the most replay information, and fusion is best in-domain (4.59\%). \\
+October & Tests on 2017 V2, shortcut analysis, ECAPA-TDNN, multi-resolution models, domain adaptation & Every 2019 PA model fails on real replays. Two shortcuts explain most of the in-domain accuracy, and model changes do not close the gap. \\
+Late October--early November & Training on real replays (2017 V2, ReMASC), diversity ablation, four model families & ReMASC training transfers (15.2\%), and the type of playback device matters. \\
+November & SASV evaluation, random loudspeaker simulation, blind tests, paper & RLS is not significantly different from real replays on 2017 V2, and line-output and headphone replays get through every detector. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\section{Contributions}
+
+The main contributions of this project are as follows.
+\begin{itemize}
+  \item \textbf{An analysis of the cross-corpus gap.} We show that two artefacts of 2019 PA, a padding artefact and
+        trailing silence, account for most of the in-domain accuracy of the detectors and for none of their transfer
+        (Chapter~\ref{ch:crosscorpus}).
+  \item \textbf{An analysis of what transfers.} A controlled ablation of 135 runs on ReMASC shows that transfer depends
+        on which playback devices are in training. We also show that the perfect-quality replays of 2019 PA, which come
+        from an ideal, flat loudspeaker, are enough on their own to make a detector fail on 2017 V2
+        (Chapter~\ref{ch:real}).
+  \item \textbf{Random loudspeaker simulation (RLS).} We propose RLS, which turns genuine speech into training replays
+        through a new random loudspeaker for every clip, without any replay recordings. On 2017 V2, it is not
+        significantly different from training on real replays, and the loudspeaker-like shape of the simulated
+        colouring matters (Chapter~\ref{ch:rls}).
+  \item \textbf{An evaluation of which replays get through.} We evaluate a complete spoofing-aware speaker verification
+        (SASV) system with every threshold fixed without test data, and show that line-output and most headphone
+        replays get past every detector (Chapter~\ref{ch:sasv}).
+\end{itemize}
+The last three contributions form the paper \emph{What Replay Detectors Really Learn: Playback-Device Colouring Across
+Corpora}.
+
+\section{Organisation of the Report}
+
+Chapter~\ref{ch:background} reviews replay attacks, replay detectors and their evaluation. Chapter~\ref{ch:setup}
+describes the corpora, the models and the evaluation protocol. Chapters~\ref{ch:2019pa} to \ref{ch:sasv} follow the
+project in order: the models on 2019 PA, the cross-corpus gap and its shortcuts, training on real replays, random
+loudspeaker simulation and the complete SASV system. Chapter~\ref{ch:discussion} discusses the results and compares
+them with published work, and Chapter~\ref{ch:conclusion} concludes the report and lists future work. The appendix
+lists the training settings.

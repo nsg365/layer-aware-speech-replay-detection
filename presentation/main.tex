@@ -1,7 +1,8 @@
-% BTP final presentation. Compile with pdfLaTeX (Overleaf: upload this folder, main.tex as the main file).
-% Speaker notes: uncomment the \setbeameroption line below to get slides + notes side by side.
-% Every number is taken from paper/main.tex (round 2, commit 7686df9) or the weekly reports; the source of the
-% early-phase numbers is given in a comment above each slide.
+% BTP presentation: the whole project, August to the ICPRAM 2027 paper.
+% Compile with pdfLaTeX (Overleaf: upload this folder, main.tex as the main file).
+% Speaker notes: uncomment the \setbeameroption line to get slides + notes side by side.
+% Sources: early phases from reports/ (weekly reports 1-4); everything from the ReMASC section on is from the
+% final ICPRAM paper (ICPRAM_Final_paper.pdf), table by table.
 \documentclass[aspectratio=169,11pt]{beamer}
 \usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
 % \setbeameroption{show notes on second screen=right}
@@ -9,727 +10,899 @@
 \usepackage[utf8]{inputenc}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
-% one colour per training source, the same as in the paper's figures
+% one colour per training source, the same in every chart
 \definecolor{ink}{HTML}{2B2B29}
 \definecolor{muted}{HTML}{6B6B66}
 \definecolor{grid}{HTML}{E4E3DF}
-\definecolor{cPA}{HTML}{6B6B66}      % trained on 2019 PA
-\definecolor{cSeventeen}{HTML}{D1495B} % trained on 2017 V2 train
-\definecolor{cRemasc}{HTML}{2E8B57}  % trained on ReMASC Core
-\definecolor{cRLS}{HTML}{1B6CA8}     % RLS, simulation only
+\definecolor{cPA}{HTML}{8A8A84}       % trained on 2019 PA
+\definecolor{cSeventeen}{HTML}{C8553D} % trained on 2017 V2 train
+\definecolor{cRemasc}{HTML}{2E8B57}   % trained on ReMASC Core
+\definecolor{cRLS}{HTML}{1B6CA8}      % RLS, simulation only
+\definecolor{good}{HTML}{2E6B2C}
+\definecolor{bad}{HTML}{A23B2A}
+% pipeline figure colours (as in the paper)
+\definecolor{spkfill}{HTML}{DCE9F7}\definecolor{spkline}{HTML}{2B5C8A}
+\definecolor{asvfill}{HTML}{F6E7CF}\definecolor{asvline}{HTML}{8A5A1C}
+\definecolor{cmfill}{HTML}{E3F0E1}\definecolor{cmline}{HTML}{3C6E3A}
+
 \setbeamercolor{normal text}{fg=ink}
 \setbeamercolor{alerted text}{fg=cRLS}
 \setbeamercolor{frametitle}{bg=ink}
 \setbeamercolor{progress bar}{fg=cRLS}
+\setbeamerfont{footnote}{size=\scriptsize}
 
-\newcommand{\pending}[1]{\textcolor{cSeventeen}{\textbf{[#1]}}}
+\tikzset{ph/.style={draw=#1, fill=#1!12, rounded corners=2pt, align=left, font=\scriptsize, text width=2.45cm, inner sep=3pt, anchor=north west}}
+\newcommand{\up}{\textcolor{bad}{$\uparrow$}}
+\newcommand{\down}{\textcolor{good}{$\downarrow$}}
+\newcommand{\src}[1]{\par\vfill{\scriptsize\color{muted}#1}}
 
-% horizontal bar chart: EER (%) on 2017 V2 Eval, one bar per training source
+% horizontal bar chart of EERs, lower is better
 \pgfplotsset{eerbars/.style={
-    xbar, width=0.82\textwidth, height=4.6cm, bar width=9pt, xmin=0, xmax=50,
-    axis x line*=bottom, axis y line*=none, xlabel={EER on 2017 V2 Eval (\%), lower is better},
+    xbar, width=0.78\textwidth, height=4.4cm, bar width=8pt, xmin=0, xmax=52,
+    axis x line*=bottom, axis y line*=none,
     xlabel style={font=\small\color{muted}}, ticklabel style={font=\small},
     xmajorgrids, grid style={grid}, major tick length=0pt, y dir=reverse,
     nodes near coords, nodes near coords style={font=\small, text=ink, anchor=west},
     every node near coord/.append style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},
-    enlarge y limits=0.18, yticklabel style={align=right, font=\small}, bar shift=0pt,
+    enlarge y limits=0.15, yticklabel style={align=right, font=\small}, bar shift=0pt,
 }}
 
-\title{Which Replays Get Through?}
-\subtitle{Real and simulated loudspeakers for replay detection in speaker verification}
+\title{What Replay Detectors Really Learn}
+\subtitle{Playback-device colouring across corpora: from replay detection to speaker verification}
 \author{Nihar Sagar}
-% TODO: roll number and department as required by the department's format
-\institute{B.Tech Project, 7th semester \quad|\quad Guide: Prof.\ Dileep A.\,D. \quad|\quad IIT Dharwad}
+% TODO: roll number
+\institute{Mentor: Prof.\ Dileep A.\,D. \quad|\quad Co-mentor: Prof.\ Gopal Krishna Kamath M.\\[1mm] B.Tech Project, 7th semester \quad|\quad IIT Dharwad}
 \date{}
 
 \begin{document}
 
 \maketitle
-\note{
-Good morning. My project is on replay attack detection for speaker verification. I will go through it in the order
-it happened: what I started with, what went wrong, and where the main results came from.
-}
+\note{I will go through the project in order, from the literature survey in August to the paper. For each phase, I show the main result and how it decides the next step.}
 
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{The problem}
+% =================================================================================================
+\begin{frame}{The problem: replay attacks}
 \begin{center}
-\begin{tikzpicture}[node distance=6mm and 9mm, font=\small,
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[node distance=5mm and 9mm, font=\small,
     box/.style={draw=muted, rounded corners=2pt, minimum height=8mm, inner xsep=6pt, fill=white},
-    hl/.style={box, draw=cRLS, very thick},
+    hl/.style={box, draw=spkline, fill=spkfill, very thick},
     arr/.style={-{Stealth[length=2.2mm]}, thick, draw=muted}]
   \node[box] (spk) {Speaker};
   \node[box, right=of spk] (asv) {ASV system};
-  \draw[arr] (spk) -- node[above, font=\scriptsize\color{muted}]{genuine} (asv);
-  \node[box, below=10mm of spk] (spk2) {Speaker};
+  \draw[arr] (spk) -- (asv);
+  \node[font=\small\bfseries, anchor=east] at ([xshift=-3mm]spk.west) {Genuine};
+  \node[box, below=9mm of spk] (spk2) {Speaker};
   \node[box, right=of spk2] (rec) {Attacker's recorder};
   \node[hl, right=of rec] (ls) {Loudspeaker};
-  \node[box, right=of ls] (room) {Room};
+  \node[box, right=of ls] (room) {Room + mic};
   \node[box, right=of room] (asv2) {ASV system};
-  \draw[arr] (spk2) -- (rec); \draw[arr] (rec) -- (ls); \draw[arr] (ls) -- (room); \draw[arr] (room) -- node[above, font=\scriptsize\color{muted}]{replay} (asv2);
-\end{tikzpicture}
+  \draw[arr] (spk2) -- (rec); \draw[arr] (rec) -- (ls); \draw[arr] (ls) -- (room);
+  \draw[arr] (room) -- (asv2);
+  \node[font=\small\bfseries, anchor=east] at ([xshift=-3mm]spk2.west) {Replay};
+\end{tikzpicture}}
 \end{center}
-\vspace{2mm}
 \begin{itemize}
-  \item A replay carries the right voice, so the speaker verification (ASV) system accepts it.
-  \item A pretrained ASV system accepts \textbf{90.5\%} of replays on ASVspoof 2017 V2 and \textbf{73.6\%} on ReMASC.
-  \item A replay detector (countermeasure) has to notice what the extra playback and recording did to the signal.
+  \item A replay carries the \textbf{right voice}, so a speaker verification (ASV) system accepts it.
+  \item A replay needs only a phone to record and a loudspeaker to play back.
+  \item A replay detector (countermeasure, CM) has to notice what the extra loudspeaker, room and microphone do
+        to the signal.
+  \item Detectors trained on one corpus often \textbf{fail on unseen devices}. This project asks what they learn from their training replays.
 \end{itemize}
 \end{frame}
-\note{
-A replay attack is the simplest attack on a voice login. You record the person and play it back. The voice is the
-correct voice, so the speaker verification system has no reason to reject it. I checked this with a pretrained
-system: it lets through about nine out of ten replays on 2017 V2. So we need a separate detector, and that detector
-has to pick up on the loudspeaker, the second room and the second microphone.
-}
+\note{In our experiments, a pretrained ASV system accepts about 90\% of the replays of the enrolled speaker on 2017
+V2, so the replay detector has to stop them.}
 
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Datasets}
-\centering
-\small
-\begin{tabular}{llrrl}
-\toprule
-Corpus & Split & Genuine & Replayed & Recordings \\
-\midrule
-ASVspoof 2019 PA & train / dev & 5,400 / 5,400 & 48,600 / 24,300 & simulated in software \\
-ASVspoof 2017 V2 & train / dev / eval & 1,507 / 760 / 1,298 & 1,507 / 950 / 12,008 & real, 23 playback devices in eval \\
-ReMASC & core / eval & 6,331 / 2,118 & 17,175 / 14,162 & real, 5 playback devices \\
-ASVspoof 2021 PA & hidden subsets & 9,045 & 58,320 & real and simulated \\
-\bottomrule
-\end{tabular}
-\vspace{5mm}
-\begin{itemize}
-  \item Most published replay detectors are trained on 2019 PA, whose replays are simulated.
-  \item The question for the whole project: does a detector work on recordings and devices it has never seen?
-  \item Metric: equal error rate (EER). Results are mean $\pm$ std over 3--5 seeds.
-\end{itemize}
-\end{frame}
-\note{
-These are the four datasets. 2019 PA is the standard training set, but its replays are simulated. 2017 V2 and
-ReMASC are real recordings with real loudspeakers. 2021 PA has a real subset and a simulated subset. I always train
-on one and test on the others, so the test devices are never seen in training.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
+% =================================================================================================
 \begin{frame}{How the project went}
-\begin{center}
-\begin{tikzpicture}[font=\small, every node/.style={align=left}]
-  \draw[muted, thick] (0,0) -- (13.2,0);
-  \foreach \x/\when/\what in {
-      0.3/{Jul--Oct}/{Baselines, WavLM\\layers, fusion},
-      2.9/{Oct}/{Test on real\\data: collapse},
-      5.3/{late Oct}/{Shortcuts,\\ECAPA, ReMASC},
-      7.7/{early Nov}/{Which devices\\matter; ASV},
-      10.1/{mid Nov}/{Loudspeaker\\simulation (RLS)},
-      12.4/{Nov}/{Paper,\\more tests}} {
-    \fill[cRLS] (\x,0) circle (2.5pt);
-    \node[above, font=\small\bfseries] at (\x,0.15) {\when};
-    \node[below, text width=2.3cm, align=center, font=\footnotesize] at (\x,-0.15) {\what};
-  }
+\centering
+\begin{tikzpicture}[font=\small, x=1cm, y=1cm]
+  \draw[muted, thick, -{Stealth}] (0,0) -- (14.2,0);
+  \foreach \x/\m in {0.6/Aug, 3.6/Sep, 6.6/Oct, 10.2/Nov}{\node[font=\scriptsize\bfseries, text=muted] at (\x,-0.35) {\m};}
+  \node[ph=cPA] at (0.0,2.9) {\textbf{1. Groundwork}\\literature, dataset audit, CQCC-GMM on 2017 V2};
+  \node[ph=cPA] at (2.8,2.9) {\textbf{2. Models on 2019 PA}\\LCNN, WavLM layer probes, CQT + WavLM fusion};
+  \node[ph=cSeventeen] at (5.6,2.9) {\textbf{3. Cross-corpus check}\\everything fails on real replays; two shortcuts};
+  \node[ph=cRemasc] at (8.4,2.9) {\textbf{4. Real training data}\\ReMASC, which devices matter, four models};
+  \node[ph=cRLS] at (11.2,2.9) {\textbf{5. RLS + SASV}\\simulated loudspeakers, full ASV + CM system, paper};
+  \foreach \x in {1.2,4.0,6.8,9.6,12.4}{\draw[muted] (\x,0) -- (\x,0.95);}
 \end{tikzpicture}
-\end{center}
-\vspace{4mm}
-The direction changed twice: from \emph{better models} to \emph{better training data}, and from real replay
-recordings to \emph{simulated loudspeakers}.
-\end{frame}
-\note{
-This is roughly how the semester went. I started with models: which WavLM layers to use and how to fuse them with
-spectral features. Then I tested on real data and everything fell apart. After finding out why, the work moved to the
-training data, then to which playback devices matter, and finally to simulating loudspeakers.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\section{Phase 1: models on 2019 PA}
-
-% source: reports/progress_report_mentors.tex (linear probes, 2019 PA dev, before silence trimming),
-%         reports/progress_report_weekly_update.tex (branch-balanced fusion 3.93)
-\begin{frame}{Early WavLM layers carry the replay cues}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\textbf{Layer-wise linear probes} on frozen WavLM-Base+ \\ {\small\color{muted} 2019 PA dev EER (\%)}
-\begin{center}
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.4cm, ybar, bar width=5pt, bar shift=0pt, ymin=10, ymax=24,
-    xtick={0,2,4,6,8,10,12}, xlabel={layer}, ylabel={EER (\%)}, xlabel style={font=\small\color{muted}},
-    ylabel style={font=\small\color{muted}}, ticklabel style={font=\scriptsize}, axis x line*=bottom,
-    axis y line*=left, ymajorgrids, grid style={grid}, enlarge x limits=0.05]
-\addplot[fill=cRLS, draw=none] coordinates {(0,16.70) (1,15.30) (2,16.50) (3,16.85) (4,16.89)};
-\addplot[fill=muted!50, draw=none] coordinates {(5,19.02) (6,20.28) (7,21.08) (8,21.76) (9,21.22) (10,19.83) (11,18.07) (12,21.37)};
-\end{axis}
-\end{tikzpicture}
-\end{center}
-\end{column}
-\begin{column}{0.48\textwidth}
-\begin{itemize}
-  \item Best at layer 1 (15.3\%), worst near the top (21.4\% at layer 12).
-  \item Deeper layers move towards phonetic content and lose the channel.
-  \item Fusion of WavLM with a CQT branch: \textbf{3.93\%} on 2019 PA dev, against 5.45\% for the LCNN baseline.
+\vspace{3mm}
+\begin{itemize}\small
+  \item The project starts with \emph{layer-aware fusion of WavLM and CQT features} on 2019 PA.
+  \item It ends with \emph{what replay detectors learn from their training replays}, and a way to simulate it.
+  \item The results of each phase decide the direction of the next one.
 \end{itemize}
-\vspace{2mm}
-{\small\color{muted} Phase 1 numbers: 2019 PA dev, before silence trimming.}
+\end{frame}
+
+% =================================================================================================
+\section{Phase 1: Groundwork}
+
+\begin{frame}{What a replay does to the signal}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\footnotesize
+A genuine clip reaches the ASV microphone through one acoustic path.\\[1mm]
+A replay passes through a loudspeaker, a second room and a second microphone:
+\[
+Y_r = S\,H_{\text{mic}_1}\,\underbrace{H_{\text{spk}}}_{\text{loudspeaker}}\,H_{\text{room}_2}\,H_{\text{mic}_2}
+\]
+The literature lists these replay cues:
+\begin{itemize}\footnotesize
+  \item The loudspeaker colours the spectrum (bass roll-off, resonances, treble roll-off).
+  \item The loudspeaker adds non-linear distortion.
+  \item A second room adds reverberation and noise.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\includegraphics[width=\textwidth]{figures/spectrogram_comparison_M0002_S05.png}\\
+{\scriptsize\color{muted} One 2017 V2 phrase, genuine vs.\ replayed: high-frequency roll-off and low-frequency boost.}
 \end{column}
 \end{columns}
 \end{frame}
-\note{
-The first thing I did was check which layers of WavLM are useful. A linear probe on each layer shows the early
-layers are best. That makes sense: later layers are trained to care about what is said, not about the channel. Then I
-built fusion models with a CQT branch, and the best one got 3.93 percent in-domain. At this point everything looked
-fine, but all of it was tested on 2019 PA only.
-}
+\note{This signal model is used throughout the project. The later results show that the detectors mainly learn the
+loudspeaker term.}
 
-% ---------------------------------------------------------------------------------------------------------------
-% source: reports/progress_report_weekly_update.tex
-\begin{frame}{Then I tested on real recordings}
-\begin{center}
-\begin{tikzpicture}
-\begin{axis}[eerbars, xmax=60, symbolic y coords={a,b,c}, ytick={a,b,c}, yticklabels={LCNN on CQT, Best fusion model, WavLM only}]
-\addplot[fill=cPA, draw=none] coordinates {(50.16,a) (39.67,b) (32.88,c)};
-\end{axis}
-\end{tikzpicture}
-\end{center}
-\begin{itemize}
-  \item Trained on 2019 PA, tested on 2017 V2 Eval: every model lands between 33\% and 50\%. The LCNN is at chance.
-  \item The fusion that won in-domain is \emph{worse} than WavLM alone here.
-  \item So the in-domain numbers were not measuring what I thought. Next step: find out why.
-\end{itemize}
-\end{frame}
-\note{
-This was the turning point. The same models, tested on real 2017 recordings, all fail. The LCNN is basically a coin
-toss. The fusion model that was best in-domain is now worse than WavLM on its own. So I stopped tuning models and
-started looking at what the models had actually learned.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Two shortcuts in 2019 PA}
-\begin{columns}[T]
-\begin{column}{0.47\textwidth}
-\textbf{Padding}
-\begin{itemize}
-  \item Zero-padding before a max-normalised CQT leaves a block whose width encodes clip length.
-  \item Clip length alone gives 40.7\% EER. Fixed with repeat-padding.
-\end{itemize}
-\vspace{2mm}
-\textbf{Trailing silence}
-\begin{itemize}
-  \item Replayed clips have more silence at the end (median 0.95\,s vs 0.59\,s).
-  \item Silence length alone gives 35.1\% EER on 2019 PA train.
-\end{itemize}
-\end{column}
-\begin{column}{0.5\textwidth}
-\small
-\begin{tabular}{lcc}
+\begin{frame}{Datasets}
+\footnotesize
+\centering
+\begin{tabular}{@{}llrrl@{}}
 \toprule
-ECAPA, EER (\%) & 2019 PA dev & 2017 V2 eval \\
+Corpus & Split & Genuine & Replayed & Env.\ / playback / recorders \\
 \midrule
-Untrimmed & 4.85 & 34.47 \\
-Silence trimmed & \textbf{12.42} & 34.32 \\
+ASVspoof 2019 PA simulated & Train & 5,400 & 48,600 & simulated (27 rooms, 3 qualities) \\
+                             & Dev   & 5,400 & 24,300 & simulated \\
+ASVspoof 2017 V2 (real)      & Train & 1,507 & 1,507 & 2 / 3 / 1 \\
+                             & Dev   & 760 & 950 & -- \\
+                             & Eval  & 1,298 & 12,008 & 24 / 23 / 24 \\
+ReMASC (real)                & Core  & 6,331 & 17,175 & 4 / 5 / 4 \\
+                             & Eval  & 2,118 & 14,162 & as Core \\
+ASVspoof 2021 PA             & trim / notrim & 9,045 & 58,320 & real / simulated \\
+ReplayDF (blind test)        & --    & \multicolumn{2}{c}{109 setups} & loudspeaker--mic setups \\
 \bottomrule
 \end{tabular}
 \vspace{3mm}
-\begin{itemize}
-  \item Trimming more than doubles the in-domain error and does not change the 2017 error.
-  \item Most of the in-domain accuracy came from silence, and none of it transferred.
-\end{itemize}
-\end{column}
-\end{columns}
+\begin{itemize}\small
+  \item \textbf{Audit of 2017 V2 train.} Every training replay is recorded with one recorder (Zoom H6) and
+        3 playback devices, whereas Eval has 23 playback devices, most of them unseen.
+  \end{itemize}
 \end{frame}
-\note{
-I found two shortcuts. The first one was my own bug: zero-padding before the CQT let the model read the clip length.
-The second is in the dataset itself: replayed clips in 2019 PA have more silence at the end. This was already reported
-by Chettri et al., so it is a confirmation, not a new finding. When I trim the silence the in-domain error goes from
-4.85 to 12.42, but the error on real data does not move at all. So that accuracy was never useful. From here on, all
-models are trained on trimmed audio.
-}
 
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Changing the model did not help}
-\small
-\begin{tabular}{lc}
-\toprule
-Change (ECAPA on WavLM, trained on 2019 PA) & 2017 V2 eval EER (\%) \\
-\midrule
-Layers 0--4 (kept as the main model) & 34.47 \\
-All 13 layers & 34.79 \\
-Layer 0 only & 35.13 \\
-Bi-resolution + within-sample similarity loss & 37.06 \\
-Gradient reversal against the 27 simulated rooms & 33.86 \\
-Mean teacher with unlabelled 2017 audio (5 seeds) & 30.23 \quad {\small\color{muted} seeds 19.8 to 38.8, not significant} \\
-\bottomrule
-\end{tabular}
-\vspace{4mm}
-\begin{itemize}
-  \item ECAPA-TDNN on layers 0--4 halved the in-domain error of pooled WavLM (4.85\% vs 9.33\%), so it became the main model.
-  \item But nothing on the model side closed the gap to real data. The problem was the training data.
-\end{itemize}
-\end{frame}
-\note{
-Before giving up on the model side, I tried the obvious things: more or fewer layers, the bi-resolution model and
-loss from Muralikrishna's thesis, gradient reversal to remove room information, and a mean teacher that sees
-unlabelled 2017 audio. None of them gave a reliable gain. The mean teacher looks better on average, but its seeds go
-from 19.8 to 38.8, so I cannot claim anything from it. The ECAPA model on early layers stayed as my main model.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\section{Phase 2: real training data}
-
-\begin{frame}{Training on real replays (ReMASC)}
-\begin{center}
-\begin{tikzpicture}
-\begin{axis}[eerbars, symbolic y coords={a,b,c}, ytick={a,b,c}, yticklabels={2019 PA: simulated, 2017 V2 train: in-domain, ReMASC Core: real}]
-\addplot[fill=cPA, draw=none] coordinates {(34.32,a)};
-\addplot[fill=cSeventeen, draw=none] coordinates {(21.54,b)};
-\addplot[fill=cRemasc, draw=none] coordinates {(15.20,c)};
-\end{axis}
-\end{tikzpicture}
-\end{center}
-\begin{itemize}
-  \item Same model, three training sets. ReMASC gives \textbf{15.2\%} on 2017 V2 with no 2017 data at all.
-  \item With the training budget matched (360k examples), 2017 V2 train gives 19.5\%; the difference is no longer significant.
-  \item 2017 V2 train + dev together still win (10.0\%): enough target-corpus data is better.
-\end{itemize}
-\end{frame}
-\note{
-Here is the main finding of the second phase. The same model trained on ReMASC, which has real replays from other
-devices, gets 15.2 percent on 2017 V2, without seeing any 2017 data. That is better than training on 2017's own
-training set. I want to be careful here: once I gave the 2017 model the same training budget, the difference was no
-longer significant, and with train and dev together, 2017 is clearly better. So the honest claim is that real
-replays from another corpus can match in-domain training, not that they beat it.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{This depends on the front-end}
-\centering
-\small
-\begin{tabular}{lccc}
-\toprule
- & \multicolumn{3}{c}{2017 V2 eval EER (\%), trained on} \\
-\cmidrule(lr){2-4}
-Model (front-end) & 2019 PA & 2017 V2 train & ReMASC Core \\
-\midrule
-ECAPA (WavLM layers 0--4) & 34.32 & 21.54 & \textbf{15.20} \\
-AASIST (raw waveform) & 27.76 & 27.55 & \textbf{20.91} \\
-LCNN (CQT) & 40.99 & \textbf{30.77} & 44.07 \\
-GMM (CQCC) & 39.99 & \textbf{13.98} & 26.87 \\
-\bottomrule
-\end{tabular}
-\vspace{5mm}
-\begin{itemize}
-  \item Learned front-ends (WavLM, AASIST) carry ReMASC over to 2017 V2.
-  \item Fixed spectral features (CQT, CQCC) learn ReMASC well (18--29\% on ReMASC eval) but do not transfer.
-  \item No model trained on 2019 PA works on any real corpus.
-\end{itemize}
-\end{frame}
-\note{
-I checked whether this is specific to my model by training four different models on each corpus. The two models that
-learn features from the waveform, my ECAPA and AASIST, both transfer from ReMASC. The LCNN and the GMM on fixed
-spectral features do not: they learn ReMASC fine but fail on 2017. So the result holds for learned front-ends only,
-and I say that explicitly in the paper.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Which part of ReMASC matters?}
+\begin{frame}{First baseline: CQCC-GMM on ASVspoof 2017 V2}
 \begin{columns}[c]
-\begin{column}{0.52\textwidth}
-\includegraphics[width=\linewidth]{figures/diversity_ablation.png}
-\end{column}
-\begin{column}{0.46\textwidth}
-\begin{itemize}
-  \item Train on subsets with $k$ playback devices, recorders or environments (135 runs).
-  \item Playback devices matter most, but not their number.
-  \item Whether a Sony loudspeaker is in training explains 80\% of the variance of the 2017 error; the number of devices only 33\%.
-  \item Open circles: subsets without a Sony loudspeaker. They do not transfer.
+\begin{column}{0.5\textwidth}
+\begin{itemize}\small
+  \item Constant-Q cepstral coefficients (CQCC) + two 512-component GMMs, the official ASVspoof baseline.
+  \item It is implemented from scratch, trained on 2017 V2 train and scored with the log-likelihood ratio.
+  \item Its EERs are close to the published baseline, which confirms that the feature extraction, scoring and EER computation are correct.
 \end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-\note{
-ReMASC differs from 2017 train in three ways: playback devices, recorders and rooms. So I trained on subsets that
-keep one, two, three or four of each, with the same number of clips. The playback devices make the biggest
-difference, but it is not about how many. Any subset with one of the two Sony loudspeakers works; headphones and
-iPod alone do not.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Each training device catches the devices that resemble it}
-\centering
-\small
-\begin{tabular}{lccccc}
-\toprule
- & \multicolumn{5}{c}{2017 V2 eval EER (\%) on replays through} \\
-\cmidrule(lr){2-6}
-Trained on (ReMASC, one device) & Monitors & PC speakers & Built-in & Headphones & Line out \\
-\midrule
-Headphones & 53.8 & 39.4 & 29.3 & 55.9 & 50.3 \\
-iPod Touch & 51.2 & 37.4 & \textbf{8.2} & 60.9 & 50.8 \\
-Sony SRS-X11 & 25.4 & \textbf{2.9} & 27.7 & 44.1 & 46.6 \\
-Sony SRS-X5 & \textbf{17.0} & 7.5 & 24.0 & 40.2 & 37.6 \\
-\bottomrule
-\end{tabular}
-\vspace{5mm}
-\begin{itemize}
-  \item The iPod detector is good on laptop and phone speakers, bad on monitors. The Sony detectors are the reverse.
-  \item The Sony detectors win overall because 2017 V2 eval has more monitor and PC-speaker replays.
-  \item Nothing trained on a loudspeaker catches line-out replays, which have no loudspeaker.
-\end{itemize}
-{\small\color{muted} One seed per device.}
-\end{frame}
-\note{
-This table explains the previous slide. If I break the 2017 test set down by the type of playback device, the iPod
-detector is actually fine on small built-in speakers. It fails on studio monitors. The Sony detectors are the
-opposite. So each training device catches the real devices that sound like it. That gave me the idea for the next
-part: if the loudspeaker is what matters, maybe I can simulate it.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\section{Phase 3: Random Loudspeaker Simulation}
-
-\begin{frame}{Random Loudspeaker Simulation (RLS)}
-\begin{columns}[c]
-\begin{column}{0.44\textwidth}
-\begin{itemize}
-  \item Take a genuine clip and pass it through a \textbf{randomly generated loudspeaker}: bass and treble roll-off, 2--5 resonances, a mild non-linearity.
-  \item Optionally a second room and microphone.
-  \item A new loudspeaker for every clip.
-  \item No replay recordings needed at all.
-  \item Controls: the room and microphone are also applied to genuine clips, and every clip keeps its loudness.
-\end{itemize}
-\end{column}
-\begin{column}{0.54\textwidth}
-\includegraphics[width=\linewidth]{figures/rls_responses_ranges.pdf}
-{\small\color{muted} Grey: 50 random RLS loudspeakers. Colours: estimated responses of ReMASC's devices.}
-\end{column}
-\end{columns}
-\end{frame}
-\note{
-RLS is the main contribution. I take genuine speech and pass it through a loudspeaker whose frequency response is
-drawn at random: a bass roll-off, a treble roll-off and a few resonances, plus some distortion. Every clip gets a
-different loudspeaker. The controls are there so the model cannot cheat: the room and microphone are applied to both
-classes, so the only difference between genuine and replay is the loudspeaker. All the ranges were fixed once,
-before I saw any result.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{RLS works as well as real replays on 2017 V2}
-\begin{center}
-\begin{tikzpicture}
-\begin{axis}[eerbars, height=5cm, symbolic y coords={a,b,c,d,e}, ytick={a,b,c,d,e},
-    yticklabels={2019 PA: its simulated replays, 2017 V2 train: same budget, ReMASC Core: real replays, RLS: no replays at all, 2017 V2 train + dev}]
-\addplot[fill=cPA, draw=none] coordinates {(34.21,a)};
-\addplot[fill=cSeventeen, draw=none] coordinates {(19.48,b) (9.99,e)};
-\addplot[fill=cRemasc, draw=none] coordinates {(16.63,c)};
-\addplot[fill=cRLS, draw=none] coordinates {(15.41,d)};
-\end{axis}
-\end{tikzpicture}
-\end{center}
-\begin{itemize}
-  \item Trained only on genuine 2019 PA speech plus RLS replays: \textbf{15.4\%}, against 34.2\% with 2019 PA's own replays.
-  \item Not significantly different from real ReMASC replays or from 2017 V2 train. This does not mean they are equal.
-\end{itemize}
-\end{frame}
-\note{
-This is the main result. The detector never sees a single real or simulated replay from any dataset, only genuine
-speech and my random loudspeakers, and it gets 15.4 percent on 2017 V2. With 2019 PA's own replays the same model
-gets 34. It is in the same range as training on real ReMASC replays. The confidence intervals are wide, so I say
-"not significantly different", not "equal". And again, 2017 train plus dev is still better.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{What in the simulation does the work?}
-\begin{columns}[T]
-\begin{column}{0.52\textwidth}
-\small
-\begin{tabular}{lc}
-\toprule
-Simulated replay contains & 2017 V2 eval \\
-\midrule
-Room + microphone only (no loudspeaker) & 38.0 \\
-Non-linearity only & 48.7 \\
-Linear response only & 17.2 \\
-\quad bass roll-off only & 23.5 \\
-\quad treble roll-off only & 46.8 \\
-\quad resonances only & 27.3 \\
-\quad plain high-pass filter (control) & 31.1 \\
-RawBoost instead of the loudspeaker & 37.1 \\
-\textbf{Full RLS} & \textbf{15.4} \\
-\bottomrule
-\end{tabular}
 \end{column}
 \begin{column}{0.45\textwidth}
-\begin{itemize}
-  \item The loudspeaker's frequency response carries the effect, but only \emph{as a whole}.
-  \item Generic random filters (RawBoost) are not enough.
-  \item More distinct loudspeakers help steadily: 35.6\% with 1 fixed loudspeaker, 20.3\% with 16, 15.9\% with 256.
-  \item Halving or doubling any range never improves the result.
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-\note{
-To see what does the work, I trained with one part of the simulation at a time. The room and microphone alone don't
-help. The distortion alone is useless. The linear frequency response gets most of the way, but no single piece of it
-does: the bass roll-off alone or the resonances alone are clearly worse. Random filters from RawBoost don't work either. And the
-more different loudspeakers the model sees, the better it gets. I also checked that the result is not tuned: making
-any range half as wide or twice as wide never helps.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Where RLS works, and where it fails}
 \centering
-\footnotesize
-\begin{tabular}{lccccc}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-EER (\%), trained on & 2017 V2 eval & ReplayDF & ReMASC eval & 2021 PA real subset & 2021 PA eval, 10\% \\
+EER (\%) & Dev & Eval \\
 \midrule
-2019 PA & 34.2 & 15.7 & 37.6 & 46.4 & 50.1 \\
-ReMASC Core (real) & 16.6 & 7.8 & \emph{15.7} & 26.4 & 30.0 \\
-RLS (simulation only) & \textbf{15.4} & \textbf{4.8} & 34.5 & 39.4 & 40.0 \\
+Published baseline & 9.06 & 13.74 \\
+Our implementation & 7.61 & 11.77 \\
 \bottomrule
 \end{tabular}
-\vspace{4mm}
-\begin{itemize}
-  \item ReplayDF: 109 loudspeaker--microphone setups I had never used. RLS is the best detector there.
-  \item On ReMASC and 2021 PA it is far behind real-replay training.
-  \item Its min t-DCF there is 0.97, almost the same as having no detector (1.0).
-  \item Last column: a random 10\% of the full 2021 PA evaluation set (72,132 trials), drawn before scoring.
-\end{itemize}
-{\small\color{muted} ReplayDF and 2021 PA 10\%: the detectors of the next section (SpeechBrain ECAPA for 2019 PA and ReMASC).}
-\end{frame}
-\note{
-I want to be clear about where it does not work. On ReMASC and on the real 2021 data, RLS is much worse than training
-on real replays. In terms of t-DCF it is almost useless there. I also ran a new test that nobody had looked at: a
-random 10 percent of the full 2021 evaluation set, drawn before scoring. Same picture. ReplayDF is the opposite case:
-109 setups I had never touched, and there RLS is the best of the four. So RLS covers the devices in 2017 V2 and in ReplayDF, but not the ones in ReMASC and 2021 PA.
-}
-
-% source: revision2/c1a/c1a.md
-\begin{frame}{Is ReplayDF too easy?}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\small
-\begin{tabular}{lcc}
-\toprule
-EER (\%) & ReplayDF & 2017 V2 \\
-\midrule
-Room + microphone only (no loudspeaker) & 24.3 & 38.0 \\
-Non-linearity only & 28.1 & 48.7 \\
-Linear response only & 12.6 & 17.2 \\
-\textbf{Full RLS} & \textbf{4.8} & \textbf{15.4} \\
-\midrule
-Clip duration, level, noise floor as scores & 42--48 & \\
-\bottomrule
-\end{tabular}
-\end{column}
-\begin{column}{0.47\textwidth}
-\begin{itemize}
-  \item The genuine clips are studio audiobook audio. They never went through a room or a microphone.
-  \item So the test is easier: even the no-loudspeaker control gets 24\%.
-  \item But the loudspeaker still does most of the work: full RLS is 19.5 points below the control.
-  \item This is the only fully blind test of RLS: its settings were fixed long before.
-\end{itemize}
 \end{column}
 \end{columns}
+\src{Untrimmed audio, as in the challenge. With the silence trimming used later, the same GMM gives 13.98\% on 2017 V2 Eval.}
 \end{frame}
-\note{
-When I saw the ReplayDF numbers, even the 2019 PA detector did well, which it never does on real data. The reason is
-that the genuine clips are clean studio recordings, while every replay went through a room and a microphone. So I
-checked with the control model that has a room and microphone but no loudspeaker. It does get 24 percent here, so the
-test is easier than the others. But full RLS is about 20 points better than that control, so the loudspeaker part is
-still doing most of the work.
-}
 
-% ---------------------------------------------------------------------------------------------------------------
-\section{Phase 4: which replays get through?}
+% =================================================================================================
+\section{Phase 2: Models on 2019 PA}
 
-\begin{frame}{Detector in front of a speaker verification system}
+\begin{frame}{LCNN baseline and WavLM layer probes}
 \begin{columns}[c]
-\begin{column}{0.5\textwidth}
-\includegraphics[width=\linewidth]{figures/sweep_2017.pdf}
+\begin{column}{0.42\textwidth}
+\begin{itemize}\footnotesize
+  \item An \textbf{LCNN-9} on log-CQT (432 bins) reaches \textbf{5.45\%} EER on 2019 PA Dev.
+  \item A linear probe is trained on each of the 13 layers of a frozen \textbf{WavLM-Base+}.
+  \item Replay cues are strongest in the \textbf{early layers} (layer 1: 15.30\%) and weaken with depth (layer 12: 21.37\%).
+  \item Deep layers become invariant to the channel, which is the cue a replay detector needs.
+\end{itemize}
+\end{column}
+\begin{column}{0.56\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\textwidth, height=5.2cm, xmin=-0.5, xmax=12.5, ymin=13, ymax=23,
+  xlabel={WavLM layer}, ylabel={2019 PA Dev EER (\%)}, xtick={0,2,...,12},
+  label style={font=\small\color{muted}}, ticklabel style={font=\small},
+  ymajorgrids, grid style={grid}, axis lines*=left, major tick length=0pt]
+\addplot[cRLS, very thick, mark=*, mark size=1.8pt] coordinates {
+ (0,16.70) (1,15.30) (2,16.50) (3,16.85) (4,16.89) (5,19.02) (6,20.28) (7,21.08) (8,21.76) (9,21.22) (10,19.83) (11,18.07) (12,21.37)};
+\node[font=\scriptsize, anchor=north] at (axis cs:1,15.1) {15.3};
+\node[font=\scriptsize, anchor=south] at (axis cs:12,21.37) {21.4};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\src{Mean and standard deviation of each layer's output, linear probe, untrimmed audio.}
+\end{frame}
+
+\begin{frame}{Fusing CQT and WavLM}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\small
+Three fusions of an LCNN branch (CQT) and a layer-weighted WavLM branch:
+\begin{itemize}\small
+  \item early concatenation
+  \item gated fusion (learned per-sample gate)
+  \item cross-attention (WavLM queries CQT regions)
+\end{itemize}
+All three beat the LCNN (CQT only) and the WavLM probe (WavLM only) \emph{in-domain}, so the early WavLM layers add information to the CQT features.
 \end{column}
 \begin{column}{0.48\textwidth}
-\begin{itemize}
-  \item ASV: pretrained ECAPA (VoxCeleb). A trial passes only if both ASV and detector accept it.
-  \item All thresholds set without test data: ASV on held-out ReMASC speakers, detector so that 90\% of 2017 V2 \emph{dev} genuine clips pass.
-  \item On 2017 V2 eval the RLS and ReMASC curves nearly coincide.
+\centering\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Model & 2019 PA Dev EER (\%) \\
+\midrule
+WavLM, layer-1 probe & 15.30 \\
+LCNN (CQT) & 5.45 \\
+\midrule
+Cross-attention fusion & 4.89 \\
+Gated fusion & 4.72 \\
+\textbf{Concatenation fusion} & \textbf{4.59} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================================================
+\section{Phase 3: The cross-corpus check}
+
+\begin{frame}{Testing on real recordings}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Trained on 2019 PA & 2019 Dev & 2017 V2 Eval \\
+\midrule
+LCNN (CQT) & 5.45 & \textcolor{bad}{50.16} \\
+Concatenation fusion & 4.59 & \textcolor{bad}{45.62} \\
+Gated fusion & 4.72 & \textcolor{bad}{43.60} \\
+Cross-attention fusion & 4.89 & \textcolor{bad}{45.84} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}\small
+  \item No 2017 data are used for training, selection or normalisation.
+  \item Every model loses about \textbf{40 pp}; the LCNN is at chance.
+  \item The in-domain ranking does not carry over to real replays.
+  \item The next slides ask whether 2019 PA contains shortcuts or whether the model is the cause.
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
-\note{
-This was the direction from the meeting: knowing that it is a spoof, how many get through the whole system. So I put
-each detector in front of a speaker verification system, and set every threshold without looking at test data. This
-plot shows replays accepted against real users accepted as the detector threshold moves. Lower is better. RLS and
-ReMASC are almost on top of each other, 2017 train is above, and 2019 PA is far above.
-}
+\note{The models that are best on 2019 PA are at or near chance on real recordings. The rest of October looks for
+the cause.}
 
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Replays without a loudspeaker get through}
-\centering
+\begin{frame}{Shortcut 1: padding encodes the clip length}
+\begin{itemize}\small
+  \item Log-CQT is normalised to 0 dB at the loudest bin, so zero-padding short clips adds a block at the
+        \emph{maximum} level whose width is the clip duration.
+  \item In 2019 PA, duration correlates with the label, and \textbf{length alone gives 40.7\% EER}.
+        In 2017 V2 it does not (47.7\%).
+  \item With repeat-padding and random crops, cross-attention gains most (45.8 $\to$ 41.2\%), the LCNN stays at
+        chance (49.1\%), and its corrected in-domain EER is 6.61\%, not 5.45\%.
+\end{itemize}
+\vspace{2mm}
+\begin{block}{Score-level check}
 \small
-\begin{tabular}{lrccccc}
+Combining the WavLM-only and LCNN scores: on 2017 V2, \textbf{any weight on the LCNN raises the error}
+(WavLM alone 32.9\%, dev-chosen mix 41.9\%). The CQT branch carries no information that transfers, and the fusion
+relies on it. A plain WavLM model (32.9\%) beats every fusion (best 39.7\%) on real replays.
+\end{block}
+\end{frame}
+
+\begin{frame}{A better back-end: ECAPA-TDNN on early WavLM layers}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\begin{itemize}\small
+  \item Layers 0--4 of a frozen WavLM-Base+ are combined by learned softmax weights and fed to an ECAPA-TDNN
+        (SpeechBrain; attentive statistics pooling, 192-d embedding).
+  \item It halves the in-domain error of pooled WavLM (\textbf{4.85\%} against 9.33\%), without any CQT input.
+  \item Given all 13 layers, the model puts 68\% of its weight on layers 0--4.
+  \item This is the \textbf{main model} for the rest of the project.
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\centering\small
+\begin{tabular}{@{}lcc@{}}
 \toprule
- & & & \multicolumn{4}{c}{ASV + detector trained on} \\
-\cmidrule(lr){4-7}
-Replays accepted (\%), 2017 V2 eval & Trials & ASV alone & 2019 PA & 2017 V2 & ReMASC & RLS \\
+Layers & 2019 Dev & 2017 Eval \\
 \midrule
-Studio monitors & 4,497 & 98.7 & 63.2 & 63.7 & 26.6 & 35.5 \\
-PC / multimedia speakers & 1,752 & 97.1 & 64.2 & 1.4 & 0.4 & 13.0 \\
-Laptop, tablet, phone speakers & 4,428 & 77.4 & 47.0 & 2.3 & 4.0 & 14.8 \\
-Headphones & 788 & 97.1 & 79.3 & 74.0 & 75.6 & 66.9 \\
-Line output (no loudspeaker) & 543 & 99.5 & 82.9 & 93.6 & 85.9 & 90.8 \\
+0 (CNN encoder) & 5.26 & 34.98 \\
+4 & 6.82 & 37.81 \\
+\textbf{0--4} & \textbf{4.85} & 34.47 \\
+5--12 & 8.81 & 35.81 \\
+0--12 & 4.96 & 33.04 \\
+\bottomrule
+\end{tabular}\\[1mm]
+{\scriptsize\color{muted} EER (\%), untrimmed audio}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Shortcut 2: trailing silence in 2019 PA}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\begin{itemize}\small
+  \item About 40\% of each 2019 PA clip is silence, and replays have more of it at the end
+        (median 0.95 s against 0.59 s). 2017 V2 has almost none.
+  \item The trailing-silence length alone gives 35.1\% EER on 2019 PA.
+  \item Trimming silence (40 dB below peak) \textbf{more than doubles} the in-domain error and leaves 2017 V2 unchanged.
+  \item The model uses what is \emph{in} the silence, not its length. With matched silence durations, it still gets 6.8\%.
+  \item From here on, every clip is trimmed.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ECAPA, L0--4 & 2019 Dev & 2017 Eval \\
 \midrule
-All replays & 12,008 & 90.5 & 59.3 & 34.0 & \textbf{20.4} & 29.2 \\
-Real users accepted & 1,058 & 99.4 & 83.9 & 90.1 & 91.0 & 94.7 \\
+Untrimmed & 4.85 & 34.47 \\
+Trimmed & \textcolor{bad}{12.42} & 34.32 \\
+\bottomrule
+\end{tabular}\\[2mm]
+{\scriptsize\color{muted} Most in-domain accuracy comes from the silence, and none of it transfers.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Changes to the model and training do not close the gap}
+\footnotesize
+\centering
+\begin{tabular}{@{}llc@{}}
+\toprule
+Idea & What it does & 2017 V2 Eval (\%) \\
+\midrule
+Baseline (5 seeds) & ECAPA on WavLM L0--4, trained on 2019 PA & 34.32 $\pm$ 1.99 \\
+Bi-resolution + WSSL & two time scales, loss removing shared content & 56.40 \\
+Bi-resolution, CE only & same, without the loss & 37.06 $\pm$ 1.08 \\
+Gradient reversal & remove the 27 simulated rooms from the embedding & 33.86 $\pm$ 3.27 \\
+Mean teacher & consistency on unlabelled 2017 V2 audio & 30.23 $\pm$ 7.07 \\
 \bottomrule
 \end{tabular}
 \vspace{3mm}
-\begin{itemize}
-  \item Small speakers are caught by every detector trained on real or simulated loudspeakers.
-  \item Headphone and line-out replays get past all of them: these detectors detect the loudspeaker.
+\begin{itemize}\small
+  \item WSSL removes what the two resolutions share; in replay detection that shared part \emph{is} the replay channel.
+  \item Gradient reversal removes room information (78\% $\to$ 58\% probe accuracy), but 2017 V2 does not improve,
+        so simulated rooms are not the cause of the gap.
+  \item The mean teacher varies from 19.8\% to 38.8\% across seeds, and its gain is not significant ($p\approx0.3$).
 \end{itemize}
 \end{frame}
-\note{
-Here is the breakdown by playback device. Without a detector, nine in ten replays get through. With the ReMASC
-detector, one in five. Replays through laptop, phone and PC speakers are mostly caught. But replays through
-headphones, or plugged in directly through a cable with no loudspeaker, get past every detector. That fits the whole
-story: what these detectors have learned is the loudspeaker.
-}
+\note{None of these changes closes the gap, so the next step changes the training data. 2019 PA cannot label
+devices independently of the class, so the next experiments use real replay corpora.}
 
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Thresholds do not carry over to other corpora}
+% =================================================================================================
+\section{Phase 4: Training on real replays}
+
+\begin{frame}{Real replays: 2017 V2 train and ReMASC}
+\begin{columns}[c]
+\begin{column}{0.47\textwidth}
+\begin{itemize}\small
+  \item \textbf{2017 V2 train} helps on its own corpus (21.5\%) but not on ReMASC (37.6\%), since it has only 3 playback devices.
+  \item From \textbf{ReMASC}, we use 39,786 clips (one microphone channel, 16 kHz, 3.5 GB).
+  \item Trained on ReMASC Core, with \emph{no 2017 data}, the model reaches \textbf{15.2\%} on 2017 V2 Eval,
+        6.4 pp better than training on 2017 V2 itself ($p=0.018$).
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}
+\begin{axis}[eerbars, width=0.82\textwidth, height=4.3cm, xlabel={EER on 2017 V2 Eval (\%)},
+  symbolic y coords={2019 PA, 2017 V2 train, {ReMASC, 3k clips}, ReMASC Core}, ytick={2019 PA, 2017 V2 train, {ReMASC, 3k clips}, ReMASC Core}]
+\addplot[fill=cPA, draw=none] coordinates {(34.32,2019 PA)};
+\addplot[fill=cSeventeen, draw=none] coordinates {(21.54,2017 V2 train)};
+\addplot[fill=cRemasc!70, draw=none] coordinates {(16.16,{ReMASC, 3k clips})};
+\addplot[fill=cRemasc, draw=none] coordinates {(15.20,ReMASC Core)};
+\end{axis}
+\end{tikzpicture}\\
+{\scriptsize\color{muted} ECAPA on WavLM L0--4, mean over 3--5 seeds. ``3k'': ReMASC cut to the size of 2017 V2 train.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Does this hold for other models?}
+\scriptsize
 \centering
-\small
-\begin{tabular}{llcccc}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llcccc@{}}
 \toprule
- & & \multicolumn{4}{c}{ASV + detector trained on} \\
-\cmidrule(lr){3-6}
-Test corpus & Accepted (\%) & 2019 PA & 2017 V2 & ReMASC & RLS \\
+Model (front-end) & Training & 2017 V2 & ReMASC & 2021 PA real & 2021 PA sim. \\
+\multicolumn{6}{@{}l}{\emph{EER (\%), mean of 3 seeds (5 for ECAPA on 2019 PA); italics: in-domain}} \\
 \midrule
-ReMASC eval & replays & 58.2 & 2.1 & 4.2 & 60.9 \\
- & real users & 83.6 & \textbf{32.2} & 80.9 & 83.9 \\
-\midrule
-2021 PA, real subset & replays & 57.6 & 8.3 & 2.7 & 33.7 \\
- & real users & 69.0 & \textbf{42.6} & \textbf{50.8} & 54.1 \\
-\bottomrule
-\end{tabular}
-\vspace{4mm}
-\begin{itemize}
-  \item The same thresholds give very different operating points on each corpus.
-  \item On 2021 PA every detector rejects 31--57\% of real users.
-  \item Detectors can only be compared along curves, not at one fixed threshold.
-\end{itemize}
-\end{frame}
-\note{
-One more practical point. A threshold that works on one corpus does not work on another. On 2021 PA every detector
-throws away a third to a half of the real users. So in a real deployment the threshold would have to be calibrated
-on data from that setting.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\section{Summary}
-
-\begin{frame}{What I found}
-\begin{enumerate}
-  \item Detectors trained on simulated 2019 PA data fail on real replays, partly because of shortcuts like trailing silence.
-  \item Changing the model did not fix this. Changing the training data did.
-  \item What transfers is the playback device: each training device catches the real devices that resemble it.
-  \item Random Loudspeaker Simulation reaches 15.4\% on 2017 V2 with no replay recordings, in the same range as real replays, and is the best detector on 109 unseen ReplayDF setups. It does not transfer to ReMASC or 2021 PA.
-  \item In a full speaker verification system, replays without a loudspeaker get through every detector.
-\end{enumerate}
-\end{frame}
-\note{
-To sum up. The standard training data has shortcuts and does not transfer. Better models did not fix that, better
-data did. What matters in the data is the playback device. Simulating loudspeakers gets the same result on 2017 V2
-without recording any replays, but not on the other corpora. And headphone and line-out replays are still an open
-problem.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}{Limitations and next steps}
-\textbf{Limitations}
-\begin{itemize}
-  \item RLS does not cover all real devices: it fails on ReMASC and 2021 PA.
-  \item The idea for RLS came from analysing 2017 V2, so 2017 V2 is not a fully blind test for it. ReplayDF is, but its studio-quality genuine clips make it easier.
-  \item ReMASC eval has only 11 speakers; the single-device detectors have one seed each.
-\end{itemize}
-\vspace{2mm}
-\textbf{Next}
-\begin{itemize}
-  \item Detecting replays without a loudspeaker (headphones, line out).
-  \item Score-level fusion of ASV and detector instead of a hard cascade.
-  \item RLS as augmentation for deepfake detectors on replayed deepfakes (ReplayDF).
-\end{itemize}
-\vspace{2mm}
-\textbf{Paper:} written up for ICPRAM 2027 (12 pages, double-blind).
-\end{frame}
-\note{
-The main limitations: RLS does not cover every real device, and since the idea came from looking at 2017 V2, that
-test is not fully blind for it, which is why the extra 2021 and ReplayDF tests matter. Next steps would be the
-loudspeaker-free replays, proper score fusion, and using RLS for replayed deepfakes. The work is written up as a
-paper for ICPRAM 2027.
-}
-
-% ---------------------------------------------------------------------------------------------------------------
-\begin{frame}[standout]
-Thank you \\[4mm]
-{\normalsize Questions?}
-\end{frame}
-
-% ---------------------------------------------------------------------------------------------------------------
-\appendix
-\section*{Backup}
-
-\begin{frame}{Backup: how RLS builds one replay}
-\small
-\begin{enumerate}
-  \item Draw a loudspeaker: bass cut-off 80--500\,Hz (order 2 or 4), treble cut-off 4--7.8\,kHz (order 1 or 2),
-        2--5 peaking resonances at 200--6000\,Hz with $\pm$12\,dB gain.
-  \item Non-linearity: soft clipping ($\tanh$) or a polynomial, chosen at random.
-  \item Apply the response as one minimum-phase filter (built from the real cepstrum).
-  \item Optional second hop: synthetic room ($T_{60}$ 0.15--0.7\,s), a mild microphone response, noise at 20--45\,dB SNR.
-  \item Scale back to the original RMS level.
-\end{enumerate}
-\vspace{2mm}
-Training: 5,400 genuine 2019 PA clips + one RLS replay each; the final epoch is kept (no replays for model selection).
-\end{frame}
-
-\begin{frame}{Backup: statistics}
-\begin{itemize}
-  \item Every result: mean $\pm$ std over 3 seeds (5 for ECAPA on 2019 PA). Single runs on 2017 V2 eval varied by up to 4 points.
-  \item Differences: cluster bootstrap, 1,000 resamples. Unit: speaker (ReMASC, 2021 PA); speaker $\times$ replay configuration on 2017 V2.
-  \item Reported as difference, 95\% interval and $p$; $p$-values not corrected for multiple comparisons.
-  \item No test data used for training, model selection, normalisation or thresholds.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Backup: four models, four test sets}
-\centering
-\footnotesize
-\begin{tabular}{llcccc}
-\toprule
-Model & Trained on & 2017 V2 eval & ReMASC eval & 2021 real & 2021 sim. \\
-\midrule
-ECAPA (WavLM) & 2019 PA & 34.32 & 37.40 & 45.88 & 48.69 \\
+ECAPA (WavLM L0--4) & 2019 PA & 34.32 & 37.40 & 45.88 & 48.69 \\
  & 2017 V2 train & \emph{21.54} & 37.64 & 29.40 & 27.82 \\
- & ReMASC Core & 15.20 & \emph{14.47} & 25.74 & 24.38 \\
+ & ReMASC Core & \textbf{15.20} & \emph{14.47} & \textbf{25.74} & \textbf{24.38} \\
 \midrule
-AASIST & 2019 PA & 27.76 & 52.70 & 43.45 & 41.42 \\
+AASIST (waveform) & 2019 PA & 27.76 & 52.70 & 43.45 & 41.42 \\
  & 2017 V2 train & \emph{27.55} & 45.58 & 34.45 & 32.20 \\
  & ReMASC Core & 20.91 & \emph{17.99} & 29.43 & 35.27 \\
 \midrule
-LCNN (CQT) & 2019 PA & 40.99 & 51.35 & 52.57 & 61.29 \\
- & 2017 V2 train & \emph{30.77} & 46.47 & 35.20 & 29.66 \\
+LCNN (CQT) & 2017 V2 train & \emph{30.77} & 46.47 & 35.20 & 29.66 \\
  & ReMASC Core & 44.07 & \emph{18.16} & 34.58 & 38.49 \\
-\midrule
-GMM (CQCC) & 2019 PA & 39.99 & 47.73 & 46.75 & 36.72 \\
- & 2017 V2 train & \emph{13.98} & 42.11 & 43.18 & 33.58 \\
+GMM (CQCC) & 2017 V2 train & \emph{13.98} & 42.11 & 43.18 & 33.58 \\
  & ReMASC Core & 26.87 & \emph{29.13} & 47.10 & 40.11 \\
 \bottomrule
 \end{tabular}
+\vspace{2mm}
+\begin{itemize}\small
+  \item Models that learn features from the waveform (ECAPA, AASIST) transfer from ReMASC; fixed spectral front-ends
+        (LCNN, GMM) do not, although they learn ReMASC itself well.
+\end{itemize}
 
-{\small\color{muted} EER (\%), mean over 3 seeds; italics: in-domain.}
+\end{frame}
+
+\begin{frame}{Which diversity matters? 135 training runs on ReMASC subsets}
+\begin{columns}[c]
+\begin{column}{0.54\textwidth}
+\includegraphics[width=\textwidth, trim=0 0 60 0, clip]{figures/diversity_ablation.png}
+\end{column}
+\begin{column}{0.44\textwidth}
+\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+Playback device(s) & 2017 Eval \\
+\midrule
+ATH-AD700X headphones & 41.20 \\
+iPod Touch & 47.58 \\
+Headphones + iPod & 35.90 \\
+Sony SRS-X11 & 26.17 \\
+Sony SRS-X5 & 18.59 \\
+All four & \textbf{16.46} \\
+\bottomrule
+\end{tabular}
+\begin{itemize}\footnotesize
+  \item The \textbf{choice} of playback devices matters, not their number.
+  \item A Sony loudspeaker in training explains 80\% of the variance; the device count 33\%.
+  \item Recorders and environments matter much less.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Each training device catches its own kind of replay}
+\small
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Trained on (ReMASC) & Monitors & PC speakers & Built-in & Headphones & Line out \\
+\midrule
+Headphones & 49.6 & 38.1 & 26.0 & 57.0 & 52.4 \\
+iPod Touch & 53.3 & 43.5 & \textbf{9.6} & 61.2 & 50.6 \\
+Sony SRS-X11 & 26.2 & \textbf{2.2} & 26.6 & 44.3 & 47.6 \\
+Sony SRS-X5 & \textbf{15.6} & 7.1 & 18.8 & 36.3 & 38.6 \\
+\bottomrule
+\end{tabular}
+\vspace{3mm}
+\begin{itemize}\small
+  \item The table gives the EER on 2017 V2 Eval per playback-device group, all genuine clips against that group's replays.
+  \item The iPod catches laptop, tablet and phone speakers; the Sony speakers catch monitors and PC speakers.
+  \item No device catches the line-output replays, which have no loudspeaker at all.
+  \item This suggests that \textbf{a detector learns the colouring of its training loudspeakers}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Why does 2019 PA fail? Its near-flat replays}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}
+\begin{axis}[eerbars, width=0.82\textwidth, height=4.3cm, xlabel={EER on 2017 V2 Eval (\%)},
+  symbolic y coords={All of 2019 PA, Perfect quality A, High quality B, Low quality C}, ytick={All of 2019 PA, Perfect quality A, High quality B, Low quality C}]
+\addplot[fill=cPA, draw=none] coordinates {(35.21,All of 2019 PA)};
+\addplot[fill=cPA!70, draw=none] coordinates {(34.80,Perfect quality A)};
+\addplot[fill=cPA!45, draw=none] coordinates {(23.22,High quality B)};
+\addplot[fill=cPA!45, draw=none] coordinates {(22.16,Low quality C)};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{itemize}\footnotesize
+  \item 2019 PA simulates 40 measured loudspeakers in 3 quality classes.
+  \item The perfect-quality device is an ideal, flat loudspeaker, which offers no colouring to learn.
+  \item Training on those replays alone reproduces the whole failure (34.8\%).
+  \item The coloured classes do much better (22--23\%).
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{alertblock}{Hypothesis}
+A replay detector learns the \textbf{playback-device colouring} of its training replays.
+If so, \emph{simulated} colouring from genuine speech alone should transfer, and its \emph{shape} should matter.
+\end{alertblock}
+\end{frame}
+
+% =================================================================================================
+\section{Phase 5a: Random Loudspeaker Simulation}
+
+\begin{frame}{Random loudspeaker simulation (RLS)}
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 4mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt},
+  io/.style={align=center, inner sep=1pt}, spk/.style={fill=spkfill, draw=spkline},
+  ar/.style={-{Stealth[length=2mm]}, thick}]
+\node[io] (g) {genuine\\clip $x$};
+\node[box, spk, right=of g] (nl) {non-linearity\\{\scriptsize soft clip or polynomial}};
+\node[box, spk, right=4mm of nl] (lin) {linear response\\{\scriptsize roll-offs + 2--5 resonances}};
+\node[draw=spkline, dashed, rounded corners=3pt, inner sep=3pt, fit=(nl)(lin), label={[font=\scriptsize, text=spkline]above:random loudspeaker, new for every clip}] {};
+\node[box, dashed, fill=black!6, right=of lin] (hop) {room + microphone\\{\scriptsize also on genuine clips ($p=0.5$)}};
+\node[box, fill=black!6, right=of hop] (rms) {rescale to\\RMS of $x$};
+\node[io, right=of rms] (r) {pseudo-\\replay};
+\draw[ar] (g) -- (nl); \draw[ar] (nl) -- (lin); \draw[ar] (lin) -- (hop); \draw[ar] (hop) -- (rms); \draw[ar] (rms) -- (r);
+\end{tikzpicture}}
+\vspace{2mm}
+\begin{itemize}\small
+  \item The loudspeaker is a Hammerstein system, like 2019 PA's models, but it is \textbf{random and new for every
+        clip} (bass cut-off 80--500 Hz, treble cut-off 4--7.8 kHz, 2--5 resonances of $\pm$12 dB).
+  \item RLS needs no replay recordings, only genuine speech (here, the 5,400 genuine clips of 2019 PA train).
+  \item Two controls prevent new shortcuts. The room--mic hop is also applied to genuine clips, and every clip keeps its RMS level.
+  \item All ranges are fixed once, before the first result.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Simulated vs.\ real loudspeaker responses}
+\begin{columns}[c]
+\begin{column}{0.58\textwidth}
+\includegraphics[width=\textwidth]{figures/rls_responses.pdf}
+\end{column}
+\begin{column}{0.4\textwidth}
+\begin{itemize}\small
+  \item The grey curves are 50 random RLS loudspeakers.
+  \item The coloured curves are ReMASC playback devices, estimated as replayed minus genuine spectra.
+  \item No ReMASC device has the bass roll-off most simulated loudspeakers have.
+  \item The headphones and iPod rise above 3 kHz.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{RLS matches real replays on 2017 V2}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\begin{tikzpicture}
+\begin{axis}[eerbars, width=0.82\textwidth, height=5.0cm, xlabel={EER on 2017 V2 Eval (\%)},
+  symbolic y coords={2019 PA simulated, 2017 V2 train 360k, ReMASC Core real, {RLS, simulation only}, 2017 V2 train + dev}, ytick={2019 PA simulated, 2017 V2 train 360k, ReMASC Core real, {RLS, simulation only}, 2017 V2 train + dev}]
+\addplot[fill=cPA, draw=none] coordinates {(35.21,2019 PA simulated)};
+\addplot[fill=cSeventeen, draw=none] coordinates {(21.89,2017 V2 train 360k)};
+\addplot[fill=cRemasc, draw=none] coordinates {(15.20,ReMASC Core real)};
+\addplot[fill=cRLS, draw=none] coordinates {(14.15,{RLS, simulation only})};
+\addplot[fill=cSeventeen!55, draw=none] coordinates {(9.84,2017 V2 train + dev)};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{itemize}\footnotesize
+  \item The model is the same, and only the training replays change.
+  \item RLS reaches \textbf{14.2\%}, which is not significantly different from real ReMASC replays (15.2\%)
+        and significantly better than 2017 V2 train at the same budget.
+  \item It beats 2019 PA's best (low-quality) class by 8.0 pp, without quality labels.
+  \item It also helps AASIST and the LCNN (the LCNN gains 13.2 pp on real 2021 PA).
+\end{itemize}
+\end{column}
+\end{columns}
+\src{Mean of 3 seeds; significance from a paired cluster bootstrap over speakers and replay configurations.}
+\end{frame}
+
+\begin{frame}{What in the simulation does the work?}
+\footnotesize
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Simulated replay contains & 2017 V2 Eval & $\Delta$ vs.\ full RLS (pp) \\
+\midrule
+Second hop only (room + mic, no loudspeaker) & 37.77 & +23.6* \\
+Loudspeaker non-linearity only & 47.63 & +33.5* \\
+Loudspeaker linear response only & 16.95 & +2.8 \\
+\quad control: random spline filter, same strength & 33.10 & +18.9* \\
+\quad control: first-order high-pass & 32.85 & +18.7* \\
+Linear response + non-linearity & 14.62 & +0.5 \\
+\textbf{Full RLS} & \textbf{14.15} & -- \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{itemize}\footnotesize
+  \item The \textbf{linear response} carries the effect; a room and mic alone are no better than 2019 PA.
+  \item A random smooth filter of the same strength is \textbf{16.2 pp worse} than the loudspeaker-shaped one
+        ($p=0.002$; criterion fixed before the runs): on 2017 V2 the \emph{shape} matters, not just how strong the colouring is.
+\end{itemize}
+\src{* significant (95\% CI excludes zero).}
+\end{frame}
+
+\begin{frame}{Ranges and number of loudspeakers}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+RLS ranges & Monitors & Built-in & Headph. \\
+\midrule
+Small loudspeakers & 50.3 & \textbf{5.2} & 37.1 \\
+Large loudspeakers & \textbf{18.9} & 39.3 & 34.6 \\
+Full ranges & 14.4 & 9.5 & 26.4 \\
+\bottomrule
+\end{tabular}\\[1mm]
+{\scriptsize\color{muted} 2017 V2 Eval EER (\%) per playback-device group}
+\vspace{2mm}
+\begin{itemize}\small
+  \item Narrow ranges reproduce the split seen with real devices, and each catches its own type.
+  \item Halving or doubling a range changes the error by less than 1 pp in most cases.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\textwidth, height=4.8cm, xmode=log, log basis x=2, xmin=0.8, xmax=320, ymin=10, ymax=40,
+  xlabel={$K$ loudspeakers (fixed set)}, ylabel={2017 V2 Eval EER (\%)},
+  xtick={1,4,16,64,256}, xticklabels={1,4,16,64,256},
+  label style={font=\small\color{muted}}, ticklabel style={font=\small},
+  ymajorgrids, grid style={grid}, axis lines*=left, major tick length=0pt]
+\addplot[cRLS, very thick, mark=*, mark size=1.8pt] coordinates {(1,36.0) (2,33.31) (4,24.4) (8,21.83) (16,19.53) (64,16.2) (256,15.15)};
+\node[font=\scriptsize, anchor=south west] at (axis cs:1,36.0) {36.0};
+\node[font=\scriptsize, anchor=north east] at (axis cs:256,14.9) {15.2};
+\end{axis}
+\end{tikzpicture}\\
+{\scriptsize\color{muted} Mean of 3 seeds. A new loudspeaker per clip: 14.2\%.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Where RLS falls short, and a blind test}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{ReMASC Eval and real 2021 PA}
+\begin{itemize}\small
+  \item RLS gives 34.3\% and 36.1\%, against 14.5\% and 25.7\% for ReMASC training.
+  \item The gap does not come from the TTS speaker. Without its replays, ReMASC training gives 8.7\% and RLS 32.9\%.
+  \item It does not come from the speech either. RLS from ReMASC's own genuine clips still gives 33.8\%.
+  \item The gap is in the \textbf{device model}, and real-replay training stays ahead on these corpora.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{ReplayDF: 109 new loudspeaker--mic setups}\\[1mm]
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ECAPA trained on & Studio & + room/mic \\
+\midrule
+2019 PA & 15.66 & 9.51 \\
+2017 V2 train & 8.37 & 15.05 \\
+ReMASC Core & 7.78 & 14.16 \\
+\textbf{RLS} & \textbf{3.76} & 9.95 \\
+\bottomrule
+\end{tabular}\\[1mm]
+{\scriptsize RLS has the lowest EER against the studio originals; with a room and mic added to them, it is level with 2019 PA.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================================================
+\section{Phase 5b: Which replays get through a speaker verification system?}
+
+\begin{frame}{The complete system (SASV)}
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 8mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt},
+  io/.style={align=center, inner sep=1pt}, ar/.style={-{Stealth[length=2mm]}, thick}]
+\node[io] (t) {trial\\{\scriptsize claimed speaker}};
+\node[box, fill=asvfill, draw=asvline, right=of t] (asv) {ASV: pretrained ECAPA\\{\scriptsize cosine to enrolment $\geq \theta_{\mathrm{ASV}}$}};
+\node[box, fill=cmfill, draw=cmline, right=of asv] (cm) {CM: ECAPA on WavLM L0--4\\{\scriptsize genuine log-odds $\geq \theta_{\mathrm{CM}}$}};
+\node[io, text=good, font=\footnotesize\bfseries, right=of cm] (acc) {accept};
+\node[io, text=bad, font=\footnotesize\bfseries, below=5mm of cm] (rej) {reject};
+\draw[ar] (t) -- (asv); \draw[ar] (asv) -- node[above, font=\scriptsize]{yes} (cm); \draw[ar] (cm) -- node[above, font=\scriptsize]{yes} (acc);
+\draw[ar] (asv.south) |- node[pos=0.25, left, font=\scriptsize]{no} (rej.west); \draw[ar] (cm) -- node[right, font=\scriptsize]{no} (rej);
+\end{tikzpicture}
+\vspace{3mm}
+\begin{itemize}\small
+  \item Every corpus has enough speakers with both genuine and replayed clips of themselves
+        (35 in 2017 V2, 48 in 2019 PA Eval, 49 in ReMASC).
+  \item Each trial is a target (genuine, same speaker), a non-target (another speaker) or a spoof (a replay of the claimed speaker).
+  \item \textbf{No threshold uses test data.} $\theta_{\mathrm{ASV}}$ is the SV-EER point on held-out ReMASC speakers,
+        and $\theta_{\mathrm{CM}}$ lets 90\% of 2017 V2 Dev genuine clips pass.
+  \item The ASV system alone separates speakers well (SV-EER 0.8--5.1\%) but \textbf{accepts 73--91\% of replays}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Score distributions of the detectors}
+\centering
+\includegraphics[height=0.76\textheight]{figures/score_distributions.png}
+\src{Genuine (filled) vs.\ replayed (outline) clips, one detector per row, one test set per column.}
+\end{frame}
+\note{The 2019 PA detector separates the classes on its own corpus, but not on the real corpora. The 2017 V2
+detector gives almost binary scores and is confidently wrong on unseen devices. The ReMASC detector keeps the classes
+apart on both real corpora.}
+
+\begin{frame}{Which replays get through on 2017 V2 Eval}
+\begin{columns}[c]
+\begin{column}{0.4\textwidth}
+\includegraphics[width=\textwidth]{figures/sweep_2017.pdf}
+\end{column}
+\begin{column}{0.58\textwidth}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Accepted (\%) & ASV & 2019 & 2017 & ReM. & RLS \\
+\midrule
+Studio monitors & 98.7 & 63.2 & 63.7 & 26.6 & 30.0 \\
+PC speakers & 97.1 & 64.2 & 1.4 & 0.4 & 10.2 \\
+Built-in speakers & 77.4 & 47.0 & 2.3 & 4.0 & 11.1 \\
+Headphones & 97.1 & 79.3 & 74.0 & 75.6 & 63.2 \\
+Line output & 99.5 & 82.9 & 93.6 & 85.9 & 88.9 \\
+\midrule
+All replays & 90.5 & 59.3 & 34.0 & 20.4 & 25.0 \\
+Real users accepted & 99.4 & 83.9 & 90.1 & 91.0 & 94.0 \\
+\bottomrule
+\end{tabular}
+\begin{itemize}\footnotesize
+  \item RLS and ReMASC curves nearly coincide.
+  \item \textbf{Line-output and most headphone replays get past every detector}, which suggests that the
+        detectors respond to loudspeaker colouring.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The same system on other corpora}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ASV + CM trained on & \multicolumn{2}{c}{min t-DCF} \\
+ & 2017 V2 & ReMASC \\
+\midrule
+2019 PA & 0.928 & 0.977 \\
+2017 V2 train & 0.510 & 0.984 \\
+ReMASC Core & \textbf{0.369} & \textbf{0.426} \\
+RLS, simulation only & 0.382 & 0.974 \\
+\bottomrule
+\end{tabular}\\[1mm]
+{\scriptsize\color{muted} 1.0 = no better than having no detector}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{itemize}\small
+  \item On ReMASC Eval, the ReMASC detector catches every device and keeps 80.9\% of the real users, whereas
+        RLS lets 60\% of the replays through.
+  \item On real 2021 PA, every detector rejects 31--57\% of the real users. There, the genuine talker is itself a
+        loudspeaker, so the genuine clips also carry loudspeaker colouring.
+  \item Thresholds fixed on one corpus do not give matched operating points on another.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================================================
+\section{The paper and summary}
+
+\begin{frame}{Against published cross-corpus results}
+\footnotesize
+\centering
+\begin{tabular}{@{}llc@{}}
+\toprule
+Test & Training (system) & EER (\%) \\
+\midrule
+2017 V2 Eval & BTAS 2016 PA, LCNN (Wang et al., 2019) & 16.94 \\
+ & \quad + unlabelled 2017 V2, adversarial & 15.56 \\
+ & ReMASC Core (ours) & 15.20 \\
+ & \textbf{RLS, no replay recordings (ours)} & \textbf{14.15} \\
+\midrule
+ReMASC & RedDots, CQCC-GMM (Gong et al., 2019) & 39.6--49.0 \\
+ & simulation, 2--7 channels (Neri and Virtanen, 2026) & 31.5--60.2 \\
+ & RLS, one channel (ours) & 34.27 \\
+\midrule
+2021 PA & best challenge submission, full set & 24.25 \\
+ & ReMASC Core / RLS (ours), 10\% of the full set & 29.97 / 40.15 \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{itemize}\small
+  \item Our 2017 V2 numbers are not new as numbers. What is new is reaching them \emph{without replay recordings}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The paper}
+\textbf{What Replay Detectors Really Learn: Playback-Device Colouring Across Corpora}
+\vspace{2mm}
+\begin{enumerate}\footnotesize
+  \item \textbf{What transfers.} A 135-run ablation shows that transfer depends on \emph{which} playback devices are
+        in training, and 2019 PA's perfect-quality replays alone reproduce its failure on 2017 V2.
+  \item \textbf{Random loudspeaker simulation.} RLS creates training replays from genuine speech alone. It reaches
+        14.2\% on 2017 V2, not significantly different from real replays (15.2\%), whereas a random filter of the same
+        strength is 16.2 pp worse.
+  \item \textbf{Which replays get through.} In a complete ASV + CM system with every threshold fixed without test
+        data, line-output and most headphone replays get past every detector.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Key takeaways}
+\begin{itemize}
+  \item \textbf{In-domain results on 2019 PA are not a reliable guide.} Padding and silence give large gains that do
+        not transfer at all.
+  \item \textbf{The training replays matter more than the model.} No architecture or adaptation change on 2019 PA
+        beats a change of training data.
+  \item \textbf{Detectors learn loudspeaker colouring.} The device ablation, the quality classes, the RLS parts and
+        the per-device failures all support this.
+  \item \textbf{The colouring can be simulated.} On 2017 V2, RLS is not significantly different from real replays.
+  \item \textbf{The limits are clear.} Replays without a loudspeaker get through, and real-replay training stays ahead
+        on ReMASC and 2021 PA.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Next steps}
+\begin{itemize}
+  \item \textbf{Richer device models}, such as measured loudspeaker responses, may close the gap on ReMASC and 2021 PA.
+  \item \textbf{Line-output and headphone replays} need cues other than loudspeaker colouring, for example from the
+        second recording chain.
+  \item \textbf{Combined training} on ReMASC, 2017 V2 and RLS can be tested on corpora that none of them has seen.
+  \item \textbf{Joint ASV and CM scoring} can replace the hard cascade.
+  \item \textbf{RLS for deepfake detectors} can be tested on replayed deepfakes (ReplayDF, EchoFake).
+\end{itemize}
+\end{frame}
+
+\begin{frame}[standout]
+Thank you\\[2mm]
+{\normalsize Questions?}
+\end{frame}
+
+% =================================================================================================
+\appendix
+
+\begin{frame}{Backup: the RLS algorithm}
+\small
+\begin{itemize}
+  \item \textbf{Draw a loudspeaker:} bass cut-off $f_b \sim \mathrm{LogU}(80, 500)$ Hz, order 2 or 4;
+        treble cut-off $f_t \sim U(4, 7.8)$ kHz, order 1 or 2; $K \in \{2,\dots,5\}$ resonances,
+        $f_k \sim \mathrm{LogU}(200, 6000)$ Hz, $G_k \sim U(-12, 12)$ dB, $Q_k \sim \mathrm{LogU}(1, 5)$.
+  \item \textbf{Non-linearity:} soft clipping $\tanh(gu)/\tanh(g)$, $g \sim \mathrm{LogU}(1, 10)$, or a polynomial
+        $u + a_2u^2 + a_3u^3$, $a_{2,3} \sim U(-0.3, 0.3)$.
+  \item \textbf{Linear response:} $|H(f)| = B(f)\,T(f)\prod_k |P_k(f)|$, Butterworth roll-offs and RBJ peaking
+        filters, applied as one minimum-phase filter.
+  \item \textbf{Second hop (optional):} synthetic room ($T_{60} \sim U(0.15, 0.7)$ s, DRR 0--12 dB), mild microphone
+        response, white noise at 20--45 dB SNR.
+  \item \textbf{Rescale} to the RMS of the input clip.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: evaluation protocol}
+\footnotesize
+\begin{itemize}
+  \item Leading and trailing silence (40 dB below peak) is trimmed from every clip, in training and testing.
+  \item The epoch is chosen on held-out data of the \emph{training} corpus (2019 PA Dev, 2017 V2 Dev, or 8 held-out
+        ReMASC Core speakers). No test-corpus data are used for training or selection.
+  \item The score is the log-odds of the genuine class, which avoids ties of saturated probabilities, and the metric is the EER.
+  \item Each result is the mean $\pm$ standard deviation over 3--5 seeds.
+  \item A paired cluster bootstrap with 1,000 resamples resamples speakers (ReMASC, 2021 PA), or speakers and replay
+        configurations (2017 V2, $24 \times 57$). A difference is significant when its 95\% CI excludes zero.
+  \item The main model is a frozen WavLM-Base+ (layers 0--4) with a SpeechBrain ECAPA-TDNN (8.0M trainable
+        parameters), trained on 4 s crops with Adam ($10^{-3}$), batch size 64, a cosine schedule and 10 epochs.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: ASV alone}
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+EER (\%) & 2017 V2 & ReMASC & 2021 PA real \\
+\midrule
+SV-EER (target vs.\ other speakers) & 0.77 & 5.14 & 0.58 \\
+SPF-EER (target vs.\ replays) & 35.77 & 39.79 & 41.41 \\
+SASV-EER (target vs.\ both) & 19.20 & 15.16 & 7.41 \\
+\bottomrule
+\end{tabular}
+\vspace{3mm}
+\begin{itemize}\small
+  \item The ASV system is a pretrained SpeechBrain ECAPA (VoxCeleb) with cosine scoring against the mean of 10 enrolment clips.
+  \item 2017 V2 Eval has 1,058 target, 20,838 non-target and 12,008 spoof trials.
+\end{itemize}
 \end{frame}
 
 \end{document}

@@ -1,0 +1,252 @@
+\chapter{The Cross-Corpus Gap and its Shortcuts}
+\label{ch:crosscorpus}
+
+This chapter tests the models of Chapter~\ref{ch:2019pa} on real recordings. Every one of them fails. The chapter then
+asks whether the failure comes from artefacts of 2019 PA (Sections~\ref{sec:padding} and \ref{sec:silence}) or from the
+model and its training (the other sections).
+
+\section{Zero-Shot Evaluation on Real Replays}
+
+The models trained on 2019 PA are tested on 2017 V2 Eval (13,306 clips, 1,298 genuine) without any 2017 data for
+training, tuning or normalisation.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Models trained on 2019 PA, tested on 2019 PA Dev and on 2017 V2 Eval (EER \%).}
+\label{tab:zeroshot}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & 2019 PA Dev & 2017 V2 Eval & Difference (pp) \\
+\midrule
+LCNN-9 (CQT) & 5.45 & 50.16 & +44.71 \\
+Early concatenation & 4.59 & 45.62 & +41.03 \\
+Gated fusion & 4.72 & 43.60 & +38.88 \\
+Cross-attention fusion & 4.89 & 45.84 & +40.95 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:zeroshot} that every model loses about 40\pp, and that the LCNN is at chance. We
+call this difference the \emph{cross-corpus gap}. The in-domain ranking of the models does not carry over to real
+replays.
+
+\section{Shortcut 1: Padding}
+\label{sec:padding}
+
+The log-CQT features are computed in decibels relative to the loudest bin of each clip, so their values lie between
+$-80$ and 0~dB. Clips shorter than 250 frames (about 4~s) are zero-padded, which in this scale adds a block at the
+\emph{maximum} level whose width encodes the clip duration. In 2019 PA, duration correlates with the label; in 2017 V2
+it does not (Table~\ref{tab:padding}).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Padding statistics, and the EER of using the clip length alone as the score.}
+\label{tab:padding}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Corpus & Padded genuine & Padded replays & Padded fraction (gen./rep.) & EER from length alone \\
+\midrule
+2019 PA train (20\% sample) & 61.5\% & 42.9\% & 13.7\% / 7.8\% & 40.66\% \\
+2017 V2 Eval & 80.1\% & 82.3\% & 19.9\% / 21.5\% & 47.69\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+We replace zero-padding with repeat-padding (the clip is tiled to 250 frames) and the fixed first-250-frames crop with
+random crops, and retrain all models. It can be seen from Table~\ref{tab:padfix} that every fusion model improves on
+2017 V2, most of all cross-attention, which can attend to the padded block. The LCNN stays at chance, and its in-domain
+EER rises from 5.45\% to 6.61\%, so part of the earlier baseline comes from the padding.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Effect of the padding correction (EER \%).}
+\label{tab:padfix}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Old checkpoints, 2017 V2 Eval} & \multicolumn{2}{c}{Retrained with repeat-padding} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & zero-padding & repeat-padding & 2019 PA Dev & 2017 V2 Eval \\
+\midrule
+LCNN-9 (CQT) & 50.16 & 49.62 & 6.61 & 49.08 \\
+Early concatenation & 45.62 & 44.45 & 5.02 & 41.37 \\
+Gated fusion & 43.60 & 41.28 & 4.26 & 42.45 \\
+Cross-attention fusion & 45.84 & 41.68 & 5.20 & 41.22 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\section{Does the Fusion Use the Right Branch?}
+
+\paragraph{Cross-domain layer probes.} Probes trained on 2019 PA show the early-layer advantage in-domain (layers 0--4:
+10.8--12.3\% on 2019 PA Dev, against 16.8--18.2\% for layers 7--12), but not on 2017 V2 Eval, where the best results
+come from averaging all layers (34.11\%) or from scattered single layers (layer 2: 34.67\%, layer 6: 34.75\%).
+
+\paragraph{Branch-balanced fusion.} WavLM features alone transfer better than the fusion models that contain them,
+which suggests that the fusion relies on the CQT branch (``modality laziness''). We retrain the concatenation and gated
+fusion models with auxiliary per-branch losses ($\mathcal{L} = \mathcal{L}_{\text{fused}} + 0.5(\mathcal{L}_{\text{CQT}} +
+\mathcal{L}_{\text{WavLM}})$), modality dropout (one branch zeroed for 30\% of the samples) and standardised WavLM
+inputs. Concatenation reaches a new in-domain best of 3.93\%, and gated fusion the best cross-corpus fusion result of
+39.67\%.
+
+\paragraph{WavLM alone and score-level fusion.} A WavLM-only model with exactly the fusion pipeline reaches 9.33\% on
+2019 PA Dev but \textbf{32.88\%} on 2017 V2 Eval, better than every fusion. To test whether the CQT branch adds any
+information on real replays, we combine the scores of the WavLM-only model and the LCNN as $s = \alpha
+s_{\text{WavLM}} + (1-\alpha) s_{\text{LCNN}}$, each z-normalised with its own 2019 PA Dev statistics.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Score-level fusion of the WavLM-only model and the LCNN (EER \%).}
+\label{tab:scorefusion}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+WavLM weight $\alpha$ & 2019 PA Dev & 2017 V2 Eval \\
+\midrule
+0.00 (LCNN only) & 6.61 & 49.08 \\
+0.30 (chosen on 2019 PA Dev) & \textbf{4.65} & 41.91 \\
+0.60 & 5.67 & 36.60 \\
+0.80 & 7.33 & 34.28 \\
+1.00 (WavLM only) & 9.33 & \textbf{32.88} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:scorefusion} that on 2017 V2 the error falls steadily as the LCNN weight goes to
+zero: any weight on the CQT model increases the error, even with $\alpha$ chosen in hindsight. In-domain, the two models are
+complementary (4.65\% against 6.61\% and 9.33\%). The CQT branch therefore carries information that is highly
+discriminative on simulated 2019 PA replays but specific to them, and a better fusion architecture cannot close the
+gap. For this reason, the following experiments use WavLM features only.
+
+\section{ECAPA-TDNN on Early WavLM Layers}
+\label{sec:ecapa}
+
+Mean and standard-deviation pooling discards the time structure of the WavLM features. We therefore replace it with
+an ECAPA-TDNN on frame-level WavLM features (Section~\ref{sec:models}), an utterance-level back-end from speaker
+verification. Table~\ref{tab:layers} shows the EER with different WavLM layers.
+
+\begin{table}[h]
+\centering
+\small
+\caption{ECAPA-TDNN on different WavLM layers (EER \%, untrimmed; layers 0--4: 3 seeds).}
+\label{tab:layers}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Layers & 2019 PA Dev & 2017 V2 Eval & Learned layer weights \\
+\midrule
+0 (CNN encoder) & 5.26 & 34.98 & -- \\
+2 & 5.19 & 36.15 & -- \\
+4 & 6.82 & 37.81 & -- \\
+\textbf{0--4} & \textbf{4.85} $\pm$ 0.09 & 34.47 $\pm$ 1.69 & L0 0.22, L1--L4 0.18--0.20 \\
+5--12 & 8.81 & 35.81 & L5 0.39, L6 0.19, rest 0.06--0.09 \\
+0--12 & 4.96 & 33.04 & 68\% on L0--L4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:layers} that layers 0--4 nearly halve the in-domain EER of pooled WavLM (4.85\%
+against 9.33\%), without any CQT input. Layer 0 alone, the convolutional encoder before any transformer block, is
+close behind (5.26\%), so replay cues are present before any contextual processing. Given all 13 layers, the model
+puts 68\% of its weight on layers 0--4. On 2017 V2, every setting gives between 33\% and 38\%, which is within the
+variation between seeds, so the choice of layers does not change the gap. Layers 0--4 give the best in-domain model at
+no cost across corpora, and this ECAPA is the main model for the rest of the project.
+
+\section{Shortcut 2: Trailing Silence}
+\label{sec:silence}
+
+Measured with a threshold 40~dB below each clip's peak, about 40\% of each 2019 PA clip is silence, and replayed clips
+have more of it at the end (median 0.95~s against 0.59~s), as also observed by \citet{chettri2019ensemble}. 2017 V2
+clips have almost none. The trailing-silence duration alone, used as a score, gives 35.1\% EER on 2019 PA train.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Effect of trimming leading and trailing silence (ECAPA on WavLM layers 0--4, EER \%).}
+\label{tab:trim}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Audio & 2019 PA Dev & 2017 V2 Eval & ReMASC Eval \\
+\midrule
+Untrimmed (3 seeds) & 4.85 $\pm$ 0.09 & 34.47 $\pm$ 1.69 & 33.14 $\pm$ 3.89 \\
+Trimmed (5 seeds) & 12.42 $\pm$ 0.24 & 34.32 $\pm$ 1.99 & 37.39 $\pm$ 1.98 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:trim} that trimming more than doubles the in-domain error and leaves 2017 V2
+unchanged. Most of the in-domain accuracy therefore comes from the silence, and none of it transfers. All earlier
+in-domain numbers, including the fusion results of Chapter~\ref{ch:2019pa}, are measured on untrimmed audio and are
+inflated by this shortcut. The model uses the content of the silence, not its length. Trained on 2019 PA clips with
+equal silence durations in both classes, it still reaches 6.8\% on 2019 PA Dev, as low as a random subset of the same
+size (6.3\%). From here on, every clip is trimmed.
+
+\section{Model and Training Changes}
+
+With the shortcuts removed, we try three further changes to the model and its training. Table~\ref{tab:modelchanges}
+summarises them, and it can be seen from the table that none of them gives a reliable gain on 2017 V2.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Changes to the model and training on 2019 PA (EER \% on 2017 V2 Eval).}
+\label{tab:modelchanges}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lp{7.2cm}c@{}}
+\toprule
+Method & What it does & 2017 V2 Eval \\
+\midrule
+Baseline (trimmed, 5 seeds) & ECAPA on WavLM L0--4 trained on 2019 PA & 34.32 $\pm$ 1.99 \\
+\midrule
+Bi-resolution + WSSL (CQT) & two time resolutions; loss that suppresses their shared component & 56.40 \\
+Bi-resolution, CE only (WavLM, 3 seeds) & two time resolutions without the loss & 37.06 $\pm$ 1.08 \\
+Gradient reversal, $\lambda = 0.3$ (3 seeds) & removes the 27 simulated environments from the embedding & 33.86 $\pm$ 3.27 \\
+Mean teacher (5 seeds) & consistency on unlabelled 2017 V2 audio & 30.23 $\pm$ 7.07 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Multi-resolution and WSSL.} Muralikrishna's thesis on language identification
+\citep{muralikrishna2023thesis} processes an utterance at two temporal resolutions and adds a within-sample similarity
+loss (WSSL) that suppresses what the two embeddings share, because in language identification the shared component is
+the channel or speaker, a nuisance. In replay detection, the utterance-constant component \emph{is} the replay channel.
+WSSL drives the cosine similarity of the two embeddings to about 0.01 and the 2017 V2 error to 56.40\%, which is
+worse than chance. A reversed loss that keeps the shared component (47.77\%) and bi-resolution without the loss do not
+help either, and a capacity-matched control with two full-resolution branches performs the same. A likely reason is
+that WavLM's transformer layers and ECAPA's dilated convolutions already cover several time scales.
+
+\paragraph{Gradient reversal.} 2019 PA labels each clip with one of 27 simulated environments, balanced and
+independent of the class. An environment classifier on the 192-dimensional embedding, trained through a gradient
+reversal layer \citep{ganin2015grl}, removes environment information as intended: a post-hoc probe predicts the 27
+environments with 7.5--10.9\% accuracy instead of 15.6--16.9\%, and the reverberation time with 58--68\% instead of
+78\%, while genuine-versus-replay information stays at 87--88\%. However, 2017 V2 does not improve. Simulated room
+acoustics are therefore not the cause of the gap. A more likely cause is the replay devices, which 2019 PA cannot label
+independently of the class.
+
+\paragraph{Mean teacher.} The mean teacher \citep{tarvainen2017meanteacher,french2018selfensembling} is a
+teacher--student method. The student trains on labelled 2019 PA, the teacher is an exponential moving average of the
+student, and a consistency loss makes the student match the teacher on two
+perturbed views of unlabelled 2017 V2 train and dev audio (4,724 clips, labels never read). The mean 2017 V2 error
+improves by 4.1\pp, but the seeds range from 19.8\% to 38.8\%, and the gain is not significant (Welch $t = 1.24$,
+$p \approx 0.3$). The best seed is also selected at epoch 1, before the consistency loss is fully active. Since 2019 PA
+Dev cannot show which runs adapted well, the method cannot be tuned without target labels.
+
+\section{Summary}
+
+With the shortcuts removed, models trained on 2019 PA stay at 30--35\% EER on 2017 V2 Eval. Two artefacts explain
+most of their in-domain accuracy, and no change to the model or training closes the gap. Chapter~\ref{ch:real}
+therefore changes the training data instead.

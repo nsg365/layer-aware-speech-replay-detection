@@ -1,0 +1,257 @@
+\chapter{Training on Real Replays}
+\label{ch:real}
+
+Since simulated 2019 PA replays do not transfer, this chapter trains the main model on corpora of recorded replays.
+Section~\ref{sec:train2017} trains on 2017 V2 and Section~\ref{sec:remasc} on ReMASC. Section~\ref{sec:fourmodels}
+compares the training corpora across the four model families, and Sections~\ref{sec:diversity} to \ref{sec:quality}
+ask which properties of the training replays make a detector transfer. All results from here on use trimmed audio and
+3 to 5 seeds (Section~\ref{sec:protocol}).
+
+\section{Training on ASVspoof 2017 V2}
+\label{sec:train2017}
+
+The main model trained on 2017 V2 train (epoch selected on 2017 V2 Dev) reaches $21.54 \pm 2.42$\% on 2017 V2 Eval,
+against $34.32 \pm 1.99$\% when trained on 2019 PA. Real training data therefore help on their own corpus. Fine-tuning
+the 2019 PA model on 10\% of 2017 V2 train (302 clips) already gives about the same 2017 V2 error as the whole training
+set (22.65\% and 21.65\%, single runs), so more clips of the same devices add little. The model fits the training
+devices within a few epochs (100\% training accuracy by epoch 4), which matches the audit of
+Section~\ref{sec:corpora}: 2017 V2 train has 2 environments, 3 playback devices and 1 recorder, whereas 2017 V2 Eval has
+24, 23 and 24.
+
+The 2017 V2 detector does not transfer to another real corpus. On ReMASC Eval it reaches $37.64 \pm 1.77$\%, no better
+than the 2019 PA detector ($37.40 \pm 1.98$\%), and on 2019 PA Dev it reaches $31.91 \pm 2.11$\%.
+
+\section{Training on ReMASC}
+\label{sec:remasc}
+
+ReMASC has more playback devices, recorders and environments in its training split than 2017 V2
+(Table~\ref{tab:corpora}). Table~\ref{tab:remasc} gives the EER of the main model trained on ReMASC Core.
+
+\begin{table}[h]
+\centering
+\small
+\caption{EER (\%) of the main model trained on ReMASC Core (3 seeds).}
+\label{tab:remasc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Test set & EER & Relation to the training data \\
+\midrule
+ReMASC Core, 8 held-out speakers & 5.09 $\pm$ 0.81 & same corpus, used for model selection \\
+ReMASC Eval (11 unseen speakers) & 14.47 $\pm$ 0.49 & same corpus, same devices \\
+\textbf{ASVspoof 2017 V2 Eval} & \textbf{15.20} $\pm$ \textbf{0.30} & different corpus, no 2017 data used \\
+ASVspoof 2019 PA Dev (simulated) & 34.91 $\pm$ 0.91 & real $\rightarrow$ simulated \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:remasc} that the ReMASC detector reaches 15.20\% on 2017 V2 Eval without any 2017
+data, which is better than training on 2017 V2's own training set. It is also the most stable across seeds ($\pm 0.30$
+against $\pm 2.42$), and its error on 2017 V2 is close to its error on ReMASC Eval (14.47\%). None of ReMASC's playback
+devices or recorders is among 2017 V2's published devices. Real replays do not transfer to simulated ones (34.91\% on
+2019 PA Dev), which agrees with the 2017 V2 detector.
+
+\section{Comparison of Training Corpora and Models}
+\label{sec:fourmodels}
+
+To check whether this result depends on the model, we train all four detectors of Section~\ref{sec:models} on every
+training corpus and test them on 2017 V2 Eval, ReMASC Eval and both hidden subsets of 2021 PA (Table~\ref{tab:four}).
+``ReMASC, 3k'' is ReMASC Core cut to the size of 2017 V2 train (3,014 clips).
+
+\begin{table}[t]
+\centering
+\small
+\caption{EER (\%) of the four models trained on each corpus (mean $\pm$ std over 3 seeds; 5 for ECAPA on 2019 PA).
+In-domain results in italics.}
+\label{tab:four}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model (front-end) & Training corpus & 2017 V2 Eval & ReMASC Eval & 2021 PA trim (real) & 2021 PA notrim (sim.) \\
+\midrule
+ECAPA (WavLM L0--4) & 2019 PA & 34.32 $\pm$ 1.99 & 37.40 $\pm$ 1.98 & 45.88 $\pm$ 1.38 & 48.69 $\pm$ 1.73 \\
+ & 2017 V2 train & \emph{21.54 $\pm$ 2.42} & 37.64 $\pm$ 1.77 & 29.40 $\pm$ 1.50 & 27.82 $\pm$ 2.01 \\
+ & ReMASC, 3k & 16.16 $\pm$ 0.90 & \emph{19.83 $\pm$ 3.34} & 25.70 $\pm$ 0.90 & 26.21 $\pm$ 1.92 \\
+ & ReMASC Core & \textbf{15.20 $\pm$ 0.30} & \emph{14.47 $\pm$ 0.49} & 25.74 $\pm$ 1.25 & 24.38 $\pm$ 1.01 \\
+\midrule
+AASIST (raw waveform) & 2019 PA & 27.76 $\pm$ 2.31 & 52.70 $\pm$ 1.63 & 43.45 $\pm$ 4.88 & 41.42 $\pm$ 2.07 \\
+ & 2017 V2 train & \emph{27.55 $\pm$ 1.71} & 45.58 $\pm$ 0.86 & 34.45 $\pm$ 0.91 & 32.20 $\pm$ 0.80 \\
+ & ReMASC, 3k & 22.37 $\pm$ 1.23 & \emph{20.90 $\pm$ 1.00} & 33.39 $\pm$ 1.88 & 36.15 $\pm$ 1.99 \\
+ & ReMASC Core & 20.91 $\pm$ 0.71 & \emph{17.99 $\pm$ 0.43} & 29.43 $\pm$ 0.65 & 35.27 $\pm$ 1.16 \\
+\midrule
+LCNN (CQT) & 2019 PA & 40.99 $\pm$ 0.20 & 51.35 $\pm$ 4.45 & 52.57 $\pm$ 0.34 & 61.29 $\pm$ 0.51 \\
+ & 2017 V2 train & \emph{30.77 $\pm$ 1.16} & 46.47 $\pm$ 0.72 & 35.20 $\pm$ 3.67 & 29.66 $\pm$ 2.96 \\
+ & ReMASC, 3k & 45.58 $\pm$ 1.19 & \emph{18.85 $\pm$ 0.81} & 34.54 $\pm$ 1.37 & 38.64 $\pm$ 1.04 \\
+ & ReMASC Core & 44.07 $\pm$ 0.81 & \emph{18.16 $\pm$ 0.93} & 34.58 $\pm$ 3.58 & 38.49 $\pm$ 1.83 \\
+\midrule
+GMM (CQCC) & 2019 PA & 39.99 $\pm$ 0.73 & 47.73 $\pm$ 2.71 & 46.75 $\pm$ 0.15 & 36.72 $\pm$ 0.70 \\
+ & 2017 V2 train & \emph{13.98 $\pm$ 0.09} & 42.11 $\pm$ 2.45 & 43.18 $\pm$ 0.39 & 33.58 $\pm$ 0.55 \\
+ & ReMASC, 3k & 31.77 $\pm$ 0.63 & \emph{29.65 $\pm$ 1.85} & 49.94 $\pm$ 1.15 & 45.87 $\pm$ 0.52 \\
+ & ReMASC Core & 26.87 $\pm$ 0.67 & \emph{29.13 $\pm$ 0.13} & 47.10 $\pm$ 0.13 & 40.11 $\pm$ 0.03 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:four} that, for the main model, a detector trained on ReMASC beats one trained on
+2017 V2 itself when both are tested on 2017 V2. ReMASC Core is 19\pp\ better than 2019 PA and 6.4\pp\ better than 2017
+V2 train (95\% CI $[-12.6, -1.1]$, $p = 0.018$). When ReMASC is cut to the size of 2017 V2 train, it gives 16.2\%,
+which is still lower but no longer significantly so ($p = 0.07$). ReMASC Core also stays significantly better when 2017
+V2 train gets the baselines' budget of 360,000 examples (21.9\%). Only 2017 V2 train and dev together beat ReMASC
+(9.8\%), so enough real replays from the target corpus are still the best training data. Across models, the lowest
+2017 V2 error is also in-domain: the CQCC-GMM trained on 2017 V2 reaches 13.98\%, below every detector trained on
+another corpus.
+
+Table~\ref{tab:four} also shows that transfer from ReMASC depends on the front-end. The two models that learn their
+features from the waveform, ECAPA and AASIST, transfer. When trained on ReMASC, both are about 6\pp\ better on 2017 V2
+than when trained on 2017 V2 itself (for AASIST not significantly, $p = 0.07$). The two models on fixed spectral
+features do not transfer. When trained on ReMASC, the LCNN is close to chance on 2017 V2 (44.1\%) and the CQCC-GMM is
+far behind its in-domain result, although both learn ReMASC Eval well.
+
+On 2021 PA, which none of the detectors has seen, the main model gives the same ranking as on 2017 V2. The 2019 PA
+detector is close to chance on both subsets (45.9\% and 48.7\%), including the simulated one, the 2017 V2 detector is
+in between (29.4\% and 27.8\%), and ReMASC training is best (25.7\% and 24.4\%). No detector gets below 24\% on 2021 PA.
+
+\section{Which Diversity Matters?}
+\label{sec:diversity}
+
+To find which kind of diversity matters, we restrict ReMASC Core along one of three factors at a time: playback
+devices, recorders or environments. For each factor, we train on subsets that keep only $k$ of its values, for example
+$k$ of the playback devices. The number of clips per class is fixed for each factor (1,300 for playback devices, 850
+for recorders and 500 for environments), and the classes are matched within every environment--recorder cell. Each
+subset is trained with 3 seeds, which gives 135 runs in total. Figure~\ref{fig:diversity} shows the EER on 2017 V2
+Eval against $k$ for each factor, and Table~\ref{tab:playback} lists the EER for individual playback devices and their
+combinations.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figures/diversity_ablation.png}
+  \caption{EER on 2017 V2 Eval when training on subsets of ReMASC Core that keep $k$ of its playback devices,
+  recorders or environments. Dots are single runs (3 seeds per subset); lines join the means. Open circles: playback
+  subsets without either Sony loudspeaker. Dashed lines: training on 2019 PA and on 2017 V2 train (90k and 360k
+  examples).}
+  \label{fig:diversity}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\small
+\caption{EER (\%) of the main model trained on the replays of one or more ReMASC playback devices (1,300 clips per
+class, 3 seeds).}
+\label{tab:playback}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Playback device(s) & 2017 V2 Eval & ReMASC Eval \\
+\midrule
+ATH-AD700X headphones & 41.20 $\pm$ 1.69 & 33.79 $\pm$ 1.74 \\
+iPod Touch & 47.58 $\pm$ 11.61 & 28.58 $\pm$ 0.88 \\
+Sony SRS-X11 & 26.17 $\pm$ 0.45 & 30.74 $\pm$ 2.60 \\
+Sony SRS-X5 & 18.59 $\pm$ 2.21 & 22.67 $\pm$ 1.19 \\
+Headphones + iPod Touch & 35.90 $\pm$ 2.98 & 30.96 $\pm$ 0.48 \\
+All four & \textbf{16.46 $\pm$ 0.32} & \textbf{17.65 $\pm$ 1.08} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Figure~\ref{fig:diversity} and Table~\ref{tab:playback} that the choice of playback devices in
+training matters, not their number. Headphone and iPod replays do not transfer, either alone or together. Every subset
+that contains one of the two Sony portable loudspeakers does transfer, and the SRS-X5 alone comes close to all four
+devices (18.6\% against 16.5\%). Across the 45 playback runs, the presence of a Sony loudspeaker explains 80\% of the
+variance of the 2017 V2 error, whereas the number of devices explains only 33\%. The rising curve for playback devices
+in Figure~\ref{fig:diversity} mostly reflects how many subsets of each size contain a Sony loudspeaker. Recorder
+diversity matters much less.
+
+\section{Each Device Catches its Own Kind of Replay}
+\label{sec:groups}
+
+2017 V2 Eval contains 23 playback devices, which we group into studio monitors, PC speakers, built-in speakers of
+laptops, tablets and phones, headphones and line outputs (Table~\ref{tab:sasv2017} lists the codes).
+Table~\ref{tab:groups} gives the EER per group for detectors trained on a single ReMASC playback device.
+
+\begin{table}[h]
+\centering
+\small
+\caption{EER (\%) on 2017 V2 Eval per playback-device group (all genuine clips against that group's replays) for
+detectors trained on one ReMASC playback device (1,300 clips per class, mean of 3 seeds).}
+\label{tab:groups}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Training device & Monitors & PC speakers & Built-in & Headphones & Line out \\
+\midrule
+ATH-AD700X headphones & 49.6 & 38.1 & 26.0 & 57.0 & 52.4 \\
+iPod Touch & 53.3 & 43.5 & \textbf{9.6} & 61.2 & 50.6 \\
+Sony SRS-X11 & 26.2 & \textbf{2.2} & 26.6 & 44.3 & 47.6 \\
+Sony SRS-X5 & \textbf{15.6} & 7.1 & 18.8 & 36.3 & 38.6 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:groups} that the iPod-trained detector catches 2017 V2's laptop, tablet and phone
+speakers (9.6\%) but not monitors, PC speakers or headphones. The Sony detectors are the mirror image, and they do
+better overall because 2017 V2 Eval has more monitor and PC-speaker replays than built-in ones. Resemblance in
+frequency response does not explain this pattern. The distance between a training device's estimated response
+(Figure~\ref{fig:responses}) and a group's response does not predict the group's EER (Spearman $\rho = -0.27$, 95\% CI
+$[-0.54, +0.14]$; 20 points).
+
+No device catches the line-output replays, which are recorded without any loudspeaker, and the headphone replays are
+also hard. For the detector trained on all of ReMASC Core (seed 0), the three line-output devices give 43--45\% EER and
+the two headphone sets 42.3\% and 29.4\%. Without these 1,331 replays, its 2017 V2 EER is 11.32\% instead of 15.41\%.
+
+\section{Composition of ReMASC Eval}
+\label{sec:tts}
+
+ReMASC Eval contains one speaker whose replays are text-to-speech and who has no genuine clips. This speaker accounts
+for 8,856 of the 14,162 Eval replays (62.5\%). Without them, the ReMASC detector reaches 8.7\% on ReMASC Eval, close to
+its 5.09\% on the held-out Core speakers, whereas the 2019 PA and 2017 V2 detectors stay at 32--33\%. Most of the
+ReMASC detector's error on ReMASC Eval therefore comes from the text-to-speech replays. The SASV experiments of
+Chapter~\ref{ch:sasv} are not affected, since this speaker cannot be enrolled.
+
+\section{The Quality Classes of 2019 PA}
+\label{sec:quality}
+
+2019 PA also simulates loudspeakers, using 40 measured devices modelled as Hammerstein systems, and still fails on
+2017 V2. Its replays come in three quality classes, and the best class is ``a hypothetical, entirely linear, full
+bandwidth loudspeaker'' \citep{wang2020asvspoof}. Table~\ref{tab:quality} gives the EER of the main model trained on
+each class alone.
+
+\begin{table}[h]
+\centering
+\small
+\caption{EER (\%) of the main model trained on 2019 PA and on each of its replay-quality classes (3 seeds).}
+\label{tab:quality}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Training replays & 2017 V2 Eval & ReMASC Eval & 2021 PA trim \\
+\midrule
+All of 2019 PA & 35.21 & 37.46 & 46.26 \\
+Perfect quality (A) only & 34.80 & 36.49 & 57.87 \\
+High quality (B) only & 23.22 & 32.75 & 39.76 \\
+Low quality (C) only & 22.16 & 30.06 & 38.76 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+It can be seen from Table~\ref{tab:quality} that the perfect-quality class alone reproduces the failure of the whole
+corpus on 2017 V2 (34.8\%), whereas the high- and low-quality classes give 23.2\% and 22.2\%. On 2017 V2, much of 2019
+PA's failure therefore comes with its near-flat replays, which offer little device colouring to learn.
+
+\section{Summary and Hypothesis}
+
+The results of this chapter point in one direction. Transfer from ReMASC follows its playback devices, each device
+catches the 2017 V2 replays of its own kind, replays without a loudspeaker get through, and the near-flat replays of
+2019 PA reproduce its failure. This leads to the hypothesis that we test in Chapter~\ref{ch:rls}.
+
+\begin{quote}
+\textbf{Hypothesis.} A replay detector learns the playback-device colouring of its training replays, that is, the way
+in which the playback loudspeaker changes the spectrum of the speech.
+\end{quote}
+
+If the hypothesis holds, simulated loudspeaker colouring alone should transfer, and the shape of the colouring should
+matter.

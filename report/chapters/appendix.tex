@@ -1,0 +1,28 @@
+\chapter{Hyperparameters}
+\label{app:hparams}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Training settings of the main model and the baselines.}
+\label{tab:hparams}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value \\
+\midrule
+Front-end & WavLM-Base+, frozen; layers 0--4 with learnable softmax weights \\
+Back-end & SpeechBrain ECAPA-TDNN, 512 channels, attentive statistics pooling, 192-d embedding \\
+Trainable parameters & 8.0M (ECAPA), 0.3M (AASIST) \\
+Input & 4~s crops at 16~kHz, repeat-padded; leading and trailing silence trimmed (40~dB below peak) \\
+Optimiser & Adam, learning rate $10^{-3}$, cosine schedule, batch size 64 \\
+Epochs & 10 (30 on 2017 V2 train); RLS simulation only: 30, final epoch \\
+Baseline budget & at least 360,000 training examples \\
+LCNN input & log-power CQT, 432 bins \\
+GMM & 512 diagonal components per class, CQCC features \\
+Seeds & 3 to 5 per result \\
+Bootstrap & 1,000 paired cluster resamples \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

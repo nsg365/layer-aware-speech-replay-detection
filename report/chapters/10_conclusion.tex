@@ -1,0 +1,43 @@
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+\section{Conclusion}
+
+This project studies why replay detectors trained on one corpus fail on another, and what they learn from their
+training replays. It starts from CQT and WavLM fusion models on the simulated ASVspoof 2019 PA corpus, which give the
+best in-domain results but fail on the real ASVspoof 2017 V2 corpus. Two artefacts of 2019 PA, a padding artefact and
+trailing silence, explain most of their in-domain accuracy and none of their transfer, and changes to the model and its
+training do not close the gap.
+
+Changing the training data does. An ECAPA-TDNN on early WavLM layers trained on the real, device-diverse ReMASC corpus
+reaches 15.2\% EER on 2017 V2 Eval without any 2017 data. A controlled ablation of 135 runs shows that transfer depends
+on which playback devices are in training, not how many, and the perfect-quality replays of 2019 PA alone reproduce
+its failure. These results lead to the hypothesis that a replay detector learns the playback-device colouring of its
+training replays.
+
+To test this hypothesis, we propose random loudspeaker simulation, which creates training replays from genuine speech
+alone. On 2017 V2, it is not significantly different from real-replay training of the same model (14.2\% against
+15.2\%), a random filter of matched strength is significantly worse, and on the blind ReplayDF test it has the lowest
+EER of all our detectors against the studio originals. Our evaluation of the complete ASV and replay-detection system
+identifies line-output and most headphone replays as the attacks that get past every detector we train. On ReMASC Eval
+and real 2021 PA, real-replay training stays ahead of RLS, which points to richer device models as the next step for
+simulated training data.
+
+Together, these results show that the playback devices behind the training replays are central to replay detection,
+and that on 2017 V2 and ReplayDF, simulated loudspeakers can take their place without any replay recordings.
+
+\section{Future Work}
+
+\begin{itemize}
+  \item \textbf{Richer device models.} The gap to real-replay training on ReMASC Eval and 2021 PA lies in the device
+        model. Measured loudspeaker responses, and responses that rise at high frequencies like the ReMASC headphones and
+        iPod, are the next step.
+  \item \textbf{Replays without a loudspeaker.} Line-output and headphone replays get past every detector. They need
+        cues other than loudspeaker colouring, for example from the second recording chain.
+  \item \textbf{Combined training.} Training on ReMASC, 2017 V2 and RLS together, tested on corpora that none of them
+        has seen.
+  \item \textbf{Joint ASV and CM scoring.} A score-level combination of the ASV and CM scores instead of a hard cascade,
+        evaluated with the same fixed-threshold protocol.
+  \item \textbf{Replayed deepfakes.} RLS as a label-preserving augmentation for deepfake detectors on ReplayDF and
+        EchoFake \citep{zhang2026echofake}.
+\end{itemize}

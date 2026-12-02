@@ -1,0 +1,167 @@
+\chapter{Data and Experimental Setup}
+\label{ch:setup}
+
+This chapter describes the corpora, the models and the evaluation protocol. The protocol is refined during the project.
+The early experiments in Chapter~\ref{ch:2019pa} use untrimmed audio and single runs, and the later experiments use the
+protocol of Section~\ref{sec:protocol}. Each chapter states which one applies.
+
+\section{Corpora}
+\label{sec:corpora}
+
+Table~\ref{tab:corpora} summarises the corpora. Detectors are trained on three of them (2019 PA, 2017 V2 and ReMASC)
+and tested on all of them, on the hidden evaluation subsets of 2021 PA and, as a blind test, on ReplayDF.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Corpora used in this work. Env./Play./Rec.: the number of recording environments, playback devices and
+recorders in each split.}
+\label{tab:corpora}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Corpus & Split & Genuine & Replayed & Env./Play./Rec. \\
+\midrule
+ASVspoof 2019 PA (simulated) \citep{wang2020asvspoof} & Train & 5,400 & 48,600 & simulated \\
+ & Dev & 5,400 & 24,300 & simulated \\
+ASVspoof 2017 V2 (real) \citep{delgado2018asvspoof} & Train & 1,507 & 1,507 & 2 / 3 / 1 \\
+ & Dev & 760 & 950 & -- \\
+ & Eval & 1,298 & 12,008 & 24 / 23 / 24 \\
+ReMASC (real) \citep{gong2019remasc} & Core & 6,331 & 17,175 & 4 / 5 / 4 \\
+ & Eval & 2,118 & 14,162$^\dagger$ & as Core \\
+ASVspoof 2021 PA \citep{liu2023asvspoof} & Hidden, trim & 9,045 & 58,320 & real \\
+ & Hidden, notrim & 9,045 & 58,320 & simulated \\
+ReplayDF \citep{muller2025replay} & -- & \multicolumn{2}{c}{M-AILABS originals and replays} & 109 setups \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^\dagger$ 8,856 of them from one speaker with replayed text-to-speech only.}
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{ASVspoof 2019 PA} simulates 27 acoustic environments (3 room sizes $\times$ 3 reverberation times $\times$
+3 talker-to-ASV distances) and 9 replay configurations (3 attacker-to-talker distances $\times$ 3 replay-device
+qualities). Its protocol files give, for each clip, the speaker, environment and attack codes. The 2019 PA evaluation
+set is not used, because its real replays are not in the public release.
+
+\paragraph{ASVspoof 2017 V2} contains short RedDots phrases (10 fixed phrases) from 42 male speakers, re-recorded with
+real playback and recording devices. Train, Dev and Eval have disjoint speakers (10, 8 and 24). Our audit of the corpus
+shows that its training set is narrow. Every training replay is recorded with one recorder (a Zoom H6), 77.5\% of them
+in one room, with 3 playback devices. Eval contains 57 replay configurations, most of them unseen in
+training. A detector can therefore reach zero training error by learning the training devices rather than replay.
+
+\paragraph{ReMASC} contains voice commands recorded by four voice-assistant microphone arrays (2--7 channels) in four
+environments (outdoor, two indoor rooms and a vehicle) with five playback devices: ATH-AD700X headphones, an iPod
+Touch, Sony SRS-X11 and SRS-X5 portable loudspeakers and the vehicle's speaker. Core and Eval have disjoint speakers
+(40 and 11). We use 39,786 genuine and replayed recordings of Core and Eval. Each recording has one channel per
+microphone of the array, and we keep the first channel, resampled from 44.1~kHz to 16~kHz (about 3.5~GB in total), so
+that ReMASC has the same single-channel form as the other corpora. For training, 8 of the 40 Core speakers are held out for model selection, and 18,708 Core
+clips remain.
+
+\paragraph{ASVspoof 2021 PA.} From its evaluation set (45~GB, downloaded with its keys) we use the two hidden subsets,
+both recorded at talker-to-ASV distance D4 with the same 67 speakers: \emph{trim} contains real replays with non-speech
+removed by a voice activity detector, and \emph{notrim} contains replays simulated with the 2019 PA tool, using impulse
+responses and noise measured in the same real rooms. A random 10\% draw of the full evaluation set (all six distances)
+is used in Chapter~\ref{ch:sasv}.
+
+\paragraph{ReplayDF} \citep{muller2025replay} replays M-AILABS \citep{mailabs} audiobook speech in six languages through
+109 loudspeaker--microphone setups. None of its setups or speakers is used anywhere else in this work, so it serves as
+a blind test (Section~\ref{sec:replaydf}).
+
+\subsection{Speakers with Genuine and Replayed Clips}
+
+The SASV evaluation in Chapter~\ref{ch:sasv} needs, for each speaker, genuine clips to enrol from and replays of the
+same speaker to attack with. Table~\ref{tab:speakers} counts these speakers. All three training corpora have enough of
+them: 35 in 2017 V2, 48 in 2019 PA Eval and 49 in ReMASC. Speakers are disjoint across splits in every corpus.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Speakers with both genuine and replayed recordings of themselves.}
+\label{tab:speakers}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Corpus & Split & Speakers & With both & Genuine & Replayed & Genuine per speaker \\
+\midrule
+2017 V2 & Train & 10 & 10 & 1,507 & 1,507 & 30--280 \\
+ & Dev & 8 & 8 & 760 & 950 & 30--190 \\
+ & Eval & 24 & 17 & 1,298 & 12,008 & 10--140 \\
+\midrule
+2019 PA & Train & 20 & 20 & 5,400 & 48,600 & 270 \\
+ & Dev & 20 & 10 & 5,400 & 24,300 & 270 \\
+ & Eval & 67 & 48 & 18,090 & 116,640 & 270 \\
+\midrule
+ReMASC & Core & 40 & 39 & 6,331 & 17,175 & 42--394 \\
+ & Eval & 11 & 10 & 2,118 & 14,162 & 0--476 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\section{Models}
+\label{sec:models}
+
+Four detectors are compared. The main model is used in all experiments from Chapter~\ref{ch:crosscorpus} on; the three
+baselines check whether the findings depend on the model. The main model and AASIST learn their features from the
+raw waveform, whereas the LCNN and the GMM use fixed spectral features.
+
+\paragraph{ECAPA on early WavLM layers (main model).} The raw waveform passes through a frozen WavLM-Base+
+\citep{chen2022wavlm}, of which only the transformer blocks up to the highest used layer are run. The hidden states of
+layers 0 to 4 are combined with learnable softmax weights and fed to an ECAPA-TDNN \citep{desplanques2020ecapa}
+(SpeechBrain implementation \citep{ravanelli2021speechbrain}; 512 channels, attentive statistics pooling,
+192-dimensional embedding, 8.0M trainable parameters), followed by a linear classifier. Training uses 4~s crops
+(repeat-padded if shorter), cross-entropy, Adam (learning rate $10^{-3}$), batch size 64, a cosine schedule and 10
+epochs (30 on the much smaller 2017 V2 train, about 90,000 examples).
+
+\paragraph{Baselines.} AASIST \citep{jung2022aasist} with the official implementation and configuration (0.3M
+parameters) on the raw waveform; an LCNN-9 \citep{lavrentyeva2017lcnn} on log-power constant-Q spectrograms (432 bins,
+250 frames); and a CQCC-GMM \citep{todisco2017cqcc} with 512 diagonal components per class, trained with EM on the GPU.
+The neural baselines are trained until they have seen at least 360,000 examples (for example 120 epochs of 2017 V2
+train), so that small corpora are not undertrained.
+
+\section{Training and Evaluation Protocol}
+\label{sec:protocol}
+
+\paragraph{Silence trimming.} From Section~\ref{sec:silence} on, the leading and trailing silence of every clip (any
+part more than 40~dB below the clip's peak) is trimmed before training and testing, because silence is a shortcut in
+2019 PA.
+
+\paragraph{Model selection.} The training epoch is selected on held-out data from the \emph{training} corpus: the
+official Dev set of 2019 PA or 2017 V2, or the 8 held-out ReMASC Core speakers. No data from a test corpus is used for
+training, model selection or normalisation. The only exception is the CM thresholds of the SASV system in
+Chapter~\ref{ch:sasv}, which are set on 2017 V2 Dev.
+
+\paragraph{Scores.} The score of a detector is the log-odds of the genuine class, that is, the difference of the two
+classifier outputs. The earlier experiments used the softmax probability. The detector trained on 2017 V2 gives a probability
+of exactly 1.0 (in floating point) to 82\% of the genuine and 26\% of the replayed 2017 V2 Eval clips, so its EER
+depends on how ties are broken (22--26\% between implementations). Log-odds rank the clips in the same order but keep
+confident clips apart. Re-scoring changes only that one result, from $23.18 \pm 1.46$\% to $21.54 \pm 2.42$\%.
+
+\paragraph{Seeds.} Single runs on 2017 V2 Eval vary by up to about 4\pp, so every result from
+Chapter~\ref{ch:crosscorpus} on is repeated with 3 to 5 random seeds, and we report the mean and standard deviation.
+
+\section{Metrics and Statistics}
+\label{sec:metrics}
+
+\paragraph{Equal error rate.} The equal error rate (EER) is the error rate at the threshold where the false acceptance
+rate (replays accepted) equals the false rejection rate (genuine clips rejected). Differences in EER are given in
+percentage points (pp).
+
+\paragraph{SASV metrics.} For a speaker verification system with replays, every trial is a \emph{target} (a genuine
+clip of the claimed speaker), a \emph{non-target} (a genuine clip of another speaker) or a \emph{spoof} (a replay of the
+claimed speaker). SV-EER is the EER of targets against non-targets, SPF-EER of targets against spoofs, and SASV-EER of
+targets against both \citep{jung2022sasv}. The min t-DCF \citep{kinnunen2018tdcf} is the lowest normalised cost of a CM
+in tandem with a fixed ASV system; 1.0 means no better than having no CM.
+
+\paragraph{Significance.} To test whether two systems differ, we use a paired cluster bootstrap with 1,000 resamples
+shared by all systems. It resamples speakers (11 on ReMASC Eval, 67 on 2021 PA), or speakers and replay configurations
+jointly on 2017 V2 Eval ($24 \times 57$), since clips of one speaker or one configuration are not independent. Within
+each resample the EER is averaged over seeds. A difference is called significant when its 95\% confidence interval
+excludes zero (marked * in tables). On 2017 V2 Eval, the intervals of the main comparisons extend 3.5--7.7\pp\ on
+either side of the difference, so smaller differences cannot be detected reliably there.
+
+\section{Compute}
+
+All training, feature extraction and evaluation runs on one GPU of the lab server. One RLS training run of the
+main model takes about 20 minutes. Every run is logged with its configuration, seed and EERs to one results file, and the tables
+of the paper and of Chapters~\ref{ch:real} to \ref{ch:sasv} are generated from it.
