@@ -38,7 +38,7 @@ def main():
 
     plt.rcParams.update({"font.size": 8, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
                          "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK})
-    fig, ax = plt.subplots(figsize=(4.0, 2.5))
+    fig, ax = plt.subplots(figsize=(3.35, 1.85))  # the printed column width, so 8 pt prints at 8 pt
     for i, (axis, label, color) in enumerate(FACTORS):
         ks = sorted(k for a, k in runs if a == axis)
         offset = (i - 1) * 0.08
@@ -51,23 +51,26 @@ def main():
                 linewidth=2, marker="o", markersize=4, label=label)
     ax.scatter([], [], s=12, facecolors="white", edgecolors=FACTORS[0][2], linewidths=1,
                label="playback, no Sony speaker")
-    for y, label in REFERENCES:
-        ax.axhline(y, color=MUTED, linewidth=1, linestyle="--")
-        # labels outside the axes, right of each line (the two 2017 V2 lines are 0.35 pp apart: nudge apart)
-        dy = {"360k": 1.3, "90k": -1.3}.get(next((t for t in ("360k", "90k") if t in label), ""), 0)
-        ax.text(4.35, y + dy, label.replace("2017 V2 train, ", "2017 V2, ").replace(" examples", ""), ha="left", va="center",
-                fontsize=6.5, color=MUTED, clip_on=False)
+    # reference lines, labelled inside the axes at the right (the two 2017 V2 lines are 0.35 pp apart: one label)
+    for y, _ in REFERENCES:
+        ax.axhline(y, color=MUTED, linewidth=1, linestyle="--", zorder=0)
+    ax.text(4.28, REFERENCES[0][0] + 1.2, "trained on 2019 PA", ha="right", va="bottom", fontsize=7, color=MUTED,
+            bbox=dict(facecolor="white", edgecolor="none", pad=0.6, alpha=0.85))
+    ax.text(4.28, max(REFERENCES[1][0], REFERENCES[2][0]) + 1.2, "trained on 2017 V2", ha="right",
+            va="bottom", fontsize=7, color=MUTED,
+            bbox=dict(facecolor="white", edgecolor="none", pad=0.6, alpha=0.85))
     ax.set_xticks([1, 2, 3, 4])
     ax.set_xlim(0.75, 4.3)
     ax.set_ylim(10, 65)
-    ax.set_xlabel("$k$: number of playback devices,\nrecorders or environments in training")
+    ax.set_xlabel("$k$: playback devices, recorders or environments kept")
     ax.set_ylabel("EER on 2017 V2 Eval (%)")
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    ax.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.02, 1.03), fontsize=6.5, handlelength=1.3)
-    fig.tight_layout(rect=(0, 0, 0.82, 1))
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, fontsize=7, handlelength=1.3,
+              columnspacing=1.0, borderaxespad=0.2)
+    fig.tight_layout(pad=0.2)
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     fig.savefig(args.out, dpi=300, facecolor="white")
     print(f"Saved {args.out}")

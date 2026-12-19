@@ -12,7 +12,7 @@ used and the disagreement is listed in section 0.
 | 2 | Table 8 row "Smartphone / tablet (10 devices)" | 9 of these recorders occur in 2017 V2 Eval (R02 does not) | `protocol_V2/ASVspoof2017_V2_eval.trl.txt` |
 | 3 | Table 8 lists codes P01, P02, P06, E04, E05 | **None of them occurs in 2017 V2 Eval** | same protocol, column 5/6 |
 | 4 | Paper: "55 runs in total" for the diversity ablation | Correct (27 + 14 + 14), but the recorder and environment sweeps contain 14 subsets, not all 15: pair {1,2} was dropped by the planner's fixed random choice | section e5 |
-| 5 | Earlier statement that the RLS ranges were chosen during implementation | The ranges were specified in `docs/revision_plan.md` (then `CLAUDE_CODE_PLAN.md`) Phase 3.1 and implemented verbatim; implementation details not in the plan were chosen in code | section a |
+| 5 | Earlier statement that the RLS ranges were chosen during implementation | The ranges were specified in `docs/revision_plan.md` Phase 3.1 and implemented verbatim; implementation details not in the plan were chosen in code | section a |
 
 ## a. RLS: how the configuration was chosen, and every RLS run
 
