@@ -8,7 +8,7 @@
 #   env EXT_DIR=$HOME/nihar_sagar/external ./revision3/e1/run_e1.sh 2>&1 | tee revision3/e1/run_e1.log
 # ==============================================================================
 set -euo pipefail
-[ "${CONDA_DEFAULT_ENV:-}" = "nihar_sagar" ] || { echo "ERROR: conda activate nihar_sagar first"; exit 1; }
+[ "${CONDA_DEFAULT_ENV:-}" = "${CONDA_ENV:-nihar_sagar}" ] || { echo "ERROR: conda activate nihar_sagar first"; exit 1; }
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 EXT_DIR="${EXT_DIR:-$(cd "${ROOT}/.." && pwd)/external}"
 cd "${ROOT}"

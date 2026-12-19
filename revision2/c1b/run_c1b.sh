@@ -9,7 +9,7 @@
 #   ./revision2/c1b/run_c1b.sh 2>&1 | tee revision2/c1b/run_c1b.log
 # ==============================================================================
 set -euo pipefail
-[ "${CONDA_DEFAULT_ENV:-}" = "nihar_sagar" ] || { echo "ERROR: conda activate nihar_sagar first"; exit 1; }
+[ "${CONDA_DEFAULT_ENV:-}" = "${CONDA_ENV:-nihar_sagar}" ] || { echo "ERROR: conda activate nihar_sagar first"; exit 1; }
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 find_dir() { for c in "$@"; do if [ -e "$c" ]; then (cd "$(dirname "$c")" && echo "$(pwd)/$(basename "$c")"); return; fi; done; }
 PA2021_DIR="${PA2021_DIR:-$(find_dir "${ROOT}/../ASVspoof2021_PA" "${ROOT}/ASVspoof2021_PA" "${HOME}/nihar_sagar/ASVspoof2021_PA")}"

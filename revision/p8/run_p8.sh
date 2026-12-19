@@ -14,7 +14,7 @@
 #   ./revision/p8/run_p8.sh b 2>&1 | tee revision/p8/run_p8b.log
 # ==============================================================================
 set -euo pipefail
-[ "${CONDA_DEFAULT_ENV:-}" = "nihar_sagar" ] || { echo "ERROR: conda activate nihar_sagar first"; exit 1; }
+[ "${CONDA_DEFAULT_ENV:-}" = "${CONDA_ENV:-nihar_sagar}" ] || { echo "ERROR: conda activate nihar_sagar first"; exit 1; }
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SCRIPT_DIR="${ROOT}/codebase_wavelm"
 find_dir() { for c in "$@"; do if [ -e "$c" ]; then (cd "$(dirname "$c")" && echo "$(pwd)/$(basename "$c")"); return; fi; done; }

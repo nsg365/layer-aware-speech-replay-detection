@@ -23,7 +23,7 @@ if [ "${MODE}" != "quick" ] && [ "${MODE}" != "all" ] && [ "${MODE}" != "cross_a
     exit 1
 fi
 
-if [ "${CONDA_DEFAULT_ENV:-}" != "nihar_sagar" ]; then
+if [ "${CONDA_DEFAULT_ENV:-}" != "${CONDA_ENV:-nihar_sagar}" ]; then
     echo "ERROR: Activate the nihar_sagar Conda environment first."
     echo "Run: conda activate nihar_sagar"
     exit 1

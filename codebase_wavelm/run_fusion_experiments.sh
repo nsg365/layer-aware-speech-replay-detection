@@ -10,7 +10,7 @@
 set -euo pipefail
 
 # Require nihar_sagar Conda environment
-if [ "${CONDA_DEFAULT_ENV:-}" != "nihar_sagar" ]; then
+if [ "${CONDA_DEFAULT_ENV:-}" != "${CONDA_ENV:-nihar_sagar}" ]; then
     echo "ERROR: Activate the nihar_sagar Conda environment first."
     echo "Run: conda activate nihar_sagar"
     exit 1

@@ -28,7 +28,7 @@ set -euo pipefail
 
 STEP="${1:-}"
 case "${STEP}" in timing|A|B|C|D|E) ;; *) echo "Usage: $0 timing|A|B|C|D|E"; exit 1 ;; esac
-if [ "${CONDA_DEFAULT_ENV:-}" != "nihar_sagar" ]; then
+if [ "${CONDA_DEFAULT_ENV:-}" != "${CONDA_ENV:-nihar_sagar}" ]; then
     echo "ERROR: Activate the nihar_sagar Conda environment first (conda activate nihar_sagar)."
     exit 1
 fi

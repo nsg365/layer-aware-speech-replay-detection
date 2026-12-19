@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Commit and push the results of server runs (JSON results, logs, per-clip scores, Phase 0 outputs,
-# SASV trial lists) so they can be pulled and checked elsewhere. Checkpoints and audio stay out
+# Commit and push the results of server runs (JSON results, per-clip scores, Phase 0 outputs,
+# SASV trial lists) so they can be pulled and checked elsewhere. Checkpoints, logs and audio stay out
 # (.gitignore). Run from anywhere inside the repo on the lab server:
 #   ./scripts/push_results.sh
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-for p in outputs/*.json outputs/logs outputs/cm_scores outputs/cm_scores_logit outputs/phase0 outputs/asv_trial_scores outputs/meta revision revision2 revision3 revision4 protocols results; do
+for p in outputs/*.json outputs/cm_scores outputs/cm_scores_logit outputs/phase0 outputs/asv_trial_scores outputs/meta revision revision2 revision3 revision4 protocols results; do
     if [ -e "$p" ]; then git add -- "$p"; fi   # one at a time: a missing path would make git add skip all
 done
 if git diff --cached --quiet; then

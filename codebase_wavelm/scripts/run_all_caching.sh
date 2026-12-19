@@ -6,7 +6,7 @@
 set -euo pipefail
 
 # Check and enforce environment
-if [ "${CONDA_DEFAULT_ENV:-}" = "nihar_sagar" ]; then
+if [ "${CONDA_DEFAULT_ENV:-}" = "${CONDA_ENV:-nihar_sagar}" ]; then
     echo "Using active Conda environment: ${CONDA_DEFAULT_ENV}"
 elif [ -d "../btp7thSem" ]; then
     echo "Using local Mac environment: ../btp7thSem"

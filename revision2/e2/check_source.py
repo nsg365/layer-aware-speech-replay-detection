@@ -72,7 +72,7 @@ def main():
             if len(prec) > 1: add("mixed decimal precision in a table column", ln, f"column {j + 1}: decimals {sorted(prec)}")
 
     # E6: anonymity
-    for pat in ("Nihar", "Sagar", "Dileep", "IIT", "Mandi", "nsg365", "@", "/Users/", "home/user", "nihar_sagar"):
+    for pat in ("Nihar", "Sagar", "Dileep", "IIT", "Mandi", "nsg365", "@", "/Users/", "/home/", "nihar_sagar"):
         for i, l in enumerate(raw.splitlines(), 1):
             if pat in l and not l.lstrip().startswith("%"): add("anonymity", i, f"'{pat}' in: {l[:100]}")
     ack = re.search(r"\\section\*\{\\uppercase\{Acknowledgements\}\}", s)

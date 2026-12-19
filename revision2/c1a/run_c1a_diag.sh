@@ -11,7 +11,7 @@
 #   env EXT_DIR=$HOME/nihar_sagar/external ./revision2/c1a/run_c1a_diag.sh 2>&1 | tee revision2/c1a/run_c1a_diag.log
 # ==============================================================================
 set -euo pipefail
-[ "${CONDA_DEFAULT_ENV:-}" = "nihar_sagar" ] || { echo "ERROR: conda activate nihar_sagar first"; exit 1; }
+[ "${CONDA_DEFAULT_ENV:-}" = "${CONDA_ENV:-nihar_sagar}" ] || { echo "ERROR: conda activate nihar_sagar first"; exit 1; }
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 EXT_DIR="${EXT_DIR:-$(cd "${ROOT}/.." && pwd)/external}"
 AUDIO="${EXT_DIR}/replaydf_c1a/16k"

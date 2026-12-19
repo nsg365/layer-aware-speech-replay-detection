@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Smoke test after a long break (lab server, about 10 minutes): one 1-epoch run of the main model (SpeechBrain
+# Smoke test (one GPU, about 10 minutes): one 1-epoch run of the main model (SpeechBrain
 # ECAPA on WavLM layers 0-4, RLS simulation only, seed 0), written OUTSIDE the repository (default ~/smoke_test).
 # It checks the conda env, the GPU, every dataset path, the WavLM / SpeechBrain downloads and RLS in one go.
 # One epoch is far too short for a meaningful EER: the point is that it runs end to end.

@@ -1,46 +1,37 @@
-# What Replay Detectors Really Learn
+# What Replay Detectors Really Learn: Playback-Device Colouring Across Corpora
 
-B.Tech Project (7th semester, July–December 2026), Department of EECE, IIT Dharwad.
-Mentor: Prof. Dileep A. D. Co-mentor: Prof. Gopal Krishna Kamath M.
+Code, subset manifests, training configurations, seeds, per-clip score files and analysis scripts for the paper
 
-**Status (3 Dec 2026): paused.** The semester is over: the final presentation is done, the report is written and the
-paper was submitted to ICPRAM 2027 on 29 Nov 2026 (double-blind, decision pending). Work continues in January 2027.
-Section [Where we stopped](#where-we-stopped-december-2026) says exactly where, and [Next steps](#next-steps-january-2027)
-says what comes next. Read [Coming back after the break](#coming-back-after-the-break) first.
+> Nihar Sagar G and Dileep Aroor Dinesh. *What Replay Detectors Really Learn: Playback-Device Colouring Across
+> Corpora.* ICPRAM 2027. PDF: [`deliverables/paper_ICPRAM2027_camera_ready.pdf`](deliverables/paper_ICPRAM2027_camera_ready.pdf)
+
+The work was done as a B.Tech project (July–December 2026) at IIT Dharwad (mentor: Prof. Dileep A. D.; co-mentor:
+Prof. Gopal Krishna Kamath M.). The project report and slides are in [`deliverables/`](deliverables/).
 
 ---
 
-## The project in one minute
+## In one minute
 
 A **replay attack** plays a recording of the target speaker to a speaker verification (ASV) system. The voice is the
 right one, so the ASV system accepts it, and a separate **replay detector** (countermeasure, CM) has to catch it.
-Replay detectors trained on one corpus fail on recordings from devices they have not seen. The project asks **what
-replay detectors learn from their training replays**. The answer we arrive at: mostly the **colouring of the playback
-loudspeaker** (how it boosts or cuts each frequency).
+Replay detectors trained on one corpus fail on recordings from devices they have not seen. We ask **what replay
+detectors learn from their training replays**, and find that it is mostly the **colouring of the playback
+loudspeaker** (how it boosts or cuts each frequency):
 
-The story, in the order it happened:
-
-1. **Groundwork (Jul–Aug).** Literature survey, the datasets, and a CQCC-GMM baseline on ASVspoof 2017 V2 (a
-   reproduction check of the official baseline, not a contribution).
-2. **Models on 2019 PA (Sep–early Oct).** LCNN on constant-Q spectrograms, linear probes on single WavLM layers (early
-   layers carry the most replay information), and CQT + WavLM fusion (best in-domain, 4.59% EER on 2019 PA Dev).
-3. **The cross-corpus check (Oct).** Every model trained on 2019 PA fails on real replays (2017 V2 Eval, 35–50% EER).
-   Two artefacts of 2019 PA, **zero-padding** and **trailing silence**, explain most of the in-domain accuracy. Model
-   changes (ECAPA-TDNN back-end, bi-resolution + WSSL, gradient reversal, mean teacher) do not close the gap.
-4. **Training on real replays (late Oct–early Nov).** An ECAPA-TDNN on WavLM layers 0–4 trained on **ReMASC** reaches
-   **15.2%** on 2017 V2 Eval without any 2017 data. A 135-run ablation shows that **which playback devices** are in
-   training matters, not how many. 2019 PA fails because its replays are near-flat.
-5. **Random Loudspeaker Simulation, RLS (Nov).** Turn genuine speech into training replays through randomly generated
-   loudspeakers. On 2017 V2, RLS (14.2%) is not significantly different from real-replay training; on ReMASC Eval and
-   real 2021 PA it falls short. **Complete ASV + CM system:** line-output and most headphone replays get past every
-   detector we train.
-
----
+- All four detectors trained on ASVspoof 2019 PA fail on real replays (2017 V2 Eval, 28–41% EER): its simulated
+  replays are nearly flat.
+- An ECAPA-TDNN on WavLM layers 0–4 trained on the real replays of **ReMASC** reaches **15.2%** on 2017 V2 Eval
+  without any 2017 data. A 135-run ablation shows that **which playback devices** are in training matters, not how
+  many.
+- **Random Loudspeaker Simulation (RLS)** turns genuine speech into training replays through randomly generated
+  loudspeakers. With no replay recordings at all it reaches **14.2%** on 2017 V2 Eval, but falls short on ReMASC Eval
+  and real 2021 PA, whose devices it does not resemble.
+- In a complete ASV + CM system, line-output and most headphone replays get past every detector we train.
 
 ## Main results
 
-EER (%), mean ± std over seeds, main model = SpeechBrain ECAPA-TDNN on frozen WavLM-Base+ layers 0–4, silence trimmed
-at 40 dB (paper Table 2; `paper/main.tex`, label `tab:factorial`). In-domain results in *italics*.
+EER (%), mean ± std over seeds; main model = SpeechBrain ECAPA-TDNN on frozen WavLM-Base+ layers 0–4, silence
+trimmed at 40 dB (paper Table 2). In-domain results in *italics*.
 
 | Training data | 2017 V2 Eval | ReMASC Eval | 2021 PA trim (real) |
 |---|---|---|---|
@@ -49,103 +40,80 @@ at 40 dB (paper Table 2; `paper/main.tex`, label `tab:factorial`). In-domain res
 | ReMASC Core | 15.20 ± 0.30 | *14.47 ± 0.49* | 25.74 ± 1.25 |
 | **RLS, simulation only** (no replay recordings) | **14.15 ± 0.80** | 34.27 ± 0.35 | 36.08 ± 0.96 |
 
-Other headline numbers (all in the paper and report):
-- Diversity ablation: having a Sony loudspeaker in training explains R² = 0.80 of the 2017 V2 EER across ReMASC
-  playback subsets; the number of devices explains 0.33.
-- A random smooth filter of the same strength as the RLS loudspeaker is 16.2 pp worse on 2017 V2 (p = 0.002): the
-  loudspeaker-like *shape* of the colouring matters.
-- ReplayDF (fully blind, 109 setups): RLS 3.76% against the studio originals; level with 2019 PA (9.95 vs 9.51%) once
-  the originals get a room and microphone.
-- Complete system on 2017 V2 Eval: line-output replays 83–94% accepted, headphone replays 63–79%, for every detector.
-
----
-
-## Deliverables (`deliverables/`)
-
-| File | What it is |
-|---|---|
-| `paper_ICPRAM2027_submitted.pdf` / `.docx` | The paper as submitted on 29 Nov 2026 (anonymous). Source: `paper/` |
-| `BTP_report.pdf` | BTP report (53 pages). Source: `report/` |
-| `BTP_presentation.pdf` | Final presentation (Beamer, 34 slides + backups). Source: `presentation/main.tex` |
-| `BTP_presentation.pptx` | The same slides as pictures in PowerPoint, with the script as speaker notes |
-| `BTP_presentation_script.pdf` | What to say on each slide, glossary and likely questions. Source: `presentation/presentation_script.md` |
-
-Earlier write-ups: weekly progress reports in `reports/` (LaTeX), the literature survey in `literature_survey.md`.
-
 ---
 
 ## Repository map
 
 ```
-codebase/               Phase 1: CQCC-GMM baseline on ASVspoof 2017 V2 (CPU; config in codebase/config/)
-codebase_wavelm/        Everything after Phase 1 (the main code)
-  train_ecapa.py          THE main training script: ECAPA-TDNN on WavLM layers; --train_on 2019pa|2017v2|remasc;
-                          silence trimming; RLS (--rls); gradient reversal; ReMASC subsets; bi-resolution (--arch bires)
+codebase_wavelm/        the main code
+  train_ecapa.py          main training script: ECAPA-TDNN on WavLM layers; --train_on 2019pa|2017v2|remasc;
+                          silence trimming; RLS (--rls); gradient reversal; ReMASC subsets; bi-resolution
   eval_ecapa.py           re-score saved checkpoints on any test set, write per-clip score files
   augment/rls.py          Random Loudspeaker Simulation (loudspeaker model, second hop, spline control, worst case)
   augment/rawboost.py     RawBoost baseline
-  models/                 ECAPA (ours and SpeechBrain backends), LCNN, AASIST, fusion models, bi-resolution
-  train.py, train_baseline.py, probe_layers*.py, train_fusion.py, score_fusion_sweep.py, train_biresolution.py,
-  train_mean_teacher.py   Phase 2–3 experiments (2019 PA models, probes, fusion, WSSL, mean teacher)
-  train_gmm.py            CQCC-GMM with EM on the GPU (for the four-model comparison)
-  sasv_eval.py, sasv_per_attack.py, export_sasv_trials.py   complete ASV + CM system (Phase 5b)
-  remasc_ablation_plan.py, summarize_remasc_ablation.py      the diversity ablation (Phase 4)
-  scripts/                feature caching; prepare_remasc.py (streams ReMASC out of its 92 GB zip)
-  run_*.sh                one runner per experiment group (rounds 0–1; see the header of each)
-scripts/                collect_runs.py, push_results.sh (server -> git), download_asvspoof2021_pa.sh
-revision/ revision2/ revision3/ revision4/
-                        the paper-revision rounds (Nov 2026). Each has a RUNLOG.md (every run: date, command,
+  models/                 ECAPA (SpeechBrain backend), LCNN, AASIST (from clovaai/aasist, MIT), fusion, bi-resolution
+  train_gmm.py            CQCC-GMM with EM on the GPU
+  sasv_eval.py, sasv_per_attack.py, export_sasv_trials.py   complete ASV + CM system
+  remasc_ablation_plan.py, summarize_remasc_ablation.py      the ReMASC diversity ablation (subset manifests)
+  scripts/                feature caching; prepare_remasc.py (streams ReMASC out of its zip)
+  run_*.sh                one runner per experiment group (see the header of each)
+codebase/               early CQCC-GMM baseline on ASVspoof 2017 V2 (reproduction of the official baseline)
+revision/ ... revision5/
+                        the experiment rounds behind the paper. Each has a RUNLOG.md (every run: date, command,
                         commit, seeds, output) and one folder per experiment (run_*.sh, *_analysis.py, results,
-                        scores, paired bootstrap tables). revision4/ = final rerun with SpeechBrain ECAPA; the paper
-                        uses revision4/ and revision4/remapped/ (see revision4/remapped/README.md).
-outputs/                rounds 0–1 results: *.json, per-clip CM scores (cm_scores_logit/), logs/, figures/
-results/runs.jsonl      every run of rounds 0–1, one line per test set (scripts/collect_runs.py)
-protocols/sasv/         SASV enrolment and trial lists
-protocol_V2/            ASVspoof 2017 V2 protocol files and the dataset's own README/instructions
-paper/                  final paper source (SCITEPRESS); every number has a "% source:" comment pointing to its file
-report/                 BTP report source (report/main.tex + chapters/)
-presentation/           slides (main.tex), figures, presentation_script.md, tools/ (script PDF, pptx builder)
-docs/                   revision_plan.md (the master plan of the revision rounds, incl. the RLS parameter ranges),
-                        asvspoof2017_v2_roadmap.md (early dataset notes)
-papers/                 reference papers (incl. Muralikrishna's thesis, the source of bi-resolution + WSSL)
-deliverables/           finished PDFs / pptx (see above)
+                        per-clip scores, paired bootstrap tables). revision4/ is the final rerun with the SpeechBrain
+                        ECAPA; revision4/remapped/ holds the earlier analyses rerun on its scores (see its README).
+                        revision5/ holds the analyses added for the camera-ready.
+outputs/                early-round results: *.json, per-clip CM scores, figures
+results/runs.jsonl      every early-round run, one line per test set (scripts/collect_runs.py)
+protocols/sasv/         speaker-verification enrolment and trial lists (ours)
+protocol_V2/            ASVspoof 2017 V2 protocol files, with the dataset's own README and instructions
+paper/                  paper source (SCITEPRESS); every number has a "% source:" comment naming its file
+report/, presentation/  B.Tech report and slides (sources)
+docs/, reports/         planning notes and progress reports written during the project
+deliverables/           finished PDFs (paper, report, slides, literature review)
+env/                    the exact training environment (pip freeze and conda export)
 ```
 
-Not in git: datasets, feature caches (`*.npy`), model checkpoints (`*.pt`), zips. Per-clip **score files are in
-git**, so every analysis can be rerun without retraining.
+Not included: datasets, feature caches, model checkpoints and run logs. The **per-clip score files are included**, so
+every table and figure can be recomputed without retraining.
 
 ---
 
 ## Setup
 
-### Machines
+**Analysis only** (recomputing tables and figures from the saved scores): Python 3 with the packages in
+`requirements.txt`; no GPU needed.
 
-- **Mac (local):** analysis, plots, LaTeX. Python venv `btp7thSem/` (Python 3.14), packages in `requirements.txt`
-  (`pip freeze` of that venv). No training here.
-- **Lab GPU server (one GPU, GPU 0 only; shell is fish):** all training, feature extraction and scoring. The repo is
-  cloned at `~/nihar_sagar/codebase_wavelm` (note: the clone itself is named `codebase_wavelm`; inside it is the
-  `codebase_wavelm/` code folder). Datasets are in `~/nihar_sagar/`. Conda env **`nihar_sagar`** — the runners in
-  `revision3/common.sh` refuse to start without it. The server env is saved in `env/` (Python 3.11.17, torch 2.11.0
-  for CUDA 12.8, transformers, speechbrain, librosa, soundfile, scipy, scikit-learn); the rebuild command is under
-  [Where we stopped](#where-we-stopped-december-2026).
+**Training** (one GPU): the environment we trained with is saved in `env/` (Python 3.11.17, torch/torchaudio
+2.11.0 for CUDA 12.8, transformers 5.19.0, speechbrain 1.1.2):
 
-Pretrained models are downloaded from Hugging Face on first use and cached in `~/.cache/huggingface`:
-`microsoft/wavlm-base-plus` (front-end) and `speechbrain/spkrec-ecapa-voxceleb` (the ASV system of Phase 5b).
+```bash
+conda create -n nihar_sagar python=3.11.17
+conda activate nihar_sagar
+pip install -r env/server_requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
+```
+
+The runners check that this conda environment is active. To use another name, `export CONDA_ENV=<your env name>`.
+Pretrained models are downloaded from Hugging Face on first use: `microsoft/wavlm-base-plus` (front-end) and
+`speechbrain/spkrec-ecapa-voxceleb` (the ASV system).
+
+A quick check that everything works (about 10 minutes on one GPU): `bash scripts/smoke_test.sh` trains the main model
+with RLS for one epoch and scores it, writing to `~/smoke_test`.
 
 ### Datasets
 
-| Corpus | Where to get it | Where the code expects it (server) |
+| Corpus | Where to get it | Environment variable |
 |---|---|---|
-| ASVspoof 2017 V2 | Edinburgh DataShare (ASVspoof 2017 V2) | `~/nihar_sagar/ASVspoof2017_V2_{train,dev,eval}/`, protocols in `protocol_V2/` |
-| ASVspoof 2019 PA | Edinburgh DataShare (ASVspoof 2019, PA.zip) | `~/nihar_sagar/ASVspoof2019_PA/PA/` |
-| ReMASC (Core + Eval) | IEEE DataPort; converted with `codebase_wavelm/scripts/prepare_remasc.py` (first channel, 16 kHz, 39,786 clips, 3.5 GB) | `~/nihar_sagar/ReMASC_16k/{core,eval}/` |
-| ASVspoof 2021 PA Eval + keys | Zenodo 4834716; `scripts/download_asvspoof2021_pa.sh` (45 GB, checks MD5s) | `~/nihar_sagar/ASVspoof2021_PA/` |
-| ReplayDF (bona fide half) + M-AILABS originals | Hugging Face `mueller91/ReplayDF`; `revision2/c1a/fetch_replaydf.sh`, then `revision2/c1a/run_c1a.sh` | `~/nihar_sagar/external/replaydf_c1a/16k/` |
-| AutoEq headphone responses (only revision/p11) | github.com/jaakkopasanen/AutoEq; `revision/p11/build_bank.py` | `~/nihar_sagar/external/` |
+| ASVspoof 2017 V2 | Edinburgh DataShare (ASVspoof 2017 V2); protocols also in `protocol_V2/` | `AUDIO_2017` (the **eval** folder; train/dev are its siblings), `PROTO_DIR` |
+| ASVspoof 2019 PA | Edinburgh DataShare (ASVspoof 2019, PA.zip) | `PA2019_DIR` (the `PA/` folder) |
+| ReMASC (Core + Eval) | IEEE DataPort; convert with `codebase_wavelm/scripts/prepare_remasc.py` (first channel, 16 kHz, 39,786 clips) | `REMASC_DIR` (with `core/`, `eval/`) |
+| ASVspoof 2021 PA Eval + keys | Zenodo 4834716; `scripts/download_asvspoof2021_pa.sh` (45 GB, checks MD5s) | `PA2021_DIR` |
+| ReplayDF (bona fide half) + M-AILABS originals | Hugging Face `mueller91/ReplayDF`; `revision2/c1a/fetch_replaydf.sh` | `EXT_DIR` |
+| AutoEq headphone responses (revision/p11 only) | github.com/jaakkopasanen/AutoEq; `revision/p11/build_bank.py` | `EXT_DIR` |
 
-The runners find the data through `revision3/common.sh`. On another machine, set these instead: `PA2019_DIR`,
-`AUDIO_2017` (the 2017 V2 **eval** folder; train/dev are its siblings), `REMASC_DIR`, `PA2021_DIR`, `PROTO_DIR`,
-`EXT_DIR` (for ReplayDF).
+The runners look for the data next to the repository first (`../ReMASC_16k`, `../ASVspoof2019_PA/PA`, ...; see
+`revision3/common.sh`); the variables above override that.
 
 ---
 
@@ -155,120 +123,94 @@ The runners find the data through `revision3/common.sh`. On another machine, set
    The run name encodes the settings, e.g. `ecapa_sb_wavlm_L0-4_c512_trim40_rlsonly_seed1` = SpeechBrain ECAPA,
    WavLM layers 0–4, 512 channels, 40 dB trim, RLS simulation only, seed 1 (no suffix = seed 0).
 2. A run writes its EERs into the `results.json` of its experiment folder, one per-clip score file per test set into
-   `<folder>/scores/` (`<run>__<testset>.txt`, log-odds scores), and its checkpoint into `outputs/checkpoints/` (not in
-   git).
-3. Runners skip finished runs (the run name is already in `results.json`), so a stopped job can just be restarted.
-   Each runner appends a row to its folder's `RUNLOG.md`.
-4. **Server -> Mac:** on the server, `./scripts/push_results.sh` commits and pushes results, logs and scores. On the
-   Mac, `git pull`, then run the analysis scripts locally.
-5. Analyses (`*_analysis.py`, `paired_bootstrap.py`, `sasv_per_attack.py`, ...) only read score files. The paired
+   `<folder>/scores/` (`<run>__<testset>.txt`, log-odds scores), and its checkpoint into `outputs/checkpoints/`.
+3. Runners skip finished runs (the run name is already in `results.json`), so a stopped job can be restarted.
+4. Analyses (`*_analysis.py`, `paired_bootstrap.py`, `sasv_per_attack.py`, ...) only read score files. The paired
    cluster bootstrap uses 1,000 resamples with rng seed 20261114.
 
-Conventions: EER at the threshold where false acceptance = false rejection (0% perfect, 50% chance); differences in
-percentage points (pp); 3 seeds per result (5 for the 2019 PA headline); "significant" = 95% bootstrap CI of the paired
-difference excludes zero; the epoch is always selected on data of the *training* corpus, never on a test corpus.
+Conventions: EER at the threshold where false acceptance = false rejection; differences in percentage points (pp);
+3 seeds per result (5 for the 2019 PA headline); "significant" = 95% bootstrap CI of the paired difference excludes
+zero; the epoch is always selected on data of the *training* corpus, never on a test corpus.
 
 ---
 
-## Reproducing the results
+## Reproducing the paper
 
-### Level 1: rebuild the documents (minutes, Mac)
+### From the saved scores (no GPU)
 
-```bash
-cd paper && latexmk -pdf main.tex                        # = deliverables/paper_ICPRAM2027_submitted.pdf
-cd report && latexmk -lualatex main.tex                  # = deliverables/BTP_report.pdf
-cd presentation && latexmk -lualatex main.tex            # = deliverables/BTP_presentation.pdf
-cd presentation/tools && lualatex presentation_script.tex   # script PDF (fonts: TeX Gyre Pagella/Heros)
-python presentation/tools/make_pptx.py presentation/main.pdf presentation/presentation_script.md \
-       deliverables/BTP_presentation.pptx                # needs: pip install python-pptx pymupdf
-```
-
-`presentation/tools/presentation_script.tex` was generated from `presentation_script.md`; if you edit the markdown,
-edit the .tex the same way (or regenerate it).
-
-### Level 2: recompute every table and figure from the saved scores (minutes to an hour, Mac)
-
-Nothing is retrained. Every paper number has a `% source:` comment in `paper/main.tex` naming the file it comes from;
-each of those files is written by the analysis script next to it, and the exact command is in that round's
-`RUNLOG.md`. The main entry points:
+Nothing is retrained. Every number in `paper/main.tex` has a `% source:` comment naming the file it comes from; each
+of those files is written by the analysis script next to it, and the exact command is in that round's `RUNLOG.md`.
 
 | Paper item | Source file(s) | Script |
 |---|---|---|
 | Table 2 (four models × corpora) | `revision4/results.json` (ECAPA), `outputs/baselines.json` (AASIST, LCNN, GMM) | `revision4/analysis/sb_compare.py` |
-| Fig. 2, Table 3 (diversity ablation, R²) | `revision/p8/ablation_merged.csv`, `p8b.json` | `revision/p8/p8b_analysis.py`, `codebase_wavelm/plot_diversity_ablation.py` |
+| Fig. 2, Table 3 (diversity ablation, R²) | `revision/p8/ablation_merged.csv`, `revision/p8/p8b.json`, `revision5/r2_point2/playback_joint_fit.md` | `revision/p8/p8b_analysis.py`, `codebase_wavelm/plot_diversity_ablation.py`, `revision5/r2_point2/playback_joint_fit.py` |
 | Table 4 (2017 V2 device groups) | `revision3/e4/e4.md`, `revision4/remapped/revision3/t4/` | `revision3/e4/e4_analysis.py` |
+| Algorithm 1, Fig. 1 (RLS, complete system) | `codebase_wavelm/augment/rls.py`; Fig. 1 is drawn in `paper/main.tex` | |
 | Fig. 3 (RLS vs. real responses) | `revision/step1/server/audio_stats.json`, `revision3/e4/groups_2017.json` | `revision2/b5/rls_responses_ranges.py` |
 | Table 5 (RLS parts and controls) | `revision4/remapped/revision3/e3/e3.md`, `revision4/remapped/revision3/t4/table6_deltas.md` | `revision3/e3/e3_analysis.py`, `revision4/analysis/sb_compare.py` |
-| Sec. 6 text (ranges, worst case, K sweep, layers) | `revision4/remapped/revision/p*/paired.md`, `revision4/analysis/k_layers.json` | `revision/p*/p*_analysis.py`, `revision4/analysis/k_layers.py` |
+| Section 6 text (ranges, worst case, K sweep, layers) | `revision4/remapped/revision/p*/paired.md`, `revision4/analysis/k_layers.json` | `revision/p*/p*_analysis.py`, `revision4/analysis/k_layers.py` |
 | Table 6 (ASV alone; min t-DCF of ASV + CM) | `revision4/remapped/revision/step1/tdcf.md`, `revision4/remapped/revision2/c1b/c1b.md` | `revision/step1/tdcf_tables.py`, `revision2/c1b/c1b_analysis.py` |
 | Table 7 (ReplayDF) | `revision4/eval_replaydf.json`, `revision4/remapped/revision2/c1a/c1a.md` | `revision2/c1a/c1a_analysis.py` |
-| Fig. 4, Tables 8–9 (which replays get through) | `revision4/remapped/revision2/b2/` (`B2.md`, `per_attack_dev90.json`) | `codebase_wavelm/sasv_per_attack.py`, `revision2/b2/matched_thresholds.py` |
-| Table 10 (published results) | `revision3/e6/literature.md` | (hand-collected from the cited papers) |
+| Fig. 4, Tables 8–9 (which replays get through) | `revision4/remapped/revision2/b2/` (`B2.md`, `sweep_2017.json`, `per_attack_dev90.json`) | `codebase_wavelm/sasv_per_attack.py`, `revision2/b2/matched_thresholds.py`, `revision5/figures/sweep_2017.py` |
+| Table 10 (published results) | `revision3/e6/literature.md` | (collected from the cited papers) |
 | Paired bootstrap tests | `revision4/remapped/revision/step1/paired.md`, `revision*/*/paired.md` | `revision/step1/paired_bootstrap.py`, `revision3/rcommon.py` |
-| Number check of the whole paper | `revision3/audit/audit.md` | `btp7thSem/bin/python revision3/audit/number_audit.py` |
+| Holm correction of the five primary contrasts | `revision5/r2_point4/primary_contrasts.md` | `revision5/r2_point4/primary_contrasts.py` |
+| Number check of the whole paper | `revision3/audit/audit.md` | `revision3/audit/number_audit.py` |
 
-`revision4/remapped/` holds the analyses of rounds 1–3 rerun on the SpeechBrain scores (read its README): the paper
-uses those, not the older files with the same names in `revision*/`.
+`revision4/remapped/` holds the analyses of the earlier rounds rerun on the SpeechBrain scores (see its README): the
+paper uses those, not the older files with the same names in `revision*/`.
 
-### Level 3: retrain (days, server GPU)
+The paper itself: `cd paper && latexmk -pdf main.tex`.
 
-- Final paper runs (SpeechBrain ECAPA): `./revision4/run_sb.sh` — blocks A–E, about 44 GPU hours in total (one RLS run
-  ≈ 20 min, one ReMASC run longer). `BLOCKS="A" ./revision4/run_sb.sh` runs only the headline rows.
-- AASIST / LCNN / GMM rows of Table 4: `codebase_wavelm/run_baselines.sh` (steps `lcnn`, `aasist`, `gmm`).
+### Retraining (one GPU, days)
+
+- Final paper runs (SpeechBrain ECAPA): `./revision4/run_sb.sh` (blocks A–E, about 44 GPU hours in total; one RLS
+  run takes about 20 minutes). `BLOCKS="A" ./revision4/run_sb.sh` runs only the headline rows.
+- AASIST / LCNN / GMM rows of Table 2: `codebase_wavelm/run_baselines.sh` (steps `lcnn`, `aasist`, `gmm`).
 - Diversity ablation: `codebase_wavelm/run_remasc_ablation.sh`, then `revision/p8/run_p8.sh b` for seeds 1–2.
-- Phases 1–3 (untrimmed, single runs): CQCC-GMM `cd codebase && python training/train_gmm.py`; the rest via
-  `codebase_wavelm/run_*.sh` (each header lists its runs). These numbers are in the report, not the paper.
-- Run everything inside `tmux`, with `conda activate nihar_sagar` and `NUM_WORKERS` set to what the server can take.
+- Earlier models (untrimmed, single runs; in the report, not the paper): CQCC-GMM via
+  `cd codebase && python training/train_gmm.py`; the rest via `codebase_wavelm/run_*.sh`.
 
 Seeds make the runs repeatable on the same machine, but not bit-identical across GPUs or library versions (cuDNN,
 fp16 autocast for the frozen WavLM). Expect differences well inside the reported standard deviations.
 
+### Known gaps
+
+- The checkpoints of the single-device ReMASC runs (Table 3) were lost, so Table 4 retrained seeds 1–2.
+- The bi-resolution LCNN row of the report is a single run.
+
 ---
 
-## Where we stopped (December 2026)
+## Future work
 
-- **Done:** all experiments of the paper (round 4 complete), the paper (submitted to ICPRAM 2027, 29 Nov 2026), the
-  BTP report, the final presentation (given), and the presentation script.
-- **Waiting:** the ICPRAM decision. The submitted PDF is anonymous; the acknowledgement already discloses AI use.
-- **Paper source = submitted version.** `paper/main.tex` rebuilds the submitted PDF (checked word for word).
-- **Not finished / known gaps:**
-  - The bi-resolution LCNN row (Phase 3) is a single run: its seeds 1–2 failed because `outputs/cqt_cache` had been
-    deleted on the server (`revision/RUNLOG.md`, P8a).
-  - The checkpoints of the single-device ReMASC runs (Table 3) are gone, so Table 5 retrained seeds 1–2.
-  - Nothing of IJCNN 2027 is started. Note that ICPRAM and IJCNN forbid overlapping submissions.
-- **Server environment saved (3 Dec 2026):** `env/server_requirements.txt` (pip freeze) and
-  `env/server_environment.yml` (conda export) of the `nihar_sagar` env: Python 3.11.17, torch/torchaudio 2.11.0+cu128,
-  transformers 5.19.0, speechbrain 1.1.2. To rebuild it (the `+cu128` wheels need PyTorch's index):
-  ```fish
-  conda create -n nihar_sagar python=3.11.17
-  conda activate nihar_sagar
-  pip install -r env/server_requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
-  ```
-
-## Next steps (January 2027)
-
-1. **ICPRAM outcome.** If accepted: camera-ready (author names and affiliations instead of "Anonymous", page limit,
-   SCITEPRESS forms). If rejected: revise using the reviews and pick the next venue.
-2. **Richer device models for RLS.** RLS falls short on ReMASC Eval and real 2021 PA because its loudspeakers do not
-   look like those devices (no treble rise, too much bass loss; Fig. 3). Try measured loudspeaker responses and
-   responses that rise at high frequencies. (Widening the ranges towards ReMASC's devices was tried in revision/p9 and
-   did not help.)
-3. **Replays without a loudspeaker.** Line-output and most headphone replays get past every detector. They need cues
+1. **Richer device models for RLS.** RLS falls short on ReMASC Eval and real 2021 PA because its loudspeakers do not
+   look like those devices (no treble rise, too much bass loss; Fig. 3). Measured loudspeaker responses and responses
+   that rise at high frequencies are the next things to try. (Widening the ranges towards ReMASC's devices, in
+   revision/p9, did not help.)
+2. **Replays without a loudspeaker.** Line-output and most headphone replays get past every detector; they need cues
    other than loudspeaker colouring, e.g. from the second recording chain.
-4. **Combined training.** ReMASC + 2017 V2 + RLS together, tested on corpora none of them has seen (2021 PA, ReplayDF).
-5. **Joint ASV and CM scoring** instead of the hard cascade, evaluated with the same fixed-threshold protocol.
-6. **Replayed deepfakes.** RLS as a label-preserving augmentation for deepfake detectors (ReplayDF spoof half,
-   EchoFake).
+3. **Combined training** on ReMASC + 2017 V2 + RLS, tested on corpora none of them has seen.
+4. **Joint ASV and CM scoring** instead of the hard cascade, with the same fixed-threshold protocol.
+5. **Replayed deepfakes:** RLS as a label-preserving augmentation for deepfake detectors.
 
-## Coming back after the break
+---
 
-1. `git pull` on the Mac. On the server: `git fetch && git reset --hard origin/main` (the history was rewritten on
-   3 Dec 2026, so a plain `git pull` on an old clone will fail or merge two histories).
-2. Check the datasets are still in `~/nihar_sagar/` and the conda env `nihar_sagar` still exists (else rebuild it
-   from `env/server_requirements.txt`).
-3. Smoke test (server, about 10 minutes): `conda activate nihar_sagar; bash scripts/smoke_test.sh`. It trains the
-   main model with RLS for one epoch and scores it, writing to `~/smoke_test` (outside the repo). If it finishes, the
-   env, GPU, datasets and model downloads all work. (`./revision4/run_sb.sh` itself would do nothing: every run is
-   already in `revision4/results.json` and is skipped.)
-4. Read the report (`deliverables/BTP_report.pdf`) chapters 6–9 and `docs/revision_plan.md` to get back into the
-   details, then pick from [Next steps](#next-steps-january-2027).
+## Citation
+
+```bibtex
+@inproceedings{sagar2027replay,
+  title     = {What Replay Detectors Really Learn: Playback-Device Colouring Across Corpora},
+  author    = {Sagar G, Nihar and Dinesh, Dileep Aroor},
+  booktitle = {Proceedings of the International Conference on Pattern Recognition Applications and Methods (ICPRAM)},
+  publisher = {SCITEPRESS},
+  year      = {2027}
+}
+```
+
+## License
+
+Code: MIT (see [LICENSE](LICENSE)). `codebase_wavelm/models/aasist.py` is adapted from
+[clovaai/aasist](https://github.com/clovaai/aasist) (MIT, NAVER Corp.). The datasets are not included and keep their
+own licences; `protocol_V2/` is part of ASVspoof 2017 V2 (CC BY-NC 4.0) and is redistributed
+with its README.

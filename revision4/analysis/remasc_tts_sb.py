@@ -1,5 +1,5 @@
 import os, sys, numpy as np
-ROOT = "."
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
 sys.path.insert(0, ROOT + "/revision2"); sys.path.insert(0, ROOT + "/revision")
 import common2
 from common import Scored
