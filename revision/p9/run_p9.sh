@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Revision P9 (~2 GPU h alone, 6 runs): wider RLS, settings fixed before any run (revision/STEP2_PLAN.md).
+# Revision P9 (~2 GPU h alone, 6 runs): wider RLS, settings fixed before any run.
 # Simulation only as RLS step B (30 epochs, final epoch), 3 seeds each:
 #   wide       bass cut-off 40-500 Hz (instead of 80-500) and a treble rise: first-order high shelf at 3 kHz,
 #              gain Uniform(0, 10) dB, on every simulated loudspeaker

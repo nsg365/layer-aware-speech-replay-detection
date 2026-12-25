@@ -97,8 +97,8 @@ reports/*.fls
 reports/*.log
 reports/*.out
 
-# GPU monitor files of the smoke test
-revision3/gpu_smoke_test_*.csv
+# GPU monitor files written by revision3/common.sh
+revision3/gpu_*.csv
 
 # Local-only: review correspondence, copies of deliverables, third-party papers
 ICPRAM_2027/

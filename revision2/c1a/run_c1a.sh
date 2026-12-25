@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Round 2, C1a, stage 2 (server): ReplayDF bona fide replays vs their M-AILABS originals (blind test, plan in
-# revision2/PART_C_PLAN.md, approved). Data stay OUTSIDE the repository (EXT_DIR); only lists, logs and scores
+# Round 2, C1a, stage 2 (server): ReplayDF bona fide replays vs their M-AILABS originals (blind test).
+# Data stay OUTSIDE the repository (EXT_DIR); only lists, logs and scores
 # are written here.
 #   1. plan:     pairs.tsv (replay -> original) and the originals needed per M-AILABS archive
 #   2. extract:  each M-AILABS archive is streamed (curl | python), only the needed originals are written

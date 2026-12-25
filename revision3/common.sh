@@ -1,6 +1,6 @@
 # Round 3: shared data paths, training arguments and a run helper. Sourced by revision3/e*/run_*.sh.
 # Every training run: our data paths, 40 dB trimming, the 0.5 room/microphone channel setting of run_rls*.sh;
-# fp16 autocast for the frozen WavLM as in every earlier run (decision 1 of revision3/PLAN.md); RLS in fp32.
+# fp16 autocast for the frozen WavLM as in every earlier run; RLS in fp32.
 [ "${CONDA_DEFAULT_ENV:-}" = "${CONDA_ENV:-nihar_sagar}" ] || { echo "ERROR: conda activate nihar_sagar first"; exit 1; }
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EXT_DIR="${EXT_DIR:-$(cd "${ROOT}/.." && pwd)/external}"

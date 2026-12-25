@@ -66,7 +66,7 @@ protocols/sasv/         speaker-verification enrolment and trial lists (ours)
 protocol_V2/            ASVspoof 2017 V2 protocol files, with the dataset's own README and instructions
 paper/                  paper source (SCITEPRESS); every number has a "% source:" comment naming its file
 report/, presentation/  B.Tech report and slides (sources)
-docs/, reports/         planning notes and progress reports written during the project
+reports/                progress reports written during the project
 deliverables/           finished PDFs (paper, report, slides, literature review)
 env/                    the exact training environment (pip freeze and conda export)
 ```

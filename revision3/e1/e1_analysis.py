@@ -2,8 +2,8 @@
 Round 3, E1 analysis: ReplayDF with acoustic genuine clips (the 13,398 originals through the RLS second hop, seed
 20261119) against the unchanged replays. EER per detector (3 seeds), cluster bootstrap over the 109 setups (as C1a:
 1,000 resamples, seed 20261114, seeds pooled; an original's weight is the mean count of the setups that replayed it).
-Check: the replay scores must equal those of C1a / the C1a diagnostic. Interpretation rule (fixed before the run,
-revision3/PLAN.md): control - RLS >= 10 pp -> ReplayDF supports the loudspeaker claim (abstract); <= 5 pp -> it is a
+Check: the replay scores must equal those of C1a / the C1a diagnostic. Interpretation rule (fixed before the run):
+control - RLS >= 10 pp -> ReplayDF supports the loudspeaker claim (abstract); <= 5 pp -> it is a
 test of the acoustic path, not the loudspeaker (leaves the abstract); in between: both numbers, no headline.
   btp7thSem/bin/python revision3/e1/e1_analysis.py   (writes revision3/e1/e1.{md,json})
 """

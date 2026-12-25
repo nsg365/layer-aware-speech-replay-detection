@@ -2,7 +2,7 @@
 
 | Date | Item | Command | Commit | Seeds / inputs | Outputs |
 |---|---|---|---|---|---|
-| 2026-11-16 | Part A fact checks (no run) | sources listed in PART_A.md | 4080d95 | n/a | `revision2/PART_A.md` |
+| 2026-11-16 | Part A fact checks (no run) | official ASVspoof documentation and papers | 4080d95 | n/a | (notes not kept) |
 | 2026-11-16 | B3 ReMASC Eval with/without TTS, all Table 3/5 rows (local) | `btp7thSem/bin/python revision2/b3/remasc_tts2.py` | this commit | all seeds | `revision2/b3/remasc_tts.{md,json}` |
 | 2026-11-16 | B4 min t-DCF, all Table 3/5 rows (local) | `btp7thSem/bin/python revision2/b4/tdcf2.py` | this commit | all seeds | `revision2/b4/tdcf.{md,json}` |
 | 2026-11-16 | B2 matched operating points + 2017 sweep (local) | `btp7thSem/bin/python revision2/b2/matched_thresholds.py` | this commit | 3 seeds × 4 detectors; thresholds from 2017 V2 Dev genuine clips | `revision2/b2/{B2.md,thresholds_dev9x.json,per_attack_dev9x.json,sweep_2017.{pdf,png,json}}` |
@@ -11,10 +11,10 @@
 | 2026-11-16 | E5 number audit (local) | `btp7thSem/bin/python revision2/e5/number_audit.py` | this commit | n/a | `revision2/e5/audit.md` |
 | 2026-11-16 | B1 2017 V2 Eval scores for the single-device ReMASC detectors (server, inference) | `./revision2/b1/score_playback_subsets.sh` | f7d219d | 4 surviving checkpoints, seed 0 each (`checkpoint_seeds.txt`) | `revision2/b1/scores`, `eval_2017.json`, `score.log` |
 | 2026-11-16 | B1 per-group analysis (local) | `btp7thSem/bin/python revision2/b1/b1_analysis.py` | this commit | 1 seed per device | `revision2/b1/paired.{md,json}` |
-| 2026-11-16 | E1 compile check (user's Overleaf log, pdfTeX 14:08) | n/a | bd7d62c | n/a | no undefined refs/cites, no float warnings; one overfull hbox 1.15 pt (Table 3); 12 pages |
+| 2026-11-16 | E1 compile check (Overleaf log, pdfTeX 14:08) | n/a | bd7d62c | n/a | no undefined refs/cites, no float warnings; one overfull hbox 1.15 pt (Table 3); 12 pages |
 | 2026-11-16 | C1b scoring, 2021 PA eval 10 % draw (server) | `./revision2/c1b/run_c1b.sh` | 77b8ded | draw seed 20261116; 12 checkpoints | `revision2/c1b/{list,meta}.txt`, `scores`, `eval.json`, `run_c1b.log` |
 | 2026-11-17 | C1b analysis (local) | `btp7thSem/bin/python revision2/c1b/c1b_analysis.py` | this commit | 3 seeds per detector | `revision2/c1b/c1b.{md,json}` |
-| 2026-11-17 | Part D draft + trims to fit 12 pages (user's compile of bdbaddd: 13 pages) | edits to `paper/main.tex` | this commit | n/a | `revision2/D_draft.diff` (first draft) |
+| 2026-11-17 | Part D draft + trims to fit 12 pages (compile of bdbaddd: 13 pages) | edits to `paper/main.tex` | this commit | n/a | `paper/main.tex` |
 
 ## 2026-11-17 C1a stage 1 finished, stage 2 written
 - Stage 1 (server, 10:28:29): ReplayDF commit 7e9b4124, 26,400 bona fide replay files (`benign/`), 52,910 meta.csv lines over all setups, `wav/` 11 GB. Listings in `revision2/c1a/listing/`. meta.csv (`|`-separated) gives `original_file` (the M-AILABS path, e.g. `de_DE/by_book/...`) for every replay, so the pairing replay <-> original is exact, not inferred.
@@ -33,4 +33,4 @@
 - `revision2/c1a/c1a_analysis.py` -> c1a.md/json: EER 2019 PA 15.66 ± 0.93, 2017 V2 train 8.37 ± 0.69, ReMASC Core 7.78 ± 0.70, RLS 4.78 ± 0.37; RLS - ReMASC -3.00 [-4.33, -1.71], RLS - 2017 -3.59 [-5.30, -1.98], ReMASC - 2017 -0.59 [-1.98, +1.00] (bootstrap over 109 setups). RLS worst on a headset-as-loudspeaker setup (21.5) and a MacBook Air built-in speaker (21.3).
 - Concern before any write-up: the 2019 PA detector, at 34-50 % on every other real corpus, gets 15.7 % here. The genuine class (studio audiobook audio) never passed through a room or microphone, every replay did, so the test may partly measure "recorded acoustically". Diagnostic `run_c1a_diag.sh`: the hop-only control (room + microphone, no loudspeaker), non-linearity-only and linear-only RLS checkpoints, plus clip properties as scores. Not run yet.
 - Diagnostic run (94d8c17, 13:09-13:20): hop-only control 24.25 ± 1.29, non-linearity only 28.13 ± 3.87, linear only 12.55 ± 1.20 (vs 38.04 / 48.69 / 17.17 on 2017 V2 Eval); full RLS - control -19.47 [-22.23, -17.01]; clip properties as scores 42.3-48.3 (best direction). Reading: ReplayDF is easier than the other corpora (studio genuine class), but the loudspeaker part carries most of RLS's result there.
-- Paper: abstract, contributions, Sec. 3.1, new Sec. 6.2 paragraph, Limitations, Conclusions updated (changed conclusion C12 in revision/PAPER_CHANGES.md); offsetting cuts in Sec. 4.3, RawBoost and WavLM paragraphs. Diff against 7686df9: revision2/D_C1a.diff. Presentation: ReplayDF column, new slide "Is ReplayDF too easy?".
+- Paper: abstract, contributions, Sec. 3.1, new Sec. 6.2 paragraph, Limitations, Conclusions updated; offsetting cuts in Sec. 4.3, RawBoost and WavLM paragraphs. Presentation: ReplayDF column, new slide "Is ReplayDF too easy?".

@@ -5,7 +5,7 @@
 # From epoch 4 on (3 warm-up epochs of plain RLS), half of the pseudo-replays in each batch get loudspeakers
 # moved towards the current detector's worst case: 2 signed-gradient ascent steps of 0.1 (in [0, 1] coordinates
 # of each parameter's sampling range) on the continuous loudspeaker parameters, clamped to the ranges; the other
-# half stay plain RLS. All settings fixed before any run (revision/STEP2_PLAN.md); the share of clips ending on
+# half stay plain RLS. All settings fixed before any run; the share of clips ending on
 # a range edge is printed every epoch.
 #
 #   ./revision/p12/run_p12.sh 2>&1 | tee revision/p12/run_p12.log

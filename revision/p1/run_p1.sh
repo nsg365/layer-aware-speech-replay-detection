@@ -2,7 +2,7 @@
 # ==============================================================================
 # Revision P1 (~8 GPU h alone, 24 runs): sensitivity of RLS to its parameter ranges. Simulation only as
 # RLS step B (2019 PA genuine + pseudo-replays, full RLS, 30 epochs, final epoch), 3 seeds each.
-# Rule fixed before any run (revision/STEP2_PLAN.md): one range at a time, its width halved or doubled
+# Rule fixed before any run: one range at a time, its width halved or doubled
 # around its centre on the log scale; no selection, the main configuration stays as it is.
 #   bass cut-off   80-500 Hz      -> 126.5-316.2 / 32.0-1250
 #   treble cut-off 4000-7800 Hz   -> 4726.8-6600.6 / 2864.5-7900 (doubled upper end 10892 clipped below Nyquist)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Revision P4 (~2 GPU h alone, 6 runs): small- vs large-loudspeaker-like RLS, ranges fixed from device
-# physics before any run (revision/STEP2_PLAN.md). Simulation only as RLS step B, 3 seeds each.
+# physics before any run. Simulation only as RLS step B, 3 seeds each.
 #   small: bass cut-off 250-600 Hz, resonances +-12 dB, Q 2-6
 #   large: bass cut-off 40-120 Hz,  resonances +-4 dB,  Q 0.7-2
 # Evaluated per 2017 V2 device group at the fixed 2017 V2 Dev thresholds of P3 (analysis, after the runs).
