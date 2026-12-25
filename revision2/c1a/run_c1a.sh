@@ -57,7 +57,7 @@ ${PREP} convert
 du -sh "${OUT}/16k"
 
 # 4. score
-export PYTHONPATH="${ROOT}/codebase_wavelm${PYTHONPATH:+:${PYTHONPATH}}"
+export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 mkdir -p revision2/c1a/scores
 SB=ecapa_sb_wavlm_L0-4_c512_trim40
 CKPTS=()
@@ -65,7 +65,7 @@ for base in "${SB}" "train2017_${SB}" "trainremasc_${SB}" ecapa_wavlm_L0-4_c512_
     for st in "" _seed1 _seed2; do c="outputs/checkpoints/${base}${st}_best.pt"; [ -f "$c" ] || { echo "ERROR: missing $c"; exit 1; }; CKPTS+=("$c"); done
 done
 echo "scoring $(wc -l < revision2/c1a/list.txt) clips x ${#CKPTS[@]} checkpoints | $(date '+%F %T')"
-python codebase_wavelm/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
+python src/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
     --extra_test "replaydf_bonafide:${OUT}/16k:revision2/c1a/list.txt:wav" \
     --scores_dir revision2/c1a/scores --out_json revision2/c1a/eval.json
 ls revision2/c1a/scores | wc -l

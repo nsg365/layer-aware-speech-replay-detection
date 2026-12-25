@@ -8,7 +8,7 @@
 # Unsupervised domain adaptation (uses unlabeled target audio), not zero-shot.
 #
 # Usage (from the repo root on the lab server):
-#   ./codebase_wavelm/run_mean_teacher.sh 2>&1 | tee outputs/logs/mean_teacher.out
+#   ./src/run_mean_teacher.sh 2>&1 | tee outputs/logs/mean_teacher.out
 # Options (environment): SEED (0), CONS (10), EPOCHS (10), LAYERS (0-4), TRIM (40),
 #   BACKEND (speechbrain), BATCH (64)
 # ==============================================================================

@@ -163,7 +163,7 @@ Core: 16.64 vs 15.20).
 
 ## e. Other confirmations
 
-1. **ReMASC channel and sample rate.** `codebase_wavelm/scripts/prepare_remasc.py` keeps channel 0
+1. **ReMASC channel and sample rate.** `src/scripts/prepare_remasc.py` keeps channel 0
    (`--channel 0`) of each recording and resamples to 16 kHz with `resample_poly`. Its log
    (`outputs/logs/prepare_remasc.out`): "Source channel counts seen: {6: 10100, 2: 8346, 7: 10676, 4:
    10664} | source sample rates: [16000, 44100]"; 23,506 Core and 16,280 Eval files. ReMASC's own tool

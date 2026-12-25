@@ -4,7 +4,7 @@ recorders or environments (summarize_remasc_ablation.py writes the per-run CSV).
 training run, the line joins the means; dashed lines are the 2019 PA and 2017 V2 train references.
 Playback runs without either Sony loudspeaker (devices 3, 4) are drawn as open circles.
 
-  python codebase_wavelm/plot_diversity_ablation.py --csv outputs/ecapa_remasc_ablation.csv \
+  python src/plot_diversity_ablation.py --csv outputs/ecapa_remasc_ablation.csv \
       --out outputs/figures/diversity_ablation.png
 """
 import os

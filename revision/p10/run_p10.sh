@@ -13,6 +13,6 @@ PA2019_DIR="${PA2019_DIR:-$(find_dir "${ROOT}/ASVspoof2019_PA/PA" "${ROOT}/../AS
 [ -n "${PA2019_DIR}" ] && [ -e "${PA2019_DIR}" ] || { echo "ERROR: 2019 PA not found"; exit 1; }
 cd "${ROOT}"
 echo "P10 | commit $(git rev-parse --short HEAD) | $(date '+%F %T')"
-export PYTHONPATH="${ROOT}/codebase_wavelm${PYTHONPATH:+:${PYTHONPATH}}"
+export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 python revision/p10/probe_layers.py --pa2019_dir "${PA2019_DIR}" --out revision/p10
 echo "Done: P10 ($(date '+%F %T'))"

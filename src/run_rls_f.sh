@@ -1,33 +1,17 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Random Loudspeaker Simulation (augment/rls.py) with the main model (ECAPA-TDNN on frozen WavLM layers
-# 0-4, silence trimmed at 40 dB). Every run tests on 2017 V2 Eval, ReMASC Eval, 2019 PA Dev (unless it
-# trains on it) and the two ASVspoof 2021 PA hidden subsets, and writes per-clip log-odds scores to
-# outputs/cm_scores_logit/ and EERs to outputs/rls_results.json.
-#
-#   timing  a few batches of the pure-simulation setting: projected hours per run
-#   A       2019 PA train + one pseudo-replay per bona fide clip           (does loudspeaker diversity fix
-#                                                                           the simulated data?)
-#   B       2019 PA bona fide + pseudo-replays only, no real replays,      (how far does simulation alone go?)
-#           final epoch kept (no real replay used for selection either)
-#   C       B with K = 1, 2, 4, 8, 16, 64, 256 fixed simulated loudspeakers (dose-response; K = 0, a new
-#           loudspeaker per clip, is B itself)
-#   D       B with only some components: hop (second room/microphone only, no loudspeaker: the control),
-#           linear, nonlinear, linear+nonlinear (all three is B)
-#   E       ReMASC Core + one pseudo-replay per genuine clip               (does it add to real devices?)
-# Finished runs (already in outputs/rls_results.json with their 2021 PA results) are skipped.
+# RLS step F (separate from run_rls.sh so that a running run_rls.sh is not edited under it):
+# simulation only from ReMASC Core genuine clips, i.e. the same as run_rls.sh B but with ReMASC voices and
+# microphones instead of 2019 PA's, and without any ReMASC replay. Final epoch kept (no replays for selection).
+# Tells whether RLS's weak ReMASC Eval result comes from the source of the genuine speech or from the
+# loudspeaker model. Same tests, outputs and environment variables as run_rls.sh.
 #
 # Usage (repo root on the lab server, nihar_sagar env active):
-#   ./codebase_wavelm/run_rls.sh timing 2>&1 | tee outputs/logs/rls_timing.out
-#   ./codebase_wavelm/run_rls.sh B      2>&1 | tee outputs/logs/rls_B.out
-# Environment: SEEDS (default "0 1 2"), EPOCHS (10, settings A and E), EPOCHS_SIM (30, settings B-D: ~5,400
-# bona fide clips + as many pseudo-replays per epoch, a new loudspeaker each time), KS (C, default
-# "1 2 4 8 16 64 256"), CHANNEL (0.5), NUM_WORKERS (12), TRIM (40), and the data paths of run_baselines.sh.
+#   ./src/run_rls_f.sh 2>&1 | tee outputs/logs/rls_F.out
 # ==============================================================================
 set -euo pipefail
 
-STEP="${1:-}"
-case "${STEP}" in timing|A|B|C|D|E) ;; *) echo "Usage: $0 timing|A|B|C|D|E"; exit 1 ;; esac
+STEP=F
 if [ "${CONDA_DEFAULT_ENV:-}" != "${CONDA_ENV:-nihar_sagar}" ]; then
     echo "ERROR: Activate the nihar_sagar Conda environment first (conda activate nihar_sagar)."
     exit 1
@@ -55,7 +39,7 @@ KS="${KS:-1 2 4 8 16 64 256}"
 CHANNEL="${CHANNEL:-0.5}"
 NUM_WORKERS="${NUM_WORKERS:-12}"
 TRIM="${TRIM:-40}"
-OUT_JSON=outputs/rls_results.json
+OUT_JSON=outputs/rls_results_f.json  # own file: runs next to run_rls.sh, which writes rls_results.json
 echo "ReMASC: ${REMASC_DIR} | 2017: ${DIR_2017} | 2019 PA: ${PA2019_DIR} | 2021 PA: ${PA2021_DIR}"
 echo "Step: ${STEP} | seeds: ${SEEDS} | epochs: ${EPOCHS} (simulation only: ${EPOCHS_SIM}) | channel: ${CHANNEL} | trim: ${TRIM} dB"
 echo "GPU: CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"
@@ -98,16 +82,5 @@ run() {
 }
 SIM=(--train_on 2019pa --rls only --select_last --epochs "${EPOCHS_SIM}")
 
-case "${STEP}" in
-    timing)
-        python "${SCRIPT_DIR}/train_ecapa.py" "${COMMON[@]}" "${SIM[@]}" --timing_batches 30 2>&1 | grep -v "it/s" | tail -6 ;;
-    A) run "" "_rlsadd" --train_on 2019pa --rls add --epochs "${EPOCHS}" ;;
-    B) run "" "_rlsonly" "${SIM[@]}" ;;
-    C) for k in ${KS}; do run "" "_rlsonly_K${k}" "${SIM[@]}" --rls_devices "${k}"; done ;;
-    D) run "" "_rlsonly_hop" "${SIM[@]}" --rls_parts hop  # control: second room/microphone, no loudspeaker
-       run "" "_rlsonly_lin" "${SIM[@]}" --rls_parts linear
-       run "" "_rlsonly_non" "${SIM[@]}" --rls_parts nonlinear
-       run "" "_rlsonly_linnon" "${SIM[@]}" --rls_parts linear,nonlinear ;;
-    E) run "trainremasc_" "_rlsadd" --train_on remasc --rls add --epochs "${EPOCHS}" ;;
-esac
+run "trainremasc_" "_rlsonly" --train_on remasc --rls only --select_last --epochs "${EPOCHS_SIM}"
 echo "Done: ${STEP} ($(date '+%F %T'))"

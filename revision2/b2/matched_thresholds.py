@@ -15,7 +15,7 @@ import contextlib
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "codebase_wavelm"))
+sys.path.insert(0, os.path.join(ROOT, "src"))
 import sasv_per_attack as spa
 
 OUT = os.path.dirname(os.path.abspath(__file__))

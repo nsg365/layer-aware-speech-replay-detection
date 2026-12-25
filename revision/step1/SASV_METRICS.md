@@ -1,4 +1,4 @@
-# Step 1c: how the SASV numbers are computed (checked against `codebase_wavelm/sasv_eval.py`)
+# Step 1c: how the SASV numbers are computed (checked against `src/sasv_eval.py`)
 
 **Trials.**
 - **ReMASC Eval and 2017 V2 Eval.** Every speaker with more than 10 genuine clips is enrolled with 10

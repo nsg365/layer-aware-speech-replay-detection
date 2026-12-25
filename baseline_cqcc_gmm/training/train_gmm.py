@@ -17,7 +17,7 @@ import numpy as np
 import yaml
 from tqdm import tqdm
 
-# Ensure codebase root is on python path
+# Ensure the baseline_cqcc_gmm root is on the python path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from data.dataset import parse_protocol, ProtocolEntry

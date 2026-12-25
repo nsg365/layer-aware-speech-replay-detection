@@ -18,7 +18,7 @@ NUM_WORKERS="${NUM_WORKERS:-12}"
 SEEDS="${SEEDS:-0 1 2}"
 cd "${ROOT}"
 mkdir -p outputs/checkpoints
-export PYTHONPATH="${ROOT}/codebase_wavelm${PYTHONPATH:+:${PYTHONPATH}}"
+export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 python -c "import torch, sys; sys.exit(0 if torch.cuda.is_available() else 'ERROR: no CUDA GPU visible')"
 REPLAYDF="replaydf_bonafide:${EXT_DIR}/replaydf_c1a/16k:revision2/c1a/list.txt:wav"
 
@@ -41,7 +41,7 @@ log_run() {  # <experiment> <run> <seed> <start epoch s>: one RUNLOG.md row
 }
 score_replaydf() {  # <out dir> <checkpoint...>: ReplayDF scores for checkpoints (ablation runs: no 2021 PA)
     local out="$1"; shift
-    python codebase_wavelm/eval_ecapa.py --checkpoints "$@" --logits --no_remasc_eval --extra_test "${REPLAYDF}" \
+    python src/eval_ecapa.py --checkpoints "$@" --logits --no_remasc_eval --extra_test "${REPLAYDF}" \
         --scores_dir "${out}/scores" --out_json "${out}/eval_replaydf.json"
 }
 gpu_check() { nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv,noheader; }

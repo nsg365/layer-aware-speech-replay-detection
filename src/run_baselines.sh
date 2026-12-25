@@ -15,8 +15,8 @@
 # Finished runs (already in outputs/baselines.json) are skipped, so a stopped step can be restarted.
 #
 # Usage (repo root on the lab server, nihar_sagar env active):
-#   ./codebase_wavelm/run_baselines.sh timing 2>&1 | tee outputs/logs/baselines_timing.out
-#   ./codebase_wavelm/run_baselines.sh lcnn   2>&1 | tee outputs/logs/baselines_lcnn.out
+#   ./src/run_baselines.sh timing 2>&1 | tee outputs/logs/baselines_timing.out
+#   ./src/run_baselines.sh lcnn   2>&1 | tee outputs/logs/baselines_lcnn.out
 # Environment: SEEDS (default "0 1 2"), CORPORA (default "2017v2 remasc_n1507 remasc 2019pa"),
 # NUM_WORKERS (default 16), TRIM (default 40), EPOCHS (default 10), MIN_SAMPLES (default 360000: at least
 # that many training examples, i.e. ~120 epochs of 2017 V2 train, ~19 of ReMASC Core; 2019 PA keeps 10 epochs;

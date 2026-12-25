@@ -36,7 +36,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.model_selection import KFold
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "codebase_wavelm"))
+sys.path.insert(0, os.path.join(ROOT, "src"))
 from data.dataset import parse_protocol
 from train_ecapa import WaveformDataset, extract, get_device
 from models.ecapa import WavLMEarlyLayers

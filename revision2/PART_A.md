@@ -3,8 +3,8 @@
 Sources checked today: the official ASVspoof 2021 eval-package README (github.com/asvspoof-challenge/2021,
 eval-package/README.md), the ASVspoof 2021 overview (arXiv 2210.02437v3, PA sections), the ASVspoof 2019 database
 paper (arXiv 1911.01601v4, PA section), our keys copy `outputs/meta/pa2021_hidden_meta.txt`, `revision/AUDIT.md`,
-`revision/audit/diag_2021_hidden.txt`, `revision/step1/server_audio_stats.py`, `codebase_wavelm/run_rls.sh` (commit
-50b0ece), `codebase_wavelm/run_remasc_ablation.sh`, `revision/audit/server_checks.txt`, the four arXiv/ISCA/PMC pages
+`revision/audit/diag_2021_hidden.txt`, `revision/step1/server_audio_stats.py`, `src/run_rls.sh` (commit
+50b0ece), `src/run_remasc_ablation.sh`, `revision/audit/server_checks.txt`, the four arXiv/ISCA/PMC pages
 of the references in A5.
 
 ## A1. ASVspoof 2021 PA hidden subsets

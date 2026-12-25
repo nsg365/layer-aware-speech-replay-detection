@@ -17,7 +17,7 @@ for pb in 1 2 3 4; do
         run="trainremasc_ecapa_sb_wavlm_L0-4_c512_trim40_pb${pb}_n1300_seed${seed}"
         if done_run "${run}" "${OUT}/results.json"; then echo "=== ${run}: done, skipping"; continue; fi
         echo "=== ${run} ($(date '+%F %T'))"; t0=$(date +%s)
-        python codebase_wavelm/train_ecapa.py "${DATA[@]}" --train_on remasc --backend speechbrain \
+        python src/train_ecapa.py "${DATA[@]}" --train_on remasc --backend speechbrain \
             --remasc_per_class 1300 --remasc_playback "${pb}" --skip_2019_test --select_last --epochs 10 \
             --seed "${seed}" --tag "_seed${seed}"
         log_run E4 "${run}" "${seed}" "${t0}"

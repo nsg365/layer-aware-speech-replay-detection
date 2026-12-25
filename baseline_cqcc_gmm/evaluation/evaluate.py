@@ -1,7 +1,7 @@
 """
 Unified Evaluation CLI for ASVspoof 2017 V2 Replay Attack Detectors.
 
-Supports the CQCC + GMM baseline. WavLM lives in ../codebase_wavelm/.
+Supports the CQCC + GMM baseline. The main code lives in ../src/.
 """
 
 import argparse

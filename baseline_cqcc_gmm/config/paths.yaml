@@ -2,7 +2,7 @@
 # All paths relative to the BTP project root
 
 dataset:
-  root: ".."                          # Relative to codebase/
+  root: ".."                          # Relative to baseline_cqcc_gmm/
   train_audio: "../ASVspoof2017_V2_train"
   dev_audio: "../ASVspoof2017_V2_dev"
   eval_audio: "../ASVspoof2017_V2_eval"

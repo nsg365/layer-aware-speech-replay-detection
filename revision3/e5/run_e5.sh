@@ -19,14 +19,14 @@ for model in ${MODELS:-aasist lcnn}; do
         ref="outputs/checkpoints/${model}_trim40_min360k${st}_best.pt"
         if [ -f "${OUT}/scores/${model}_trim40_min360k${st}__replaydf_bonafide.txt" ]; then continue; fi
         [ -f "${ref}" ] || { echo "ERROR: missing ${ref}"; exit 1; }
-        python codebase_wavelm/train_baseline.py --model "${model}" "${DATA[@]}" --train_on 2019pa \
+        python src/train_baseline.py --model "${model}" "${DATA[@]}" --train_on 2019pa \
             --score_only "${ref}" --extra_test "${REPLAYDF}" --out_json "${OUT}/reference_replaydf.json"
     done
     for seed in ${SEEDS}; do
         run="${model}_trim40_rlsonly$(seed_tag "${seed}")"
         if done_run "${run}" "${OUT}/results.json"; then echo "=== ${run}: done, skipping"; continue; fi
         echo "=== ${run} ($(date '+%F %T'))"; t0=$(date +%s)
-        python codebase_wavelm/train_baseline.py --model "${model}" "${DATA[@]}" --train_on 2019pa --rls only \
+        python src/train_baseline.py --model "${model}" "${DATA[@]}" --train_on 2019pa --rls only \
             --select_last --epochs 30 --extra_test "${REPLAYDF}" --seed "${seed}" --tag "$(seed_tag "${seed}")"
         gpu_check
         log_run E5 "${run}" "${seed}" "${t0}"

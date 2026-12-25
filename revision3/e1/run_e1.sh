@@ -14,7 +14,7 @@ EXT_DIR="${EXT_DIR:-$(cd "${ROOT}/.." && pwd)/external}"
 cd "${ROOT}"
 START=$(date +%s)
 echo "E1 | commit $(git rev-parse --short HEAD) | $(date '+%F %T')"
-export PYTHONPATH="${ROOT}/codebase_wavelm${PYTHONPATH:+:${PYTHONPATH}}"
+export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 python revision3/e1/make_acoustic_genuine.py --c1a_dir "${EXT_DIR}/replaydf_c1a" --out "${EXT_DIR}/replaydf_e1"
 SB=ecapa_sb_wavlm_L0-4_c512_trim40
 CKPTS=()
@@ -23,7 +23,7 @@ for base in "${SB}" "train2017_${SB}" "trainremasc_${SB}" ecapa_wavlm_L0-4_c512_
 done
 mkdir -p revision3/e1/scores
 nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv
-python codebase_wavelm/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
+python src/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
     --extra_test "replaydf_acoustic:${EXT_DIR}/replaydf_e1/16k:revision3/e1/list.txt:wav" \
     --scores_dir revision3/e1/scores --out_json revision3/e1/eval.json
 ls revision3/e1/scores | wc -l

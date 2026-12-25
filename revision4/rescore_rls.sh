@@ -20,8 +20,8 @@ for seed in ${SEEDS}; do
     CKPTS+=("$c")
 done
 echo "Round 4 RLS rescoring | commit $(git rev-parse --short HEAD) | ${#CKPTS[@]} checkpoints | $(date '+%F %T')"
-AUDIO_2021="$(python -c "import sys; sys.path.insert(0, 'codebase_wavelm'); from eval_ecapa import pa2021_audio_dir; print(pa2021_audio_dir('${PA2021_DIR}'))")"
-python codebase_wavelm/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
+AUDIO_2021="$(python -c "import sys; sys.path.insert(0, 'src'); from eval_ecapa import pa2021_audio_dir; print(pa2021_audio_dir('${PA2021_DIR}'))")"
+python src/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
     --audio_2017_dev "${DIR_2017}/ASVspoof2017_V2_dev" --protocol_2017_dev "${PROTO_DIR}/ASVspoof2017_V2_dev.trl.txt" \
     --extra_test "2021pa_eval10:${AUDIO_2021}:revision2/c1b/list.txt:flac" \
     --scores_dir "${OUT}/scores" --out_json "${OUT}/eval_rescore_rls.json"

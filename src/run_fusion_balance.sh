@@ -16,7 +16,7 @@
 #   PAD_MODE=constant ./run_fusion_balance.sh main   # legacy padding (default: wrap)
 #
 # Background run on the lab server (from the repo root):
-#   nohup ./codebase_wavelm/run_fusion_balance.sh main > outputs/logs/fusion_balance.out 2>&1 &
+#   nohup ./src/run_fusion_balance.sh main > outputs/logs/fusion_balance.out 2>&1 &
 # ==============================================================================
 set -euo pipefail
 

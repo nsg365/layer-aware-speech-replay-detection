@@ -6,7 +6,7 @@ Phase 0.5 and 0.6 from the per-clip CM score files (eval_ecapa.py --scores_dir),
   3. 2017 V2 Eval broken down by replay configuration: for each playback device, environment and
      recorder code, the EER of all genuine clips against the replays made with that code.
 
-  python codebase_wavelm/phase0_2017_breakdown.py --scores_dir outputs/cm_scores \
+  python src/phase0_2017_breakdown.py --scores_dir outputs/cm_scores \
       --protocol protocol_V2/ASVspoof2017_V2_eval.trl.txt --info Instructions_V2.txt --out outputs/phase0
 """
 import os

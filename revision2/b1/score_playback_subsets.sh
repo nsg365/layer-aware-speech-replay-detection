@@ -21,7 +21,7 @@ for pb in 1 2 3 4; do for st in "" _seed1 _seed2; do
     [ -f "$c" ] && CKPTS+=("$c") || echo "not found (skipped): $c"
 done; done
 [ "${#CKPTS[@]}" -gt 0 ] || { echo "ERROR: no checkpoints"; exit 1; }
-export PYTHONPATH="${ROOT}/codebase_wavelm${PYTHONPATH:+:${PYTHONPATH}}"
+export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 python - "${CKPTS[@]}" <<'PY' | tee revision2/b1/checkpoint_seeds.txt
 import sys, torch
 for c in sys.argv[1:]:
@@ -30,7 +30,7 @@ for c in sys.argv[1:]:
 PY
 mkdir -p revision2/b1/scores
 echo "B1 | commit $(git rev-parse --short HEAD) | ${#CKPTS[@]} checkpoints | $(date '+%F %T')"
-python codebase_wavelm/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
+python src/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
     --audio_2017 "${AUDIO_2017}" --protocol_2017 "${PROTO_DIR}/ASVspoof2017_V2_eval.trl.txt" \
     --scores_dir revision2/b1/scores --out_json revision2/b1/eval_2017.json
 ls revision2/b1/scores | wc -l

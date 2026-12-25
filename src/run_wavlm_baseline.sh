@@ -9,7 +9,7 @@
 # Uses cached WavLM features only; no CQT is loaded, so training is fast.
 #
 # Usage (from the repo root on the lab server):
-#   ./codebase_wavelm/run_wavlm_baseline.sh 2>&1 | tee outputs/logs/wavlm_baseline.out
+#   ./src/run_wavlm_baseline.sh 2>&1 | tee outputs/logs/wavlm_baseline.out
 # ==============================================================================
 set -euo pipefail
 

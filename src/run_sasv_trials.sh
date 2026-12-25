@@ -7,7 +7,7 @@
 # with the detector score files in outputs/cm_scores_logit/.
 #
 # Usage (repo root on the lab server, nihar_sagar env active):
-#   ./codebase_wavelm/run_sasv_trials.sh 2>&1 | tee outputs/logs/sasv_trials.out
+#   ./src/run_sasv_trials.sh 2>&1 | tee outputs/logs/sasv_trials.out
 # ==============================================================================
 set -euo pipefail
 if [ "${CONDA_DEFAULT_ENV:-}" != "${CONDA_ENV:-nihar_sagar}" ]; then

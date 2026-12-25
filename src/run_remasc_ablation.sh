@@ -18,8 +18,8 @@
 # Finished runs are skipped, so the sweep can be restarted.
 #
 # Usage (from the repo root on the lab server, nihar_sagar env active):
-#   ./codebase_wavelm/run_remasc_ablation.sh plan
-#   PER_CLASS=900 ./codebase_wavelm/run_remasc_ablation.sh playback 2>&1 | tee outputs/logs/remasc_abl_playback.out
+#   ./src/run_remasc_ablation.sh plan
+#   PER_CLASS=900 ./src/run_remasc_ablation.sh playback 2>&1 | tee outputs/logs/remasc_abl_playback.out
 # Options (environment): PER_CLASS (required for playback/recorder/env; 1507 for size),
 #   SEEDS ("0"; "0 1 2" for size), MAX_COMBOS (5 subsets per subset size),
 #   SUBSETS_OVERRIDE (train exactly these subsets, space-separated, e.g. "1,2 1,2,3,4"),

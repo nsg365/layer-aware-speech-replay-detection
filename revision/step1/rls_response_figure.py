@@ -18,7 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "codebase_wavelm"))
+sys.path.insert(0, os.path.join(ROOT, "src"))
 from augment.rls import sample_loudspeakers, log_magnitude
 
 OUT = os.path.join(ROOT, "revision", "step1")

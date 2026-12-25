@@ -12,6 +12,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/../revision3/common.sh"
 OUT="${SMOKE_OUT:-${HOME}/smoke_test}"
 mkdir -p "${OUT}/scores"
 data_args "${OUT}"
-python codebase_wavelm/train_ecapa.py "${DATA[@]}" --backend speechbrain --train_on 2019pa --rls only --select_last \
+python src/train_ecapa.py "${DATA[@]}" --backend speechbrain --train_on 2019pa --rls only --select_last \
     --epochs 1 --seed 0 --tag _smoke
 echo "Smoke test finished: ${OUT}/results.json, ${OUT}/scores/"

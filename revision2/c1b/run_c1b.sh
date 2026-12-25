@@ -16,7 +16,7 @@ PA2021_DIR="${PA2021_DIR:-$(find_dir "${ROOT}/../ASVspoof2021_PA" "${ROOT}/ASVsp
 [ -f "${PA2021_DIR}/keys/PA/CM/trial_metadata.txt" ] || { echo "ERROR: 2021 PA keys not found"; exit 1; }
 cd "${ROOT}"
 mkdir -p revision2/c1b/scores
-export PYTHONPATH="${ROOT}/codebase_wavelm${PYTHONPATH:+:${PYTHONPATH}}"
+export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 echo "C1b | commit $(git rev-parse --short HEAD) | $(date '+%F %T')"
 # 1. the draw (deterministic; rewritten identically if rerun)
 python - "${PA2021_DIR}/keys/PA/CM/trial_metadata.txt" <<'PY'
@@ -37,13 +37,13 @@ c = collections.Counter((r[9], r[4]) for r in keep)
 print(f"eval rows {len(rows)} -> drawn {len(keep)}:", dict(sorted(c.items())))
 PY
 # 2. scoring
-AUDIO="$(python -c "import sys; sys.path.insert(0, 'codebase_wavelm'); from eval_ecapa import pa2021_audio_dir; print(pa2021_audio_dir('${PA2021_DIR}'))")"
+AUDIO="$(python -c "import sys; sys.path.insert(0, 'src'); from eval_ecapa import pa2021_audio_dir; print(pa2021_audio_dir('${PA2021_DIR}'))")"
 SB=ecapa_sb_wavlm_L0-4_c512_trim40
 CKPTS=()
 for base in "${SB}" "train2017_${SB}" "trainremasc_${SB}" ecapa_wavlm_L0-4_c512_trim40_rlsonly; do
     for st in "" _seed1 _seed2; do c="outputs/checkpoints/${base}${st}_best.pt"; [ -f "$c" ] || { echo "ERROR: missing $c"; exit 1; }; CKPTS+=("$c"); done
 done
-python codebase_wavelm/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
+python src/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
     --extra_test "2021pa_eval10:${AUDIO}:revision2/c1b/list.txt:flac" \
     --scores_dir revision2/c1b/scores --out_json revision2/c1b/eval.json
 ls revision2/c1b/scores | wc -l

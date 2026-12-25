@@ -6,7 +6,7 @@ clips to enrol from plus replayed clips to attack with. For 2019 PA it also summ
 ASV protocols (enrolment models and target / non-target / spoof trials).
 
 Reads only protocol / metadata files, no audio. Each dataset is optional:
-  python codebase_wavelm/speaker_stats.py --protocol_2017_dir protocol_V2 \
+  python src/speaker_stats.py --protocol_2017_dir protocol_V2 \
       --pa2019_dir ASVspoof2019_PA/PA --remasc_dir ../ReMASC_16k
 Per-speaker tables are written to outputs/speaker_stats_<dataset>.csv.
 """

@@ -6,7 +6,7 @@
 # Uses the trained lcnn_wrap_best.pt and wavlm_only_best.pt; no training, ~5 min.
 #
 # Usage (from the repo root on the lab server):
-#   ./codebase_wavelm/run_score_fusion.sh 2>&1 | tee outputs/logs/score_fusion.out
+#   ./src/run_score_fusion.sh 2>&1 | tee outputs/logs/score_fusion.out
 # ==============================================================================
 set -euo pipefail
 

@@ -14,7 +14,7 @@ replay-device quality), ReMASC Eval overall. Runs locally on the score files, no
        or {run: {"threshold": value, ...}}), e.g. set on a calibration set that is not a test set
        (revision/p3). Shares are averaged over the seeds.
 
-  python codebase_wavelm/sasv_per_attack.py --out outputs/sasv_per_attack.json
+  python src/sasv_per_attack.py --out outputs/sasv_per_attack.json
 """
 import os
 import re

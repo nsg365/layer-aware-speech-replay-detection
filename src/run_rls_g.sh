@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# RLS step F (separate from run_rls.sh so that a running run_rls.sh is not edited under it):
-# simulation only from ReMASC Core genuine clips, i.e. the same as run_rls.sh B but with ReMASC voices and
-# microphones instead of 2019 PA's, and without any ReMASC replay. Final epoch kept (no replays for selection).
-# Tells whether RLS's weak ReMASC Eval result comes from the source of the genuine speech or from the
-# loudspeaker model. Same tests, outputs and environment variables as run_rls.sh.
+# RLS step G: the controls a reviewer will ask for, in this order.
+#   1. Same-implementation baselines. The RLS runs use our ECAPA (backend "ours"); the reference rows in the
+#      paper used SpeechBrain's. Train ours without RLS on 2019 PA and on ReMASC Core (the RLS reference rows).
+#   2. RawBoost (Tak et al. 2022, algorithm 1) in place of the simulated loudspeaker: genuine 2019 PA clips +
+#      RawBoost pseudo-replays, everything else as RLS step B (same channel control, final epoch kept).
+#   3. RawBoost as plain augmentation of 2019 PA training (its usual use), selected on 2019 PA Dev.
+# Same tests, outputs and environment variables as run_rls.sh; own results file.
 #
 # Usage (repo root on the lab server, nihar_sagar env active):
-#   ./codebase_wavelm/run_rls_f.sh 2>&1 | tee outputs/logs/rls_F.out
+#   ./src/run_rls_g.sh 2>&1 | tee outputs/logs/rls_G.out
 # ==============================================================================
 set -euo pipefail
 
-STEP=F
+STEP=G
 if [ "${CONDA_DEFAULT_ENV:-}" != "${CONDA_ENV:-nihar_sagar}" ]; then
     echo "ERROR: Activate the nihar_sagar Conda environment first (conda activate nihar_sagar)."
     exit 1
@@ -39,7 +41,7 @@ KS="${KS:-1 2 4 8 16 64 256}"
 CHANNEL="${CHANNEL:-0.5}"
 NUM_WORKERS="${NUM_WORKERS:-12}"
 TRIM="${TRIM:-40}"
-OUT_JSON=outputs/rls_results_f.json  # own file: runs next to run_rls.sh, which writes rls_results.json
+OUT_JSON=outputs/rls_results_g.json  # own file: runs next to run_rls.sh, which writes rls_results.json
 echo "ReMASC: ${REMASC_DIR} | 2017: ${DIR_2017} | 2019 PA: ${PA2019_DIR} | 2021 PA: ${PA2021_DIR}"
 echo "Step: ${STEP} | seeds: ${SEEDS} | epochs: ${EPOCHS} (simulation only: ${EPOCHS_SIM}) | channel: ${CHANNEL} | trim: ${TRIM} dB"
 echo "GPU: CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"
@@ -82,5 +84,8 @@ run() {
 }
 SIM=(--train_on 2019pa --rls only --select_last --epochs "${EPOCHS_SIM}")
 
-run "trainremasc_" "_rlsonly" --train_on remasc --rls only --select_last --epochs "${EPOCHS_SIM}"
+run "" "" --train_on 2019pa --epochs "${EPOCHS}"
+run "trainremasc_" "" --train_on remasc --epochs "${EPOCHS}"
+run "" "_rlsonly_rawboost" "${SIM[@]}" --rls_model rawboost
+run "" "_rawboostaug" --train_on 2019pa --rawboost_aug 1 --epochs "${EPOCHS}"
 echo "Done: ${STEP} ($(date '+%F %T'))"

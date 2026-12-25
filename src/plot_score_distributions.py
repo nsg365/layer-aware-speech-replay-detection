@@ -6,7 +6,7 @@ softmax genuine probabilities, plotted as log-odds; scores saturated at 0 or 1 l
 The share axis is logarithmic, so both those end bins and the overlap in between stay visible.
 Well separated classes mean a low EER; the overlap is the error.
 
-  python codebase_wavelm/plot_score_distributions.py --scores_dir outputs/cm_scores \
+  python src/plot_score_distributions.py --scores_dir outputs/cm_scores \
       --out outputs/figures/score_distributions.png
 """
 import os

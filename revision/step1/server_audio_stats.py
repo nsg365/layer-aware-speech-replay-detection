@@ -23,7 +23,7 @@ import numpy as np
 import librosa
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                                "codebase_wavelm"))
+                                "src"))
 from utils.audio import load_wav
 from train_ecapa import (MIN_TRIMMED, remasc_rows, remasc_core_speakers, REMASC_GENUINE, REMASC_ENV,
                          REMASC_PLAYBACK, REMASC_RECORDER)

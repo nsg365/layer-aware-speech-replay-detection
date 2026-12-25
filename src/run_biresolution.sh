@@ -10,11 +10,11 @@
 # Each variant: 2019 PA train, best epoch on 2019 dev, zero-shot 2017 V2 eval.
 #
 # Usage (from the repo root on the lab server):
-#   ./codebase_wavelm/run_biresolution.sh 2>&1 | tee outputs/logs/biresolution.out          # all three
-#   ./codebase_wavelm/run_biresolution.sh maximize 2>&1 | tee outputs/logs/biresolution.out # one variant
-#   EPOCHS=10 ./codebase_wavelm/run_biresolution.sh ...                                      # shorter runs
-#   SKIP=0 ./codebase_wavelm/run_biresolution.sh none ...   # control: both branches at full resolution
-#   SEED=1 ./codebase_wavelm/run_biresolution.sh none ...   # repeat with another random seed
+#   ./src/run_biresolution.sh 2>&1 | tee outputs/logs/biresolution.out          # all three
+#   ./src/run_biresolution.sh maximize 2>&1 | tee outputs/logs/biresolution.out # one variant
+#   EPOCHS=10 ./src/run_biresolution.sh ...                                      # shorter runs
+#   SKIP=0 ./src/run_biresolution.sh none ...   # control: both branches at full resolution
+#   SEED=1 ./src/run_biresolution.sh none ...   # repeat with another random seed
 # ==============================================================================
 set -euo pipefail
 

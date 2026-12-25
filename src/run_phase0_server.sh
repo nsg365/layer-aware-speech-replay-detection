@@ -16,11 +16,11 @@
 #              subset (721k trials, roughly 10x the time of the hidden subsets)
 #
 # Usage (from the repo root on the lab server, nihar_sagar env active):
-#   ./codebase_wavelm/run_phase0_server.sh scores   2>&1 | tee outputs/logs/phase0_scores.out
-#   ./codebase_wavelm/run_phase0_server.sh remasc   2>&1 | tee outputs/logs/phase0_remasc.out
-#   ./codebase_wavelm/run_phase0_server.sh playback 2>&1 | tee outputs/logs/phase0_playback.out
-#   ./codebase_wavelm/run_phase0_server.sh pa2021   2>&1 | tee outputs/logs/phase0_pa2021.out
-#   ./codebase_wavelm/run_phase0_server.sh logits   2>&1 | tee outputs/logs/phase0_logits.out
+#   ./src/run_phase0_server.sh scores   2>&1 | tee outputs/logs/phase0_scores.out
+#   ./src/run_phase0_server.sh remasc   2>&1 | tee outputs/logs/phase0_remasc.out
+#   ./src/run_phase0_server.sh playback 2>&1 | tee outputs/logs/phase0_playback.out
+#   ./src/run_phase0_server.sh pa2021   2>&1 | tee outputs/logs/phase0_pa2021.out
+#   ./src/run_phase0_server.sh logits   2>&1 | tee outputs/logs/phase0_logits.out
 # Then copy back: outputs/cm_scores/, outputs/phase0/, protocols/sasv/, outputs/ecapa_remasc_ablation.json,
 # outputs/ecapa_crosseval.json, outputs/ecapa_2021pa.json.
 # Paths: REMASC_DIR, AUDIO_2017, AUDIO_2017_DEV, PA2019_DIR, PA2021_DIR (defaults: next to the repo or in ~/nihar_sagar).

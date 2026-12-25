@@ -2,7 +2,7 @@
 Write the SASV enrolment and trial lists that sasv_eval.py builds (same --enrol and --seed), so they
 can be released with the paper. 2019 PA Dev uses the official ASV protocol and is not exported.
 
-  python codebase_wavelm/export_sasv_trials.py --out protocols/sasv \
+  python src/export_sasv_trials.py --out protocols/sasv \
       --audio_2017 ASVspoof2017_V2_eval --protocol_2017 protocol_V2/ASVspoof2017_V2_eval.trl.txt \
       [--remasc_dir ReMASC_16k]
 Output per corpus: <name>.enrol.txt ('<model> <file_id,...>') and <name>.trials.txt

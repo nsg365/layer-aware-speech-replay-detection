@@ -2,7 +2,7 @@
 # ==============================================================================
 # Round 4 (server): every experiment that used our own ECAPA implementation, rerun with SpeechBrain's ECAPA
 # (--backend speechbrain), so the paper uses one implementation throughout. Settings are copied from the original
-# scripts (codebase_wavelm/run_rls*.sh, revision/p1, p2, p4, p5, p7, p9, p11, p12, revision3/e2, e3); the only
+# scripts (src/run_rls*.sh, revision/p1, p2, p4, p5, p7, p9, p11, p12, revision3/e2, e3); the only
 # change is the backend (run names get "_sb"). Plus one new control: the spline filter matched over 80-7000 Hz
 # (RLS_DEV_BAND=80:7000) instead of 300-7000 Hz. Every training run is scored on 2017 V2 Eval, ReMASC Eval and
 # 2021 PA; blocks A-C are then scored on ReplayDF (studio and with room + mic).
@@ -31,7 +31,7 @@ train() {
         local run="${name}$(seed_tag "${seed}")"
         if done_run "${run}" "${OUT}/results.json"; then echo "=== ${run}: done, skipping"; continue; fi
         echo "=== ${run} ($(date '+%F %T'))"; local t0; t0=$(date +%s)
-        python codebase_wavelm/train_ecapa.py "${DATA[@]}" "${SB[@]}" "$@" --seed "${seed}" --tag "${tag}$(seed_tag "${seed}")"
+        python src/train_ecapa.py "${DATA[@]}" "${SB[@]}" "$@" --seed "${seed}" --tag "${tag}$(seed_tag "${seed}")"
         done_run "${run}" "${OUT}/results.json" || { echo "ERROR: expected run name ${run} not in results.json"; exit 1; }
         echo "| $(date '+%F') | R4-SB | \`${run}\` | $(git rev-parse --short HEAD) | ${seed} | $(( ($(date +%s) - t0) / 60 )) min | revision4/ |" >> "${OUT}/RUNLOG.md"
         gpu_check
@@ -100,7 +100,7 @@ for r in "${P}" "${P}_lin" "${P}_hop" "${P}_non" "${P}_spl" "${P}_spl_b80"; do
 done
 if [ ${#CK[@]} -gt 0 ]; then
     echo "=== ReplayDF scoring: ${#CK[@]} checkpoints ($(date '+%F %T'))"
-    python codebase_wavelm/eval_ecapa.py --checkpoints "${CK[@]}" --logits --no_remasc_eval --extra_test "${REPLAYDF}" \
+    python src/eval_ecapa.py --checkpoints "${CK[@]}" --logits --no_remasc_eval --extra_test "${REPLAYDF}" \
         --extra_test "replaydf_acoustic:${EXT_DIR}/replaydf_e1/16k:revision3/e1/list.txt:wav" \
         --scores_dir "${OUT}/scores" --out_json "${OUT}/eval_replaydf.json"
 fi

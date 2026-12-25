@@ -16,7 +16,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "codebase_wavelm"))
+sys.path.insert(0, os.path.join(ROOT, "src"))
 from data.dataset import parse_protocol
 from train_ecapa import WaveformDataset, extract, parse_layers, get_device
 from models.ecapa import WavLMEarlyLayers, WavLMECAPA

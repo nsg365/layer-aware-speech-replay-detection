@@ -39,13 +39,14 @@ ASVspoof*/
 *.ckpt
 *.joblib
 
-# Cache directories inside codebases
+# Cache directories inside the code folders
 outputs/cqt_cache/
 outputs/wavlm_cache/
 outputs/checkpoints/
-codebase*/outputs/cqt_cache/
-codebase*/outputs/wavlm_cache/
-codebase*/outputs/checkpoints/
+src/outputs/cqt_cache/
+baseline_cqcc_gmm/outputs/*cache*/
+src/outputs/wavlm_cache/
+src/outputs/checkpoints/
 
 # Run logs stay on the machine that ran the job
 outputs/logs/

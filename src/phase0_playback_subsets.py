@@ -10,7 +10,7 @@ four devices that were never trained, and fits three least-squares models on the
 k is the sum of the four indicators, so k and all four indicators cannot be fitted together.
 The ablation has one seed per subset, so every coefficient rests on 14 runs.
 
-  python codebase_wavelm/phase0_playback_subsets.py --csv outputs/ecapa_remasc_ablation.csv --out outputs/phase0
+  python src/phase0_playback_subsets.py --csv outputs/ecapa_remasc_ablation.csv --out outputs/phase0
 """
 import os
 import csv

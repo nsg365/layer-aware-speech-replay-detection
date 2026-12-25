@@ -17,7 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "revision", "step1"))
-sys.path.insert(0, os.path.join(ROOT, "codebase_wavelm"))
+sys.path.insert(0, os.path.join(ROOT, "src"))
 from server_audio_stats import compute, FREQS
 
 GROUPS = {  # Table 8 (revision2/b1/b1_analysis.py)

@@ -31,8 +31,8 @@ for base in "${SB}" "train2017_${SB}" "trainremasc_${SB}" ecapa_wavlm_L0-4_c512_
 done
 mkdir -p revision/p3/scores
 echo "P3 | commit $(git rev-parse --short HEAD) | ${#CKPTS[@]} checkpoints"
-export PYTHONPATH="${ROOT}/codebase_wavelm${PYTHONPATH:+:${PYTHONPATH}}"
-python codebase_wavelm/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
+export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
+python src/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
     --audio_2017_dev "${DEV_2017}" --protocol_2017_dev "${PROTO_DIR}/ASVspoof2017_V2_dev.trl.txt" \
     --scores_dir revision/p3/scores --out_json revision/p3/eval_2017dev.json
 python revision/p3/score_calibration.py --pa2019_dir "${PA2019_DIR}" --checkpoints "${CKPTS[@]}" --out revision/p3/scores

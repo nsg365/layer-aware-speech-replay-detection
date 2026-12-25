@@ -8,8 +8,8 @@
 # zero-shot 2017 V2 eval. Needs the raw audio (2019 PA flac, 2017 V2 wav).
 #
 # Usage (from the repo root on the lab server):
-#   ./codebase_wavelm/run_ecapa.sh timing 2>&1 | tee outputs/logs/ecapa_timing.out   # speed test, ~5 min
-#   ./codebase_wavelm/run_ecapa.sh train  2>&1 | tee outputs/logs/ecapa.out          # full run
+#   ./src/run_ecapa.sh timing 2>&1 | tee outputs/logs/ecapa_timing.out   # speed test, ~5 min
+#   ./src/run_ecapa.sh train  2>&1 | tee outputs/logs/ecapa.out          # full run
 # Options (environment): EPOCHS (10), LAYERS (0-4), CHANNELS (512), BATCH (64), SEED (0),
 #   BACKEND (ours | speechbrain: SpeechBrain's reference ECAPA_TDNN, needs `pip install speechbrain`),
 #   ARCH (single | bires: two ECAPA branches at full and half frame rate), SKIP (1; 0 = capacity control),

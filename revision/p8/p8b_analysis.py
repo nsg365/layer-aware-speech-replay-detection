@@ -69,7 +69,7 @@ def main():
         for s in subsets:
             f.write(f"| {' + '.join(DEVICES[d] for d in s['subset'])} | {s['seeds']} | {s['eer']:.2f} |\n")
     print(open(os.path.join(OUT, "p8b.md")).read())
-    subprocess.run([sys.executable, os.path.join(ROOT, "codebase_wavelm", "plot_diversity_ablation.py"), "--csv", merged,
+    subprocess.run([sys.executable, os.path.join(ROOT, "src", "plot_diversity_ablation.py"), "--csv", merged,
                     "--out", os.path.join(ROOT, "paper", "figures", "diversity_ablation.png")], check=True)
 
 

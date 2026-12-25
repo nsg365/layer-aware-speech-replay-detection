@@ -18,7 +18,7 @@ AUDIO="${EXT_DIR}/replaydf_c1a/16k"
 cd "${ROOT}"
 [ -f revision2/c1a/list.txt ] && [ -d "${AUDIO}" ] || { echo "ERROR: run run_c1a.sh first"; exit 1; }
 echo "C1a diagnostic | commit $(git rev-parse --short HEAD) | $(date '+%F %T')"
-export PYTHONPATH="${ROOT}/codebase_wavelm${PYTHONPATH:+:${PYTHONPATH}}"
+export PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 CKPTS=()
 for part in hop non lin; do
     for st in "" _seed1 _seed2; do
@@ -27,7 +27,7 @@ for part in hop non lin; do
     done
 done
 mkdir -p revision2/c1a/scores_diag
-python codebase_wavelm/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
+python src/eval_ecapa.py --checkpoints "${CKPTS[@]}" --logits --no_remasc_eval \
     --extra_test "replaydf_bonafide:${AUDIO}:revision2/c1a/list.txt:wav" \
     --scores_dir revision2/c1a/scores_diag --out_json revision2/c1a/eval_diag.json
 # clip properties as scores (after the same 40 dB trimming as the detectors), one file per property

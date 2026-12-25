@@ -21,7 +21,7 @@ for seed in ${SEEDS}; do
     run="${R}$(seed_tag "${seed}")"
     if done_run "${run}" "${OUT}/results.json"; then echo "=== ${run}: done, skipping"; continue; fi
     echo "=== ${run} ($(date '+%F %T'))"; t0=$(date +%s)
-    python codebase_wavelm/train_ecapa.py "${DATA[@]}" --backend speechbrain --train_on 2019pa --epochs 14 \
+    python src/train_ecapa.py "${DATA[@]}" --backend speechbrain --train_on 2019pa --epochs 14 \
         --train_subset "${OUT}/keep_train_qBC.txt" --seed "${seed}" --tag "_e2qBC$(seed_tag "${seed}")"
     done_run "${run}" "${OUT}/results.json" || { echo "ERROR: expected run name ${run} not in results.json"; exit 1; }
     echo "| $(date '+%F') | R5-BC | \`${run}\` | $(git rev-parse --short HEAD) | ${seed} | $(( ($(date +%s) - t0) / 60 )) min | revision4/ |" >> "${OUT}/RUNLOG.md"

@@ -18,7 +18,7 @@ import collections
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "codebase_wavelm"))
+sys.path.insert(0, os.path.join(ROOT, "src"))
 from sasv_eval import eer_threshold
 import sasv_per_attack as spa
 

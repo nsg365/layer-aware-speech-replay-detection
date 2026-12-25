@@ -22,7 +22,7 @@ for seed in ${SEEDS}; do
     run="ecapa_wavlm_L0-4_c512_trim40_rlsonly_spl$(seed_tag "${seed}")"
     if done_run "${run}" "${OUT}/results.json"; then echo "=== ${run}: done, skipping"; continue; fi
     echo "=== ${run} ($(date '+%F %T'))"; t0=$(date +%s)
-    python codebase_wavelm/train_ecapa.py "${DATA[@]}" --train_on 2019pa --rls only --select_last --epochs 30 \
+    python src/train_ecapa.py "${DATA[@]}" --train_on 2019pa --rls only --select_last --epochs 30 \
         --rls_parts spline --rls_spline_targets "${OUT}/rls_linear_deviations.npy" --seed "${seed}" --tag "$(seed_tag "${seed}")"
     gpu_check
     score_replaydf "${OUT}" "outputs/checkpoints/${run}_best.pt"

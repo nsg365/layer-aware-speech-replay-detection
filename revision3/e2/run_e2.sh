@@ -18,7 +18,7 @@ for q in ${CLASSES:-C B A}; do
         run="ecapa_wavlm_L0-4_c512_trim40_e2q${q}$(seed_tag "${seed}")"
         if done_run "${run}" "${OUT}/results.json"; then echo "=== ${run}: done, skipping"; continue; fi
         echo "=== ${run} ($(date '+%F %T'))"; t0=$(date +%s)
-        python codebase_wavelm/train_ecapa.py "${DATA[@]}" --train_on 2019pa --epochs 25 \
+        python src/train_ecapa.py "${DATA[@]}" --train_on 2019pa --epochs 25 \
             --train_subset "${OUT}/keep_train_q${q}.txt" --seed "${seed}" --tag "_e2q${q}$(seed_tag "${seed}")"
         gpu_check
         score_replaydf "${OUT}" "outputs/checkpoints/${run}_best.pt"

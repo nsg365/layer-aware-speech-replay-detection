@@ -7,7 +7,7 @@ scores (eval_ecapa.py --scores_dir). Prints clip counts per speaker / environmen
 recorder, then the EER of every scored model on ReMASC Eval with and without speaker 0, per playback
 device, and on the held-out Core speakers for comparison.
 
-  python codebase_wavelm/phase0_remasc_composition.py --remasc_dir ReMASC_16k --scores_dir outputs/cm_scores \
+  python src/phase0_remasc_composition.py --remasc_dir ReMASC_16k --scores_dir outputs/cm_scores \
       --out outputs/phase0
 """
 import os

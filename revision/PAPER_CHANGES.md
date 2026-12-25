@@ -248,7 +248,7 @@ Changed claims:
 - **Sec. 4.1:** 2017 V2 train at 360k is 21.89; ReMASC Core remains better (−6.69 [−13.69, −1.00]; was n.s.); train + dev is 9.84, better than ReMASC (−5.36 [−9.97, −0.44]).
 - **Sec. 7:** RLS lets 25.0% of 2017 V2 replays through at 94.0% of real users (was 29.2 / 94.7). Headphone range 63–79%, built-in/PC 0.4–11.1%, canteen 45–59%. On 2021 PA real, RLS by distance is 18.4–21.1 and by device 17.5–23.6, so distance still moves acceptance less than the device for RLS.
 - **Sec. 3.3:** half-widths 3.82 / 7.68 / 4.59 / 5.43 / 3.49 pp; "about 3.5–7.7 pp".
-- **Figures:** Fig. 1 360k line at 21.89 (codebase_wavelm/plot_diversity_ablation.py); Fig. 4 sweep from revision4/remapped/revision2/b2.
+- **Figures:** Fig. 1 360k line at 21.89 (src/plot_diversity_ablation.py); Fig. 4 sweep from revision4/remapped/revision2/b2.
 
 Audit: revision4/audit/number_audit.py (remapped outputs replace the originals): 12 unmatched prose numbers, all design constants or counts; 0 unmatched table cells. 12 pages, clean compile.
 

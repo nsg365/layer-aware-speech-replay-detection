@@ -1,7 +1,7 @@
 """
 Step 1f: device-ablation regressions with one point per playback subset (mean over its seeds), next to
 the paper's per-run fit (one point per run, so subsets with 3 seeds count 3 times). Same three models as
-codebase_wavelm/phase0_playback_subsets.py: count (EER ~ 1 + k), identity (additive per-device
+src/phase0_playback_subsets.py: count (EER ~ 1 + k), identity (additive per-device
 indicators) and sony (EER ~ 1 + [any Sony kept]); response: 2017 V2 Eval EER.
 
   btp7thSem/bin/python revision/step1/device_r2.py   (writes revision/step1/device_r2.{json,md})
@@ -14,7 +14,7 @@ import collections
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                                "codebase_wavelm"))
+                                "src"))
 from phase0_playback_subsets import fit, DEVICES, SONY
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

@@ -8,7 +8,7 @@
 # Combined locally with the detector score files already in outputs/cm_scores_logit/. Takes minutes.
 #
 # Usage (repo root on the lab server, nihar_sagar env active; can run next to other jobs):
-#   ./codebase_wavelm/run_sasv_more.sh 2>&1 | tee outputs/logs/sasv_more.out
+#   ./src/run_sasv_more.sh 2>&1 | tee outputs/logs/sasv_more.out
 # ==============================================================================
 set -euo pipefail
 if [ "${CONDA_DEFAULT_ENV:-}" != "${CONDA_ENV:-nihar_sagar}" ]; then
