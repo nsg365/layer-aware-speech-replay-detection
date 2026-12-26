@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 FACTORS = (
     ("playback", "Playback: 1 = headphones, 2 = iPod, 3 = SRS-X11, 4 = SRS-X5", "#2a78d6"),
     ("recorder", "Recorders: 1 = AIY, 2 = ReSp. 4-mic, 3 = ReSp. Core, 4 = Amlogic", "#eb6834"),
-    ("env", "Environments: 1 = outdoor, 2 = room 1, 3 = room 2, 4 = vehicle", "#1baf7a"),
+    ("env", "Environments: 1 = outdoor, 2 = room1, 3 = room2, 4 = vehicle", "#1baf7a"),
 )
 REFERENCES = ((34.32, "2019 PA"), (21.89, "2017 V2"))  # ECAPA trained on 2019 PA / 2017 V2 train (Tables 2 and 5)
 SONY = {"3", "4"}
